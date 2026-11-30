@@ -780,7 +780,7 @@ function make(seed, site, opts) {
     tryLot({ id: 'boathouse', x: green.x + green.w + 3, y: ty + h - 6, w: 7, h: 5, door: 's', slot: 'shore' });
   }
   function growTown() {                               // the walled town: the main street from the gate to the market to the hall, cross lanes, plots in blocks, the church's and the hall's precincts, a suburb outside the gate
-    var E = { x0: tx + 3, x1: tx + w - 3, y0: ty + 2, y1: ty + h - (A.keep || A.nosub ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = big ? 16 : 12, mh = 8;
+    var fRoom = +opts.fieldRoom || 0, E = { x0: tx + 3 + fRoom, x1: tx + w - 3 - fRoom, y0: ty + 2,   /* (opts.fieldRoom: so many tiles of the site left outside the wall on the east and the west, for the town's fields) */ y1: ty + h - (A.keep || A.nosub ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = big ? 16 : 12, mh = 8;
     var nPlots = pickRange(R, A.plots, 0) + (age === 'old' ? 2 : age === 'new' ? -2 : 0); nUnitsWanted = nPlots + 2; nUnitsMin = A.plots[0];
     var HU = hallSpec(), market = { x: Math.round((E.x0 + E.x1) / 2 - mw / 2 + (R() - 0.5) * 6), y: Math.round(E.y0 + (E.y1 - E.y0) * 0.5 - mh / 2 + 3), w: mw, h: mh };
     var hy = market.y - 3 - HU.h; if (hy < E.y0 + 1) { market.y += E.y0 + 1 - hy; hy = E.y0 + 1; }
@@ -816,7 +816,7 @@ function make(seed, site, opts) {
     // the wall round what grew, the gates where the streets cross it, the suburb outside the main gate
     var bb = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; hugRects.forEach(function (r) { bb.x0 = Math.min(bb.x0, r.x); bb.y0 = Math.min(bb.y0, r.y); bb.x1 = Math.max(bb.x1, r.x + r.w); bb.y1 = Math.max(bb.y1, r.y + r.h); });
     bb.x0 = Math.min(bb.x0, market.x); bb.y0 = Math.min(bb.y0, market.y); bb.x1 = Math.max(bb.x1, market.x + market.w); bb.y1 = Math.max(bb.y1, market.y + market.h);
-    V.wallBox = { x0: clamp(bb.x0 - 2, tx + 1, E.x0), y0: clamp(bb.y0 - 2, ty + 1, E.y0), x1: clamp(bb.x1 + 2, E.x1, tx + w - 1), y1: A.keep || A.nosub ? E.y1 + 2 : clamp(bb.y1 + 2, bb.y1 + 2, E.y1 + 2) };   /* (a ward on a terrace: its south wall where the page put the site's foot, at the lip) */
+    V.wallBox = { x0: clamp(bb.x0 - 2, tx + 1 + fRoom, E.x0), y0: clamp(bb.y0 - 2, ty + 1, E.y0), x1: clamp(bb.x1 + 2, E.x1, tx + w - 1 - fRoom), y1: A.keep || A.nosub ? E.y1 + 2 : clamp(bb.y1 + 2, bb.y1 + 2, E.y1 + 2) };   /* (a ward on a terrace: its south wall where the page put the site's foot, at the lip) */
     var WB = V.wallBox; V.spine.forEach(function (pl) { if (pl === approach || pl === exitPl) return; pl.pts = pl.pts.map(function (p) { return [clamp(p[0], WB.x0 + 1.5, WB.x1 - 1.5), clamp(p[1], WB.y0 + 1.5, WB.y1 - 1.5)]; }); });   // the streets end at the wall lane, inside the wall
     V.spine.push({ cls: 'lane', pts: [[WB.x0 + 1.5, WB.y1 - 1.5], [WB.x0 + 1.5, WB.y0 + 1.5], [WB.x1 - 1.5, WB.y0 + 1.5], [WB.x1 - 1.5, WB.y1 - 1.5], [WB.x0 + 1.5, WB.y1 - 1.5]] });   // the lane inside the wall all round (the burh's wall street): every street joins it
     resample();
@@ -994,7 +994,7 @@ function make(seed, site, opts) {
   }
   var roomE = tx + w - ex1, roomW = ex0 - tx, fieldSide = roomE >= roomW ? 1 : -1;
   if (G.fields && A.tier !== 0 && !V.ruin && story !== 'seal' || (G.fields && archId === 'farmstead')) {
-    var fCap = A.shore ? 3 : fenceKind !== 'none' ? 4 : 3 + V.units.length, fN = 0, crow = false, sI, sides2 = [fieldSide, -fieldSide];
+    var fCap = A.shore ? 3 : opts.fieldRoom ? 40 : fenceKind !== 'none' ? 4 : 3 + V.units.length, fN = 0, crow = false, sI, sides2 = [fieldSide, -fieldSide];
     for (sI = 0; sI < 2 && fN < fCap; sI++) { var sd2 = sides2[sI], room2 = sd2 > 0 ? roomE : roomW, fw2 = room2 >= 8.5 ? 6 : 3, nAc = Math.min(3, Math.floor((room2 - 1.5) / (fw2 + 0.8))), col;
       for (col = 0; col < nAc && fN < fCap; col++) { var fxc = sd2 > 0 ? ex1 + 1.5 + col * (fw2 + 0.8) : ex0 - 1.5 - (col + 1) * (fw2 + 0.8) + 0.8, cur = Math.max(ty + 1, ey0 - 2 + R() * 3), yEnd = Math.min(ty + h - 1, ey1 + 2), guard = 0;
         while (cur + 5 <= yEnd && fN < fCap && guard++ < 12) { var len = Math.min(7 + Math.floor(R() * 6), Math.floor(yEnd - cur)), rk = R(), kd = rk < 0.6 ? 'plough' : rk < 0.82 ? 'hay' : 'fallow'; if (kd === 'hay') len = len >= 12 ? 12 : len >= 8 ? 8 : 4;   /* (a meadow in whole lengths of the studio's tile, four tiles) */
