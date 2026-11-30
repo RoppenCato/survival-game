@@ -1,0 +1,52 @@
+{
+ "cairn_1": {
+  "w": 108,
+  "h": 143,
+  "ax": 46.5,
+  "ay": 107.8,
+  "upp": 0.3333,
+  "height_m": 2.1,
+  "tile": null,
+  "tiles": null
+ },
+ "cairn_2": {
+  "w": 122,
+  "h": 166,
+  "ax": 54.5,
+  "ay": 129.1,
+  "upp": 0.3333,
+  "height_m": 2.5,
+  "tile": null,
+  "tiles": null
+ },
+ "cairn_3": {
+  "w": 102,
+  "h": 126,
+  "ax": 45.5,
+  "ay": 96.3,
+  "upp": 0.3333,
+  "height_m": 1.9,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternPostSnow_lit": {
+  "w": 68,
+  "h": 164,
+  "ax": 19,
+  "ay": 145.6,
+  "upp": 0.3333,
+  "height_m": 2.7,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternPostSnow_unlit": {
+  "w": 68,
+  "h": 164,
+  "ax": 19,
+  "ay": 145.6,
+  "upp": 0.3333,
+  "height_m": 2.7,
+  "tile": null,
+  "tiles": null
+ }
+}
