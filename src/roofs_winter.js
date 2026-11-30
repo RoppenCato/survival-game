@@ -32,7 +32,7 @@
     var sn = mk(W, H), g = sn.getContext('2d');
     g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = C.base; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-atop';
     if (info.gables) { g.globalCompositeOperation = 'destination-out'; info.gables.forEach(function (t) { g.beginPath(); g.moveTo(t[0][0], t[0][1]); g.lineTo(t[1][0], t[1][1]); g.lineTo(t[2][0], t[2][1]); g.closePath(); g.fill(); }); g.globalCompositeOperation = 'source-atop'; }   // the gable's face stays as it is: snow lies on slopes, not on a wall
-    var sh = C.shade, gr;
+    var dp = Math.max(0, Math.min(1, +info.deep || 0)), sh = dp ? [Math.round(C.shade[0] - 40 * dp), Math.round(C.shade[1] - 36 * dp), Math.round(C.shade[2] - 22 * dp)] : C.shade, gr;   // info.deep 0 to 1 (Skuggaby, 2026-11-30): the shaded slope a step darker, so a ridge shows as light against shade on pale ground
     if (ns) { gr = g.createLinearGradient(rx - 2, 0, W, 0); gr.addColorStop(0, 'rgba(' + sh + ',0.95)'); gr.addColorStop(0.5, 'rgba(' + sh + ',0.75)'); gr.addColorStop(1, 'rgba(' + sh + ',0.5)'); g.fillStyle = gr; g.fillRect(rx, 0, W - rx, H);
       gr = g.createLinearGradient(rx, 0, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0.35)'); g.fillStyle = gr; g.fillRect(0, 0, rx, H); }
     else { gr = g.createLinearGradient(0, ry - 2, 0, eave); gr.addColorStop(0, 'rgba(' + sh + ',0.85)'); gr.addColorStop(0.55, 'rgba(' + sh + ',0.58)'); gr.addColorStop(1, 'rgba(' + sh + ',0.34)');   // (lighter on the big front slope: by day bright) g.fillStyle = gr; g.fillRect(0, ry, W, H - ry);
