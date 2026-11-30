@@ -5644,7 +5644,9 @@ if (typeof module !== 'undefined') module.exports = WorldMap;
     var s2 = 1 + Math.floor(R() * 2) + Math.round(bare * 5);
     for (i = 0; i < s2; i++) { var px = W * (0.18 + R() * 0.64), py = ns ? H * (0.3 + R() * 0.5) : eave - 10 - R() * 12, rr = (11 + R() * 7) * (1 + bare * 0.5), j;
       if (ns && px < rx && !(bare && i % 2)) px = rx + (W - rx) * (0.3 + R() * 0.5);   // on the shaded slope, where it slides first
-      for (j = 0; j < 7; j++) { g.globalAlpha = 1; g.beginPath(); g.ellipse(px + (R() - 0.5) * rr * 1.4, py + (R() - 0.5) * rr * 0.6, rr * (0.45 + R() * 0.5), rr * (0.3 + R() * 0.3), 0, 0, 7); g.fill(); } }
+      for (j = 0; j < 7; j++) { g.globalAlpha = 1; g.beginPath(); var jx = (R() - 0.5), jy = (R() - 0.5), ea = rr * (0.45 + R() * 0.5), eb = rr * (0.3 + R() * 0.3);
+        if (bare) { if (ns) g.ellipse(px + jx * rr * 2.6, py + jy * rr * 0.5, ea * 1.7, eb * 0.55, 0, 0, 7); else g.ellipse(px + jx * rr * 0.6, py + jy * rr * 2.0, eb * 0.6, ea * 1.6, 0, 0, 7); }   // bare: long strips down the fall of the slope, not round blots (Clive, GD's picture of 2026-11-30: oil stains)
+        else g.ellipse(px + jx * rr * 1.4, py + jy * rr * 0.6, ea, eb, 0, 0, 7); g.fill(); } }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     // 5, 6. lay it: the cold ink edge, the lip's shadow and the lip, the blanket, the icicles
     var out = mk(W, H), o = out.getContext('2d');
