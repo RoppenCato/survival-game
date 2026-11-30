@@ -1,0 +1,148 @@
+{
+ "stall_cloth": {
+  "w": 180,
+  "h": 212,
+  "ax": 90,
+  "ay": 178.9,
+  "upp": 0.25,
+  "height_m": 2.2,
+  "tile": null,
+  "tiles": null
+ },
+ "stall_pots": {
+  "w": 180,
+  "h": 242,
+  "ax": 90,
+  "ay": 178.9,
+  "upp": 0.25,
+  "height_m": 2.2,
+  "tile": null,
+  "tiles": null
+ },
+ "stall_fish": {
+  "w": 180,
+  "h": 249,
+  "ax": 90,
+  "ay": 178.9,
+  "upp": 0.25,
+  "height_m": 2.2,
+  "tile": null,
+  "tiles": null
+ },
+ "stall_furs": {
+  "w": 180,
+  "h": 212,
+  "ax": 90,
+  "ay": 178.9,
+  "upp": 0.25,
+  "height_m": 2.2,
+  "tile": null,
+  "tiles": null
+ },
+ "stall_amber": {
+  "w": 180,
+  "h": 238,
+  "ax": 90,
+  "ay": 178.9,
+  "upp": 0.25,
+  "height_m": 2.2,
+  "tile": null,
+  "tiles": null
+ },
+ "stall_bread": {
+  "w": 180,
+  "h": 240,
+  "ax": 90,
+  "ay": 178.9,
+  "upp": 0.25,
+  "height_m": 2.2,
+  "tile": null,
+  "tiles": null
+ },
+ "hidesFrame_1": {
+  "w": 194,
+  "h": 258,
+  "ax": 96.7,
+  "ay": 190,
+  "upp": 0.25,
+  "height_m": 2.4,
+  "tile": null,
+  "tiles": null
+ },
+ "hidesFrame_2": {
+  "w": 163,
+  "h": 217,
+  "ax": 79.3,
+  "ay": 148.5,
+  "upp": 0.25,
+  "height_m": 1.9,
+  "tile": null,
+  "tiles": null
+ },
+ "dyeWorks": {
+  "w": 314,
+  "h": 261,
+  "ax": 152.3,
+  "ay": 202.5,
+  "upp": 0.25,
+  "height_m": 2.3,
+  "tile": null,
+  "tiles": null
+ },
+ "breadOven": {
+  "w": 295,
+  "h": 228,
+  "ax": 125.3,
+  "ay": 128,
+  "upp": 0.25,
+  "height_m": 1.7,
+  "tile": null,
+  "tiles": null
+ },
+ "handcart_full": {
+  "w": 248,
+  "h": 154,
+  "ax": 72.7,
+  "ay": 106.5,
+  "upp": 0.25,
+  "height_m": 1.5,
+  "tile": null,
+  "tiles": null
+ },
+ "handcart_empty": {
+  "w": 248,
+  "h": 154,
+  "ax": 72.7,
+  "ay": 106.5,
+  "upp": 0.25,
+  "height_m": 1.5,
+  "tile": null,
+  "tiles": null
+ },
+ "planks_ns_3": {
+  "w": 384,
+  "h": 192,
+  "ax": 192,
+  "ay": 192,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ },
+ "planks_ew_3": {
+  "w": 256,
+  "h": 288,
+  "ax": 0,
+  "ay": 144,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ }
+}

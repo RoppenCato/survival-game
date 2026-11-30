@@ -53,7 +53,7 @@ var ARCH = {
   /* The great town of the south, in three wards up a hill (Robin, 2026-11-30: "its probably best its built from the bottom to the top of the island (with the biggest castle with the jarl being at the very top)"; the wards and their numbers mine). A ward with `through` has no hall: its main street runs from the south gate through the market and out of a north gate as wide, on to the next ward. The `keep` is the jarl's: the hall, few plots, no suburb, no back gate. */
   lowtown: { name: 'Lower town', tier: 5, family: 'town', plots: [46, 54], site: [128, 98], people: [26, 34], townwall: true, stores: 2, lowland: true, through: true, dense: true },   /* (dense, Colin, AD 2026-11-30: a town's plots are narrow strips at right angles to the street, gables to it, eaves almost touching, the green only in the yards behind; the plots touch and the ward is smaller) */
   uptown: { name: 'Upper town', tier: 4, family: 'town', plots: [48, 58], dense: true, site: [130, 101], people: [12, 18], church: true, townwall: true, stores: 1, lowland: true, through: true, nosub: true },   /* (nosub: no suburb outside its gate: its south wall stands at the lip of its terrace, Colin, AD 2026-11-30) */
-  castle: { name: 'Castle', tier: 4, family: 'town', plots: [0, 0], site: [56, 46], people: [10, 14], hall: true, townwall: true, stores: 2, lowland: true, keep: true }
+  castle: { name: 'Castle', tier: 4, family: 'town', plots: [0, 0], site: [56, 50], people: [10, 14], hall: true, townwall: true, stores: 2, lowland: true, keep: true }
 };
 // the buildings: inside size in tiles [w range, h range], what stands inside, where the door goes (toward the yard)
 var BUILD = {
@@ -783,7 +783,7 @@ function make(seed, site, opts) {
     var fRoom = +opts.fieldRoom || 0, E = { x0: tx + 3 + fRoom, x1: tx + w - 3 - fRoom, y0: ty + 2,   /* (opts.fieldRoom: so many tiles of the site left outside the wall on the east and the west, for the town's fields) */ y1: ty + h - (A.keep || A.nosub ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = A.dense ? 20 : big ? 16 : 12, mh = A.dense ? 11 : A.keep ? 5 : 8;
     var nPlots = A.keep ? 0 : pickRange(R, A.plots, 0) + (age === 'old' ? 2 : age === 'new' ? -2 : 0); nUnitsWanted = A.keep ? 0 : nPlots + 2; nUnitsMin = A.plots[0];
     var HU = hallSpec(); if (A.keep) { HU.w = 22; HU.h = 9; }   /* (the castle: the hall alone, a building of its own south of the keep) */ var market = { x: Math.round((E.x0 + E.x1) / 2 - mw / 2 + (R() - 0.5) * 6), y: Math.round(E.y0 + (E.y1 - E.y0) * 0.5 - mh / 2 + 3), w: mw, h: mh };
-    var hyMin = E.y0 + (A.keep ? 11 : 1), hy = market.y - 3 - HU.h; if (hy < hyMin) { market.y += hyMin - hy; hy = hyMin; }
+    var hyMin = E.y0 + (A.keep ? 14 : 1), hy = market.y - 3 - HU.h; if (hy < hyMin) { market.y += hyMin - hy; hy = hyMin; }
     green = market; focus = [(market.x + market.w / 2) * T, (market.y + market.h / 2) * T];
     var gx = clamp(market.x + market.w / 2 + (R() - 0.5) * 4, E.x0 + 4, E.x1 - 4), my = market.y + market.h / 2; if (fixG) gx = clamp(opts.gateX, E.x0 + 4, E.x1 - 4);   /* (a page says where the gate stands: the wards of a town on a hill line up on its slopes) */
     var approach = { cls: 'main', pts: [[gx + (R() - 0.5) * 0.6, ty + h + 0.3], [gx + (R() - 0.5) * 5, (E.y1 + market.y + market.h) / 2], [gx, market.y + market.h + 0.5]] }; if (fixG) { approach.pts[0][0] = gx; approach.pts[1][0] = gx + (approach.pts[1][0] - gx) * 0.3; }
@@ -965,6 +965,7 @@ function make(seed, site, opts) {
       if (!inside2 && (x === ex0 - 1 || x === ex1 || y === ey0 - 1 || y === ey1)) continue;   // nothing on the fence line itself
       if (inside2) { if (roll < 0.008) { nm = 'birch'; ns3 = 0.92 + R() * 0.12; nr = 11; } else if (roll < 0.05) { nm = R() < 0.35 ? 'bush' : 'flower'; ns3 = 0.8 + R() * 0.2; } }   /* (Colin, AD, 2026-11-24: the wood ran through the village, an oak over a thatch; the inside is cleared now, one guardian tree a farm below, and the wood starts past the fields. It was a tree on one tile in twenty) */   /* (the scales were for the drawn props; the Art Director's pictures are at their true size, and a village's trees were half trees: Robin, 2026-10-21) */
       else { if (roll < 0.1) { nm = R() < 0.7 ? 'rock' : 'rockFormation'; ns3 = 0.85 + R() * 0.15; nr = 10; } else if (roll < 0.17) { nm = 'bush'; ns3 = 0.8 + R() * 0.2; } else if (roll < 0.3) { nm = R() < 0.5 ? 'birch' : 'pine'; ns3 = 0.92 + R() * 0.12; nr = 11; } }
+      if (A.keep || (A.dense && (nm === 'birch' || nm === 'pine' || nm === 'rock' || nm === 'rockFormation'))) nm = null;   /* (Colin, AD, 2026-11-30: no birches, pines or wild rocks in a town ward or against its walls; nothing wild at all in the castle, whose yard is cobbled) */
       if (!nm || onUnitEdge(px3, py3) || !freeAt(px3, py3, nr + 6)) continue;
       V.nature.push({ name: nm, x: px3, y: py3, s: ns3, r: nr, v: Math.floor(R() * 3) });
     }
