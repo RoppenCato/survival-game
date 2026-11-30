@@ -2327,10 +2327,11 @@ __COMBAT__
   function capTick() { if (REL_CAP !== 0 || !w || !raft || !raft.aboard) return; var q0 = w.isles[0]; if (!q0) return; var cx = q0.x * T, cy = q0.y * T, a = Math.atan2(raft.y - cy, raft.x - cx), R0 = capReach(a), d = Math.hypot(raft.x - cx, raft.y - cy); if (d <= R0) return; raft.x = cx + Math.cos(a) * R0; raft.y = cy + Math.sin(a) * R0; raft.vx = raft.vy = 0; raft.h = a + Math.PI; if (clock - CAPT.said > 20) { CAPT.said = clock; placeCard('The end of the alpha', 'Chapter 0 ends at the starter island. The dev version sails on.'); } }   /* (chapter 0's cap: the sea a little off the starter island turns the boat back) */
    /* the test build for friends (Robin, 2026-10-27): its version ("alpha 0.1") in release/game.html, null in dist/; no Admin, sandbox, sky board or test scenes */
   var SCENE = RELEASE ? '' : (function () { try { return new URLSearchParams(location.search).get('scene') || ''; } catch (e) { return ''; } })(); if (SCENE === 'raid') SCENE = 'battle';   /* (the Raid Editor, 2026-11-15: it was the Battle test; scene=battle still opens it) */
-  var SAVE = RELEASE ? (REL_CAP != null ? 'skargard.alpha.save' : 'skargard.save') : SCENE === 'south' ? 'game.save.south' : SCENE === 'dialogue' ? 'game.save.dialogue' : SCENE === 'runes' ? 'game.save.runes' : (SCENE === 'mountain' ? 'game.save.mountain' : (SCENE === 'battle' || SCENE === 'ruin' ? 'game.save.battle' : (SCENE === 'models' ? 'game.save.models' : SCENE === 'cutscene' ? 'game.save.cutscene' : 'game.save'))), gone = {}, saveT = 0;
+  var SAVE = RELEASE ? (REL_CAP != null ? 'skargard.alpha.save' : 'skargard.save') : SCENE === 'south' ? 'game.save.south' : SCENE === 'north' ? 'game.save.north' : SCENE === 'dialogue' ? 'game.save.dialogue' : SCENE === 'runes' ? 'game.save.runes' : (SCENE === 'mountain' ? 'game.save.mountain' : (SCENE === 'battle' || SCENE === 'ruin' ? 'game.save.battle' : (SCENE === 'models' ? 'game.save.models' : SCENE === 'cutscene' ? 'game.save.cutscene' : 'game.save'))), gone = {}, saveT = 0;
   // The mountain test scene (2026-10-12, Robin: a mountain island, the first biome in the south and the mountains in the north, to
   // test it out): game.html?scene=mountain is the game on one island of its own (World.MOUNTAIN_SPEC), with its own save.
-  if (SCENE === 'mountain') { for (var msk in World.MOUNTAIN_SPEC) spec[msk] = World.MOUNTAIN_SPEC[msk]; }
+  if (SCENE === 'mountain' || SCENE === 'north') { for (var msk in World.MOUNTAIN_SPEC) spec[msk] = World.MOUNTAIN_SPEC[msk]; }
+  if (SCENE === 'north') { spec.isle = spec.isle0 = 320; spec.seed = 37; spec.climate = { warm: 0.02, wet: 0.45 }; }   /* The north's cold land, first rung (Robin, 2026-11-30: "work out the art and designs of the norths cold land"; mine in every number): the Mountain test's island made bigger and all in the cold climate (thin birch and pine, heather, juniper, boulders, the cooler green), in winter, with the mountain and the troll's cave. Skuggaby, the tussar and the rime-thurs are not in it yet. */
   /* The south's great island (2026-11-30, Robin: the massive town of chapter 2's south, built from the bottom of the island to the top with the jarl's castle highest, villages round it like an anchor on the map): game.html?scene=south is the game on World.SOUTH's sea, with its own save. A test scene until chapter 2 is worked on; the island then drops into the south water. */
   if (SCENE === 'south') { for (var ssk in World.SOUTH.spec) spec[ssk] = World.SOUTH.spec[ssk]; spec.count = World.SOUTH.spec.layout.length; spec.bigGap = null; }
   // The battle test scene (2026-10-13, docs/archive/battle-plan.md): the starter island for the field, and a lowland island beside it for the town
@@ -2339,7 +2340,7 @@ __COMBAT__
   if (RELEASE) spec.waters = { rings: 0 };   /* the test build's sea: home water alone, the starter island, the big island and the islands round them (Robin, 2026-10-27) */
   if (SCENE === 'battle' || SCENE === 'ruin') { spec.waters = false; spec.sizes = [120, 230]; spec.big = 230; spec.biomes = [0, 1]; spec.gap = 70; spec.bigGap = null; spec.mountain = null; spec.mountainOpts = null; spec.inland = null;   /* (and no lakes or river there: since the inland water of 2026-11-10 the trial's island had three lakes and a river, the town found no room again and every town and raid row fell through: found 2026-11-15, Robin: "there doesnt seem to be a way to try raids anymore") */   /* (the two islands of the trials, not the sea as waters: under the waters the town found no room and every town row fell through; the cleanup of 2026-10-26) */ if (TRIAL.big) { var tk = TRIAL.roomy > 1 ? 380 : 300; spec.sizes = [120, tk, tk]; spec.big = tk; spec.biomes = [0, 0, 1]; spec.count = 3; } else if (TRIAL.roomy > 1) { spec.sizes = [120, 300]; spec.big = 300; } if (SCENE === 'battle') { spec.sizes = [120, 300, 300]; spec.big = 300; spec.biomes = [0, 0, 1]; spec.count = 3; }   /* (the Raid Editor's world: two islands of places, one of every kind to raid: RAID_WANTS) */ }
   function angelicaPlant() {               /* angelica (kvann) on the meadows of every island but the starter one (Robin, 2026-10-29: "some type of edible flower (found outside starter island)"; how many mine) */
-    if (SCENE && SCENE !== 'mountain') return; (w.isles || []).forEach(function (q, i) { if (i === 0) return; var R = kit.rng(spec.seed * 61 + i * 7), n = Math.round(q.r * 0.35), t, k = 0;
+    if (SCENE && SCENE !== 'mountain' && SCENE !== 'north') return; (w.isles || []).forEach(function (q, i) { if (i === 0) return; var R = kit.rng(spec.seed * 61 + i * 7), n = Math.round(q.r * 0.35), t, k = 0;
       for (t = 0; t < n * 12 && k < n; t++) { var a = R() * 6.283, d = Math.sqrt(R()) * q.r * 0.85 * T, x = q.x * T + Math.cos(a) * d, y = q.y * T + Math.sin(a) * d, cd = code(Math.floor(x / T), Math.floor(y / T)); if (cd < 2 || cd === 5 || cd === 255 || !w.isLand(x, y) || (q.mound && Math.hypot(x - q.mound.x, y - q.mound.y) < 90) || (q.hill && Math.hypot(x - q.hill.x, y - q.hill.y) < 50)) continue; w.addProp({ name: 'angelica', kind: 'herb', x: x, y: y, s: 1, r: 0, v: k % 3, herb: 1 }); k++; } });
   }
   function angelicaNear(P) { var best = null, bd = 34; around(P.x, P.y, function (o) { if (o.name !== 'angelica') return; var d = Math.hypot(o.x - P.x, o.y - P.y); if (d < bd) { bd = d; best = o; } }); return best; }
@@ -8679,7 +8680,7 @@ __COMBAT__
       if (sv.carryBeast && ANIMALS[sv.carryBeast.kind]) carryPending = sv.carryBeast;   /* a beast on his shoulders comes back on them (Robin, 2026-10-27: "Save it") */
       fleet = (sv.fleet && sv.fleet.length ? sv.fleet : sv.raft && sv.raft.x != null ? [sv.raft] : []).map(shipOf); raft = fleet[sv.fleet ? sv.raftI : 0] || fleet[0] || null;   /* (the fleet, or an older save's one vessel: docs/ships-rework.md) */
       if (raft) { raftFit(); if (sv.seaBoat) raft.aboard = true; if (raft.aboard) { P.x = raft.x; P.y = raft.y; } fleet.forEach(function (v) { if (v !== raft) v.aboard = false; }); }   // (saved inside the sea cave, come by boat: you wake in the boat at its mouth)
-    } else { startKit(); hand = 0; toCamp(); seen = {}; campScatter(); day = { t: 0, n: 1 }; rested = 0; villageBuild(); hamletBuild(); caveFade = 2.6; if (SCENE === 'runes') runesScene(); if (SCENE === 'mountain') mountainScene(); if (SCENE === 'south') southScene(); if (SCENE === 'battle') battleScene(); if (SCENE === 'ruin') ruinScene(); if (SCENE === 'models') msScene(); if (SCENE === 'dialogue') dlgScene(); if (SCENE === 'cutscene') csScene(); }   // he wakes in the wreck: the screen opens slowly
+    } else { startKit(); hand = 0; toCamp(); seen = {}; campScatter(); day = { t: 0, n: 1 }; rested = 0; villageBuild(); hamletBuild(); caveFade = 2.6; if (SCENE === 'runes') runesScene(); if (SCENE === 'mountain' || SCENE === 'north') mountainScene(); if (SCENE === 'north' && year.season !== 'winter') seasonTurn('winter'); if (SCENE === 'south') southScene(); if (SCENE === 'battle') battleScene(); if (SCENE === 'ruin') ruinScene(); if (SCENE === 'models') msScene(); if (SCENE === 'dialogue') dlgScene(); if (SCENE === 'cutscene') csScene(); }   // he wakes in the wreck: the screen opens slowly
     sleep = null;
     try { var give = JSON.parse(localStorage.getItem('game.give')); if (give && give.kind) { localStorage.removeItem('game.give'); var gi = Items.make(give.kind, give.mat, give); if (addThing(gi)) toast('From the Item Editor: ' + gi.name); } } catch (e) {}
     spawnBoars(); spawnGuards(); if (BT.on && BT.field) battleSet(BT.setup); stat.textContent = info + (sv ? ' Welcome back.' : '') + ' Tab: the bag and what you can make. B: build.'; save();
@@ -9559,7 +9560,7 @@ __COMBAT__
     ruinPanelSync(); fitCanvas();
   }
   var runePanel = { rows: [], folded: true }, runeSite = null, noSave = false;   /* the Rune editor's board starts shut and opens on H (Robin, 2026-10-24) */
-  function scenePanel() { return SCENE === 'runes' || SCENE === 'south' || SCENE === 'mountain' || SCENE === 'battle' || SCENE === 'ruin'; }
+  function scenePanel() { return SCENE === 'runes' || SCENE === 'south' || SCENE === 'mountain' || SCENE === 'north' || SCENE === 'battle' || SCENE === 'ruin'; }
 
   /* ---------- the Dialogue scene (game.html?scene=dialogue; Robin, 2026-10-25, through Alistair, LD: "Since its dialog it needs to be
      'a little immersive' tho so when i see the dialog i need to also see the character thats talking and the setting, so i got context";
@@ -9836,7 +9837,7 @@ __COMBAT__
     if (SCENE === 'ruin') { ruinAct(id); return; }
     if ((m = /^night\.(\d)$/.exec(id))) { day.t = m[1] === '1' ? 1300 : 300; save(); return; }
     if (id === 'reset') { noSave = true; try { localStorage.removeItem(SAVE); } catch (e) {} location.reload(); return; }
-    if (SCENE === 'mountain') { if (w.mt) mountainAct(id); save(); return; }
+    if (SCENE === 'mountain' || SCENE === 'north') { if (w.mt) mountainAct(id); save(); return; }
     if (SCENE === 'south') { southAct(id); save(); return; }
     if ((m = /^lay\.(\w+)$/.exec(id))) runeLay(m[1]);
     else if (id === 'all') { sandboxRunes(); toast('Every rune known'); }
@@ -9851,8 +9852,8 @@ __COMBAT__
     save();
   }
   /* A test scene's board (2026-11-15, Robin: "remove and declutter things from the editor menus ... so its easier to navigate"): the same board of choices as Admin's, in the middle of the screen, opened and shut on H. A choice that sets something up or takes you somewhere shuts it; a switch leaves it open (a chip's stay). What a choice does is said at the board's foot under the mouse. It was a list of rows down the left side, each stepping through its values. */
-  var SCENE_NAMES = { south: 'South, the great town', battle: 'Raid editor', ruin: 'Destruction editor', mountain: 'Mountain test', runes: 'Rune editor' };
-  function sceneSecs() { return SCENE === 'south' ? southSecs() : SCENE === 'battle' ? raidSecs() : SCENE === 'ruin' ? ruinSecs() : SCENE === 'mountain' ? mountainSecs() : runeSecs(); }
+  var SCENE_NAMES = { north: 'North, the cold land', south: 'South, the great town', battle: 'Raid editor', ruin: 'Destruction editor', mountain: 'Mountain test', runes: 'Rune editor' };
+  function sceneSecs() { return SCENE === 'south' ? southSecs() : SCENE === 'battle' ? raidSecs() : SCENE === 'ruin' ? ruinSecs() : SCENE === 'mountain' || SCENE === 'north' ? mountainSecs() : runeSecs(); }
   function sceneFlat() { var out = []; sceneSecs().forEach(function (sx) { sx.rows.forEach(function (r) { r.chips.forEach(function (q) { out.push({ id: q.id, name: (r.label ? r.label + ': ' : '') + q.t, on: !!q.on, stay: !!q.stay }); }); }); }); return out; }
   function drawRunePanel(c) {
     var nm = SCENE_NAMES[SCENE] || 'Scene';

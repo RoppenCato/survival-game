@@ -4589,6 +4589,7 @@ function make(kit, opts) {
   /* 3b. the biome of every tile (2026-10-07, Robin: the second biome, the southern lowlands, mixing at the edges like Valheim's):
      the nearest island's biome, with noise on top so a lowland island keeps pine groves and the first biome gets a warm patch or two */
   function climateT(tx, ty) {                                // warm and wet at a tile (the waters' climate field; see ANCHORS)
+    if (o.climate) return o.climate;   /* a world with one climate all over (the north's cold land as a test scene, 2026-11-30) */
     if (!waters) return { warm: 0.5, wet: 0.5 };
     var hw = waters[0], dx = tx - hw.cx, dy = ty - hw.cy, d = Math.hypot(dx, dy), t = sstep(hw.r, hw.r + WD.crossing, d);
     if (t <= 0) return { warm: 0.5, wet: 0.5 };
@@ -5709,7 +5710,7 @@ function make(kit, opts) {
       if (w.season === 'winter') { c.save(); c.fillStyle = 'rgba(236,241,246,0.88)'; c.beginPath(); var anyAsh = false; for (var ay = 0; ay < CT; ay++) for (var ax = 0; ax < CT; ax++) { var gk = w.groundKind((cx * CT + ax + 0.5) * T, (cy * CT + ay + 0.5) * T); if (gk === 7 || gk === 8) { c.rect(ax * T + 2, ay * TS + 2, T - 4, TS - 4); anyAsh = true; } } if (anyAsh) { try { c.filter = 'blur(5px)'; } catch (eF) {} c.fill(); try { c.filter = 'none'; } catch (eF2) {} } c.restore(); }   /* (the ash and soot of a burnt room lie open to the sky: snow over them, the tiles as one soft-edged patch: Robin saw hard white squares, 2026-10-23) */
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); Seasons.sprinkle(c, w.season, W2 * 2, H2 * 2, function (px, py) { return !!LM[(py >> 1) * W2 + (px >> 1)]; }, sgx0, sgy0); c.restore();
     }
-    if (waters) {                                             // the climate's tint over the grass (and the season's): nothing at home, where it is zero
+    if (waters || o.climate) {                                             // the climate's tint over the grass (and the season's): nothing at home, where it is zero
       var clc = climateT(cx * CT + CT / 2, cy * CT + CT / 2), cK = Math.max(0, 0.5 - clc.warm) * 2, wK = Math.max(0, clc.wet - 0.5) * 2, dK = Math.max(0, 0.5 - clc.wet) * 2 * (clc.warm < 0.5 ? 1 : 0.3), ST = SEASONS[w.season] || SEASONS.summer;
       var tr = CLIMATE.cold.tint[0] * cK + CLIMATE.wet.tint[0] * wK + CLIMATE.dry.tint[0] * dK + ST.tint[0], tg = CLIMATE.cold.tint[1] * cK + CLIMATE.wet.tint[1] * wK + CLIMATE.dry.tint[1] * dK + ST.tint[1], tb = CLIMATE.cold.tint[2] * cK + CLIMATE.wet.tint[2] * wK + CLIMATE.dry.tint[2] * dK + ST.tint[2];
       if (Math.abs(tr) + Math.abs(tg) + Math.abs(tb) > 0.5) {
@@ -6162,7 +6163,7 @@ function make(kit, opts) {
           else if (roll > 0.9) { p = { name: R() < 0.6 && has('boulder') ? 'boulder' : (R() < 0.5 ? 'rock' : 'rockFormation'), s: 0.85 + R() * 0.45, r: 12 }; w.stats.rocks++; }
         }
       } else if (t3 >= 2 && t3 !== 5) {
-        var bmp = w.biomeAt(x, y), apr = mtn ? w.fellNear(wx, wy) : 0, hasP = function (nm) { return !!kit.PROPS[nm]; }, clp = waters ? climateT(x, y) : null, coldP = clp ? Math.max(0, 0.5 - clp.warm) * 2 : 0, wetP = clp ? Math.max(0, clp.wet - 0.5) * 2 : 0;   // (the climate's share of cold and of wet: 0 at home)
+        var bmp = w.biomeAt(x, y), apr = mtn ? w.fellNear(wx, wy) : 0, hasP = function (nm) { return !!kit.PROPS[nm]; }, clp = waters || o.climate ? climateT(x, y) : null, coldP = clp ? Math.max(0, 0.5 - clp.warm) * 2 : 0, wetP = clp ? Math.max(0, clp.wet - 0.5) * 2 : 0;   // (the climate's share of cold and of wet: 0 at home)
         if (apr > 0.08 && roll > 0.9 && roll < 0.9 + 0.034 * apr) { p = { name: R() < 0.45 && hasP('boulder') ? 'boulder' : (R() < 0.6 ? 'rock' : 'rockFormation'), s: 0.8 + R() * 0.35, r: 11 }; w.stats.rocks++; }   // the approach to the mountains: boulders and rock in the grass
         else if (apr > 0.08 && roll > 0.86 && roll < 0.86 + 0.03 * apr) p = { name: ['juniper', 'heather', 'juniper', 'tallGrass'].filter(hasP)[Math.floor(R() * 4) % ['juniper', 'heather', 'juniper', 'tallGrass'].filter(hasP).length], s: 0.9, r: 0 };   // juniper and heather before the first rise
         else if (roll < 0.15 * (1 - 0.5 * apr) * (1 - CLIMATE.cold.treeK * coldP - CLIMATE.wet.treeK * wetP) && vnoise(x / 7, y / 7, s + 20) > 0.62) { var tl = bmp > R() && LOW.length ? LOW : TREES, tn = tl[Math.floor(R() * tl.length) % tl.length]; if (coldP > 0 && R() < coldP * 0.75) tn = R() < CLIMATE.cold.trees.pine ? 'pine' : (R() < CLIMATE.cold.trees.dwarfBirch * coldP && hasP('dwarfBirch') ? 'dwarfBirch' : 'birch'); else if (wetP > 0 && R() < wetP * 0.5) tn = R() < CLIMATE.wet.trees.birch ? 'birch' : (hasP('willow') ? 'willow' : 'birch'); if (apr > R() * 1.1) tn = R() < 0.3 * apr && hasP('dwarfBirch') ? 'dwarfBirch' : (R() < 0.6 ? 'pine' : 'birch'); if (R() < 0.02 && kit.PROPS.struckTree) tn = 'struckTree'; tn = NO_PICTURE_TREE[tn] || tn; p = { name: tn, s: (tn === 'pine' ? 0.54 : (tn === 'struckTree' ? 0.6 : (tn === 'dwarfBirch' ? 0.85 : 0.49))) + R() * 0.1, r: tn === 'dwarfBirch' ? 7 : 11 }; w.stats.trees++; }   // now and then a tree struck by lightning: charcoal
@@ -6240,7 +6241,7 @@ function make(kit, opts) {
       if (grid[y * GW + x] < 2) continue;
       R = tileR(x, y, 2);
       var gv = vnoise(x / 7, y / 7, s + 20);
-      var bmd = w.biomeAt(x, y), cld = waters ? climateT(x, y) : null, wetD = cld ? Math.max(0, cld.wet - 0.5) * 2 : 0, mossD = cld ? Math.max(0, 0.5 - cld.warm) * 2 * wetD : 0;
+      var bmd = w.biomeAt(x, y), cld = waters || o.climate ? climateT(x, y) : null, wetD = cld ? Math.max(0, cld.wet - 0.5) * 2 : 0, mossD = cld ? Math.max(0, 0.5 - cld.warm) * 2 * wetD : 0;
       if ((bmd > 0.55 || wetD * CLIMATE.wet.marsh > 0.4) && eTile(x, y) < beachAt(x, y) + 2.2 && gv < 0.55 && R() < 0.14) { dab((x + 0.5) * T, (y + 0.5) * T, 16 + R() * 18, 6); n++; continue; }   // the lowlands: marsh on the low ground by the water
       if (bmd > 0.6 && gv < 0.42 && eTile(x, y) > 2 && R() < 0.012) { for (var fi = -2; fi <= 2; fi++) dab((x + 0.5 + fi * 0.9) * T, (y + 0.5) * T, 13 + R() * 4, 4); n++; continue; }   // a strip of ploughed field in the open
       if (gv > 0.76 && R() < 0.22) { dab((x + 0.5) * T, (y + 0.5) * T, 18 + R() * 16, 2); n++; }            // earth under the thickest canopy

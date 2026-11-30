@@ -5895,6 +5895,7 @@ function make(kit, opts) {
   /* 3b. the biome of every tile (2026-10-07, Robin: the second biome, the southern lowlands, mixing at the edges like Valheim's):
      the nearest island's biome, with noise on top so a lowland island keeps pine groves and the first biome gets a warm patch or two */
   function climateT(tx, ty) {                                // warm and wet at a tile (the waters' climate field; see ANCHORS)
+    if (o.climate) return o.climate;   /* a world with one climate all over (the north's cold land as a test scene, 2026-11-30) */
     if (!waters) return { warm: 0.5, wet: 0.5 };
     var hw = waters[0], dx = tx - hw.cx, dy = ty - hw.cy, d = Math.hypot(dx, dy), t = sstep(hw.r, hw.r + WD.crossing, d);
     if (t <= 0) return { warm: 0.5, wet: 0.5 };
@@ -7015,7 +7016,7 @@ function make(kit, opts) {
       if (w.season === 'winter') { c.save(); c.fillStyle = 'rgba(236,241,246,0.88)'; c.beginPath(); var anyAsh = false; for (var ay = 0; ay < CT; ay++) for (var ax = 0; ax < CT; ax++) { var gk = w.groundKind((cx * CT + ax + 0.5) * T, (cy * CT + ay + 0.5) * T); if (gk === 7 || gk === 8) { c.rect(ax * T + 2, ay * TS + 2, T - 4, TS - 4); anyAsh = true; } } if (anyAsh) { try { c.filter = 'blur(5px)'; } catch (eF) {} c.fill(); try { c.filter = 'none'; } catch (eF2) {} } c.restore(); }   /* (the ash and soot of a burnt room lie open to the sky: snow over them, the tiles as one soft-edged patch: Robin saw hard white squares, 2026-10-23) */
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); Seasons.sprinkle(c, w.season, W2 * 2, H2 * 2, function (px, py) { return !!LM[(py >> 1) * W2 + (px >> 1)]; }, sgx0, sgy0); c.restore();
     }
-    if (waters) {                                             // the climate's tint over the grass (and the season's): nothing at home, where it is zero
+    if (waters || o.climate) {                                             // the climate's tint over the grass (and the season's): nothing at home, where it is zero
       var clc = climateT(cx * CT + CT / 2, cy * CT + CT / 2), cK = Math.max(0, 0.5 - clc.warm) * 2, wK = Math.max(0, clc.wet - 0.5) * 2, dK = Math.max(0, 0.5 - clc.wet) * 2 * (clc.warm < 0.5 ? 1 : 0.3), ST = SEASONS[w.season] || SEASONS.summer;
       var tr = CLIMATE.cold.tint[0] * cK + CLIMATE.wet.tint[0] * wK + CLIMATE.dry.tint[0] * dK + ST.tint[0], tg = CLIMATE.cold.tint[1] * cK + CLIMATE.wet.tint[1] * wK + CLIMATE.dry.tint[1] * dK + ST.tint[1], tb = CLIMATE.cold.tint[2] * cK + CLIMATE.wet.tint[2] * wK + CLIMATE.dry.tint[2] * dK + ST.tint[2];
       if (Math.abs(tr) + Math.abs(tg) + Math.abs(tb) > 0.5) {
@@ -7468,7 +7469,7 @@ function make(kit, opts) {
           else if (roll > 0.9) { p = { name: R() < 0.6 && has('boulder') ? 'boulder' : (R() < 0.5 ? 'rock' : 'rockFormation'), s: 0.85 + R() * 0.45, r: 12 }; w.stats.rocks++; }
         }
       } else if (t3 >= 2 && t3 !== 5) {
-        var bmp = w.biomeAt(x, y), apr = mtn ? w.fellNear(wx, wy) : 0, hasP = function (nm) { return !!kit.PROPS[nm]; }, clp = waters ? climateT(x, y) : null, coldP = clp ? Math.max(0, 0.5 - clp.warm) * 2 : 0, wetP = clp ? Math.max(0, clp.wet - 0.5) * 2 : 0;   // (the climate's share of cold and of wet: 0 at home)
+        var bmp = w.biomeAt(x, y), apr = mtn ? w.fellNear(wx, wy) : 0, hasP = function (nm) { return !!kit.PROPS[nm]; }, clp = waters || o.climate ? climateT(x, y) : null, coldP = clp ? Math.max(0, 0.5 - clp.warm) * 2 : 0, wetP = clp ? Math.max(0, clp.wet - 0.5) * 2 : 0;   // (the climate's share of cold and of wet: 0 at home)
         if (apr > 0.08 && roll > 0.9 && roll < 0.9 + 0.034 * apr) { p = { name: R() < 0.45 && hasP('boulder') ? 'boulder' : (R() < 0.6 ? 'rock' : 'rockFormation'), s: 0.8 + R() * 0.35, r: 11 }; w.stats.rocks++; }   // the approach to the mountains: boulders and rock in the grass
         else if (apr > 0.08 && roll > 0.86 && roll < 0.86 + 0.03 * apr) p = { name: ['juniper', 'heather', 'juniper', 'tallGrass'].filter(hasP)[Math.floor(R() * 4) % ['juniper', 'heather', 'juniper', 'tallGrass'].filter(hasP).length], s: 0.9, r: 0 };   // juniper and heather before the first rise
         else if (roll < 0.15 * (1 - 0.5 * apr) * (1 - CLIMATE.cold.treeK * coldP - CLIMATE.wet.treeK * wetP) && vnoise(x / 7, y / 7, s + 20) > 0.62) { var tl = bmp > R() && LOW.length ? LOW : TREES, tn = tl[Math.floor(R() * tl.length) % tl.length]; if (coldP > 0 && R() < coldP * 0.75) tn = R() < CLIMATE.cold.trees.pine ? 'pine' : (R() < CLIMATE.cold.trees.dwarfBirch * coldP && hasP('dwarfBirch') ? 'dwarfBirch' : 'birch'); else if (wetP > 0 && R() < wetP * 0.5) tn = R() < CLIMATE.wet.trees.birch ? 'birch' : (hasP('willow') ? 'willow' : 'birch'); if (apr > R() * 1.1) tn = R() < 0.3 * apr && hasP('dwarfBirch') ? 'dwarfBirch' : (R() < 0.6 ? 'pine' : 'birch'); if (R() < 0.02 && kit.PROPS.struckTree) tn = 'struckTree'; tn = NO_PICTURE_TREE[tn] || tn; p = { name: tn, s: (tn === 'pine' ? 0.54 : (tn === 'struckTree' ? 0.6 : (tn === 'dwarfBirch' ? 0.85 : 0.49))) + R() * 0.1, r: tn === 'dwarfBirch' ? 7 : 11 }; w.stats.trees++; }   // now and then a tree struck by lightning: charcoal
@@ -7546,7 +7547,7 @@ function make(kit, opts) {
       if (grid[y * GW + x] < 2) continue;
       R = tileR(x, y, 2);
       var gv = vnoise(x / 7, y / 7, s + 20);
-      var bmd = w.biomeAt(x, y), cld = waters ? climateT(x, y) : null, wetD = cld ? Math.max(0, cld.wet - 0.5) * 2 : 0, mossD = cld ? Math.max(0, 0.5 - cld.warm) * 2 * wetD : 0;
+      var bmd = w.biomeAt(x, y), cld = waters || o.climate ? climateT(x, y) : null, wetD = cld ? Math.max(0, cld.wet - 0.5) * 2 : 0, mossD = cld ? Math.max(0, 0.5 - cld.warm) * 2 * wetD : 0;
       if ((bmd > 0.55 || wetD * CLIMATE.wet.marsh > 0.4) && eTile(x, y) < beachAt(x, y) + 2.2 && gv < 0.55 && R() < 0.14) { dab((x + 0.5) * T, (y + 0.5) * T, 16 + R() * 18, 6); n++; continue; }   // the lowlands: marsh on the low ground by the water
       if (bmd > 0.6 && gv < 0.42 && eTile(x, y) > 2 && R() < 0.012) { for (var fi = -2; fi <= 2; fi++) dab((x + 0.5 + fi * 0.9) * T, (y + 0.5) * T, 13 + R() * 4, 4); n++; continue; }   // a strip of ploughed field in the open
       if (gv > 0.76 && R() < 0.22) { dab((x + 0.5) * T, (y + 0.5) * T, 18 + R() * 16, 2); n++; }            // earth under the thickest canopy
@@ -20958,10 +20959,11 @@ if (typeof module !== 'undefined') module.exports = Combat;
   function capTick() { if (REL_CAP !== 0 || !w || !raft || !raft.aboard) return; var q0 = w.isles[0]; if (!q0) return; var cx = q0.x * T, cy = q0.y * T, a = Math.atan2(raft.y - cy, raft.x - cx), R0 = capReach(a), d = Math.hypot(raft.x - cx, raft.y - cy); if (d <= R0) return; raft.x = cx + Math.cos(a) * R0; raft.y = cy + Math.sin(a) * R0; raft.vx = raft.vy = 0; raft.h = a + Math.PI; if (clock - CAPT.said > 20) { CAPT.said = clock; placeCard('The end of the alpha', 'Chapter 0 ends at the starter island. The dev version sails on.'); } }   /* (chapter 0's cap: the sea a little off the starter island turns the boat back) */
    /* the test build for friends (Robin, 2026-10-27): its version ("alpha 0.1") in release/game.html, null in dist/; no Admin, sandbox, sky board or test scenes */
   var SCENE = RELEASE ? '' : (function () { try { return new URLSearchParams(location.search).get('scene') || ''; } catch (e) { return ''; } })(); if (SCENE === 'raid') SCENE = 'battle';   /* (the Raid Editor, 2026-11-15: it was the Battle test; scene=battle still opens it) */
-  var SAVE = RELEASE ? (REL_CAP != null ? 'skargard.alpha.save' : 'skargard.save') : SCENE === 'south' ? 'game.save.south' : SCENE === 'dialogue' ? 'game.save.dialogue' : SCENE === 'runes' ? 'game.save.runes' : (SCENE === 'mountain' ? 'game.save.mountain' : (SCENE === 'battle' || SCENE === 'ruin' ? 'game.save.battle' : (SCENE === 'models' ? 'game.save.models' : SCENE === 'cutscene' ? 'game.save.cutscene' : 'game.save'))), gone = {}, saveT = 0;
+  var SAVE = RELEASE ? (REL_CAP != null ? 'skargard.alpha.save' : 'skargard.save') : SCENE === 'south' ? 'game.save.south' : SCENE === 'north' ? 'game.save.north' : SCENE === 'dialogue' ? 'game.save.dialogue' : SCENE === 'runes' ? 'game.save.runes' : (SCENE === 'mountain' ? 'game.save.mountain' : (SCENE === 'battle' || SCENE === 'ruin' ? 'game.save.battle' : (SCENE === 'models' ? 'game.save.models' : SCENE === 'cutscene' ? 'game.save.cutscene' : 'game.save'))), gone = {}, saveT = 0;
   // The mountain test scene (2026-10-12, Robin: a mountain island, the first biome in the south and the mountains in the north, to
   // test it out): game.html?scene=mountain is the game on one island of its own (World.MOUNTAIN_SPEC), with its own save.
-  if (SCENE === 'mountain') { for (var msk in World.MOUNTAIN_SPEC) spec[msk] = World.MOUNTAIN_SPEC[msk]; }
+  if (SCENE === 'mountain' || SCENE === 'north') { for (var msk in World.MOUNTAIN_SPEC) spec[msk] = World.MOUNTAIN_SPEC[msk]; }
+  if (SCENE === 'north') { spec.isle = spec.isle0 = 320; spec.seed = 37; spec.climate = { warm: 0.02, wet: 0.45 }; }   /* The north's cold land, first rung (Robin, 2026-11-30: "work out the art and designs of the norths cold land"; mine in every number): the Mountain test's island made bigger and all in the cold climate (thin birch and pine, heather, juniper, boulders, the cooler green), in winter, with the mountain and the troll's cave. Skuggaby, the tussar and the rime-thurs are not in it yet. */
   /* The south's great island (2026-11-30, Robin: the massive town of chapter 2's south, built from the bottom of the island to the top with the jarl's castle highest, villages round it like an anchor on the map): game.html?scene=south is the game on World.SOUTH's sea, with its own save. A test scene until chapter 2 is worked on; the island then drops into the south water. */
   if (SCENE === 'south') { for (var ssk in World.SOUTH.spec) spec[ssk] = World.SOUTH.spec[ssk]; spec.count = World.SOUTH.spec.layout.length; spec.bigGap = null; }
   // The battle test scene (2026-10-13, docs/archive/battle-plan.md): the starter island for the field, and a lowland island beside it for the town
@@ -20970,7 +20972,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
   if (RELEASE) spec.waters = { rings: 0 };   /* the test build's sea: home water alone, the starter island, the big island and the islands round them (Robin, 2026-10-27) */
   if (SCENE === 'battle' || SCENE === 'ruin') { spec.waters = false; spec.sizes = [120, 230]; spec.big = 230; spec.biomes = [0, 1]; spec.gap = 70; spec.bigGap = null; spec.mountain = null; spec.mountainOpts = null; spec.inland = null;   /* (and no lakes or river there: since the inland water of 2026-11-10 the trial's island had three lakes and a river, the town found no room again and every town and raid row fell through: found 2026-11-15, Robin: "there doesnt seem to be a way to try raids anymore") */   /* (the two islands of the trials, not the sea as waters: under the waters the town found no room and every town row fell through; the cleanup of 2026-10-26) */ if (TRIAL.big) { var tk = TRIAL.roomy > 1 ? 380 : 300; spec.sizes = [120, tk, tk]; spec.big = tk; spec.biomes = [0, 0, 1]; spec.count = 3; } else if (TRIAL.roomy > 1) { spec.sizes = [120, 300]; spec.big = 300; } if (SCENE === 'battle') { spec.sizes = [120, 300, 300]; spec.big = 300; spec.biomes = [0, 0, 1]; spec.count = 3; }   /* (the Raid Editor's world: two islands of places, one of every kind to raid: RAID_WANTS) */ }
   function angelicaPlant() {               /* angelica (kvann) on the meadows of every island but the starter one (Robin, 2026-10-29: "some type of edible flower (found outside starter island)"; how many mine) */
-    if (SCENE && SCENE !== 'mountain') return; (w.isles || []).forEach(function (q, i) { if (i === 0) return; var R = kit.rng(spec.seed * 61 + i * 7), n = Math.round(q.r * 0.35), t, k = 0;
+    if (SCENE && SCENE !== 'mountain' && SCENE !== 'north') return; (w.isles || []).forEach(function (q, i) { if (i === 0) return; var R = kit.rng(spec.seed * 61 + i * 7), n = Math.round(q.r * 0.35), t, k = 0;
       for (t = 0; t < n * 12 && k < n; t++) { var a = R() * 6.283, d = Math.sqrt(R()) * q.r * 0.85 * T, x = q.x * T + Math.cos(a) * d, y = q.y * T + Math.sin(a) * d, cd = code(Math.floor(x / T), Math.floor(y / T)); if (cd < 2 || cd === 5 || cd === 255 || !w.isLand(x, y) || (q.mound && Math.hypot(x - q.mound.x, y - q.mound.y) < 90) || (q.hill && Math.hypot(x - q.hill.x, y - q.hill.y) < 50)) continue; w.addProp({ name: 'angelica', kind: 'herb', x: x, y: y, s: 1, r: 0, v: k % 3, herb: 1 }); k++; } });
   }
   function angelicaNear(P) { var best = null, bd = 34; around(P.x, P.y, function (o) { if (o.name !== 'angelica') return; var d = Math.hypot(o.x - P.x, o.y - P.y); if (d < bd) { bd = d; best = o; } }); return best; }
@@ -27310,7 +27312,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
       if (sv.carryBeast && ANIMALS[sv.carryBeast.kind]) carryPending = sv.carryBeast;   /* a beast on his shoulders comes back on them (Robin, 2026-10-27: "Save it") */
       fleet = (sv.fleet && sv.fleet.length ? sv.fleet : sv.raft && sv.raft.x != null ? [sv.raft] : []).map(shipOf); raft = fleet[sv.fleet ? sv.raftI : 0] || fleet[0] || null;   /* (the fleet, or an older save's one vessel: docs/ships-rework.md) */
       if (raft) { raftFit(); if (sv.seaBoat) raft.aboard = true; if (raft.aboard) { P.x = raft.x; P.y = raft.y; } fleet.forEach(function (v) { if (v !== raft) v.aboard = false; }); }   // (saved inside the sea cave, come by boat: you wake in the boat at its mouth)
-    } else { startKit(); hand = 0; toCamp(); seen = {}; campScatter(); day = { t: 0, n: 1 }; rested = 0; villageBuild(); hamletBuild(); caveFade = 2.6; if (SCENE === 'runes') runesScene(); if (SCENE === 'mountain') mountainScene(); if (SCENE === 'south') southScene(); if (SCENE === 'battle') battleScene(); if (SCENE === 'ruin') ruinScene(); if (SCENE === 'models') msScene(); if (SCENE === 'dialogue') dlgScene(); if (SCENE === 'cutscene') csScene(); }   // he wakes in the wreck: the screen opens slowly
+    } else { startKit(); hand = 0; toCamp(); seen = {}; campScatter(); day = { t: 0, n: 1 }; rested = 0; villageBuild(); hamletBuild(); caveFade = 2.6; if (SCENE === 'runes') runesScene(); if (SCENE === 'mountain' || SCENE === 'north') mountainScene(); if (SCENE === 'north' && year.season !== 'winter') seasonTurn('winter'); if (SCENE === 'south') southScene(); if (SCENE === 'battle') battleScene(); if (SCENE === 'ruin') ruinScene(); if (SCENE === 'models') msScene(); if (SCENE === 'dialogue') dlgScene(); if (SCENE === 'cutscene') csScene(); }   // he wakes in the wreck: the screen opens slowly
     sleep = null;
     try { var give = JSON.parse(localStorage.getItem('game.give')); if (give && give.kind) { localStorage.removeItem('game.give'); var gi = Items.make(give.kind, give.mat, give); if (addThing(gi)) toast('From the Item Editor: ' + gi.name); } } catch (e) {}
     spawnBoars(); spawnGuards(); if (BT.on && BT.field) battleSet(BT.setup); stat.textContent = info + (sv ? ' Welcome back.' : '') + ' Tab: the bag and what you can make. B: build.'; save();
@@ -28190,7 +28192,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
     ruinPanelSync(); fitCanvas();
   }
   var runePanel = { rows: [], folded: true }, runeSite = null, noSave = false;   /* the Rune editor's board starts shut and opens on H (Robin, 2026-10-24) */
-  function scenePanel() { return SCENE === 'runes' || SCENE === 'south' || SCENE === 'mountain' || SCENE === 'battle' || SCENE === 'ruin'; }
+  function scenePanel() { return SCENE === 'runes' || SCENE === 'south' || SCENE === 'mountain' || SCENE === 'north' || SCENE === 'battle' || SCENE === 'ruin'; }
 
   /* ---------- the Dialogue scene (game.html?scene=dialogue; Robin, 2026-10-25, through Alistair, LD: "Since its dialog it needs to be
      'a little immersive' tho so when i see the dialog i need to also see the character thats talking and the setting, so i got context";
@@ -28467,7 +28469,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
     if (SCENE === 'ruin') { ruinAct(id); return; }
     if ((m = /^night\.(\d)$/.exec(id))) { day.t = m[1] === '1' ? 1300 : 300; save(); return; }
     if (id === 'reset') { noSave = true; try { localStorage.removeItem(SAVE); } catch (e) {} location.reload(); return; }
-    if (SCENE === 'mountain') { if (w.mt) mountainAct(id); save(); return; }
+    if (SCENE === 'mountain' || SCENE === 'north') { if (w.mt) mountainAct(id); save(); return; }
     if (SCENE === 'south') { southAct(id); save(); return; }
     if ((m = /^lay\.(\w+)$/.exec(id))) runeLay(m[1]);
     else if (id === 'all') { sandboxRunes(); toast('Every rune known'); }
@@ -28482,8 +28484,8 @@ if (typeof module !== 'undefined') module.exports = Combat;
     save();
   }
   /* A test scene's board (2026-11-15, Robin: "remove and declutter things from the editor menus ... so its easier to navigate"): the same board of choices as Admin's, in the middle of the screen, opened and shut on H. A choice that sets something up or takes you somewhere shuts it; a switch leaves it open (a chip's stay). What a choice does is said at the board's foot under the mouse. It was a list of rows down the left side, each stepping through its values. */
-  var SCENE_NAMES = { south: 'South, the great town', battle: 'Raid editor', ruin: 'Destruction editor', mountain: 'Mountain test', runes: 'Rune editor' };
-  function sceneSecs() { return SCENE === 'south' ? southSecs() : SCENE === 'battle' ? raidSecs() : SCENE === 'ruin' ? ruinSecs() : SCENE === 'mountain' ? mountainSecs() : runeSecs(); }
+  var SCENE_NAMES = { north: 'North, the cold land', south: 'South, the great town', battle: 'Raid editor', ruin: 'Destruction editor', mountain: 'Mountain test', runes: 'Rune editor' };
+  function sceneSecs() { return SCENE === 'south' ? southSecs() : SCENE === 'battle' ? raidSecs() : SCENE === 'ruin' ? ruinSecs() : SCENE === 'mountain' || SCENE === 'north' ? mountainSecs() : runeSecs(); }
   function sceneFlat() { var out = []; sceneSecs().forEach(function (sx) { sx.rows.forEach(function (r) { r.chips.forEach(function (q) { out.push({ id: q.id, name: (r.label ? r.label + ': ' : '') + q.t, on: !!q.on, stay: !!q.stay }); }); }); }); return out; }
   function drawRunePanel(c) {
     var nm = SCENE_NAMES[SCENE] || 'Scene';
