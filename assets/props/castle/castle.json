@@ -1,0 +1,333 @@
+{
+ "castleKeep": {
+  "w": 1001,
+  "h": 1463,
+  "ax": 517,
+  "ay": 1078.8,
+  "upp": 0.25,
+  "height_m": 12.6,
+  "tile": null,
+  "tiles": null
+ },
+ "castleTower_1": {
+  "w": 591,
+  "h": 901,
+  "ax": 291.6,
+  "ay": 680,
+  "upp": 0.25,
+  "height_m": 6.8,
+  "tile": null,
+  "tiles": null
+ },
+ "castleTower_2": {
+  "w": 662,
+  "h": 961,
+  "ax": 330.6,
+  "ay": 740,
+  "upp": 0.25,
+  "height_m": 10.2,
+  "tile": null,
+  "tiles": null
+ },
+ "castleGatehouse": {
+  "w": 855,
+  "h": 945,
+  "ax": 434.6,
+  "ay": 723.5,
+  "upp": 0.25,
+  "height_m": 7.4,
+  "tile": null,
+  "tiles": null
+ },
+ "castleGate_shut": {
+  "w": 274,
+  "h": 248,
+  "ax": 136.6,
+  "ay": 75.5,
+  "upp": 0.25,
+  "height_m": 7.4,
+  "tile": null,
+  "tiles": null
+ },
+ "castleGate_open": {
+  "w": 274,
+  "h": 151,
+  "ax": 136.6,
+  "ay": 31.5,
+  "upp": 0.25,
+  "height_m": 7.4,
+  "tile": null,
+  "tiles": null
+ },
+ "castleGate_broken": {
+  "w": 269,
+  "h": 289,
+  "ax": 131.6,
+  "ay": 75.5,
+  "upp": 0.25,
+  "height_m": 7.4,
+  "tile": null,
+  "tiles": null
+ },
+ "townGateTower": {
+  "w": 781,
+  "h": 781,
+  "ax": 390.6,
+  "ay": 607.5,
+  "upp": 0.25,
+  "height_m": 8.25,
+  "tile": null,
+  "tiles": null
+ },
+ "townGate_shut": {
+  "w": 274,
+  "h": 234,
+  "ax": 136.6,
+  "ay": 109.5,
+  "upp": 0.25,
+  "height_m": 8.25,
+  "tile": null,
+  "tiles": null
+ },
+ "townGate_open": {
+  "w": 274,
+  "h": 136,
+  "ax": 136.6,
+  "ay": 64.5,
+  "upp": 0.25,
+  "height_m": 8.25,
+  "tile": null,
+  "tiles": null
+ },
+ "townGate_broken": {
+  "w": 269,
+  "h": 275,
+  "ax": 131.6,
+  "ay": 109.5,
+  "upp": 0.25,
+  "height_m": 8.25,
+  "tile": null,
+  "tiles": null
+ },
+ "curtain_s_1": {
+  "w": 128,
+  "h": 380,
+  "ax": 64,
+  "ay": 324.3,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_n_1": {
+  "w": 128,
+  "h": 420,
+  "ax": 64,
+  "ay": 364.3,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "townWall_s_1": {
+  "w": 128,
+  "h": 290,
+  "ax": 64,
+  "ay": 241.3,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_s_2": {
+  "w": 128,
+  "h": 380,
+  "ax": 64,
+  "ay": 324.3,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_n_2": {
+  "w": 128,
+  "h": 420,
+  "ax": 64,
+  "ay": 364.3,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "townWall_s_2": {
+  "w": 128,
+  "h": 290,
+  "ax": 64,
+  "ay": 241.3,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_s_3": {
+  "w": 128,
+  "h": 380,
+  "ax": 64,
+  "ay": 324.3,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_n_3": {
+  "w": 128,
+  "h": 420,
+  "ax": 64,
+  "ay": 364.3,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "townWall_s_3": {
+  "w": 128,
+  "h": 290,
+  "ax": 64,
+  "ay": 241.3,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_e_1": {
+  "w": 165,
+  "h": 421,
+  "ax": 82.3,
+  "ay": 373,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ },
+ "curtain_w_1": {
+  "w": 165,
+  "h": 421,
+  "ax": 82.3,
+  "ay": 373,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ },
+ "townWall_n_1": {
+  "w": 128,
+  "h": 317,
+  "ax": 64,
+  "ay": 268.3,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "curtain_e_2": {
+  "w": 165,
+  "h": 421,
+  "ax": 82.3,
+  "ay": 373,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ },
+ "curtain_w_2": {
+  "w": 165,
+  "h": 421,
+  "ax": 82.3,
+  "ay": 373,
+  "upp": 0.25,
+  "height_m": 4.58,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ },
+ "townWall_n_2": {
+  "w": 128,
+  "h": 317,
+  "ax": 64,
+  "ay": 268.3,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "townWall_e_1": {
+  "w": 148,
+  "h": 332,
+  "ax": 73.7,
+  "ay": 283.5,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ },
+ "townWall_w_1": {
+  "w": 148,
+  "h": 332,
+  "ax": 73.7,
+  "ay": 283.5,
+  "upp": 0.25,
+  "height_m": 3.32,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "y"
+ }
+}
