@@ -1,0 +1,62 @@
+{
+ "graveCross_1": {
+  "w": 95,
+  "h": 115,
+  "ax": 43,
+  "ay": 94,
+  "upp": 0.25,
+  "height_m": 1.6,
+  "tile": null,
+  "tiles": null
+ },
+ "graveCross_2": {
+  "w": 84,
+  "h": 127,
+  "ax": 44,
+  "ay": 105,
+  "upp": 0.25,
+  "height_m": 1.6,
+  "tile": null,
+  "tiles": null
+ },
+ "graveCross_3": {
+  "w": 91,
+  "h": 127,
+  "ax": 58,
+  "ay": 94,
+  "upp": 0.25,
+  "height_m": 1.6,
+  "tile": null,
+  "tiles": null
+ },
+ "graveSlab_1": {
+  "w": 102,
+  "h": 148,
+  "ax": 49.7,
+  "ay": 78.5,
+  "upp": 0.25,
+  "height_m": 0.6,
+  "tile": null,
+  "tiles": null
+ },
+ "graveSlab_2": {
+  "w": 91,
+  "h": 109,
+  "ax": 48.7,
+  "ay": 83.5,
+  "upp": 0.25,
+  "height_m": 1.4,
+  "tile": null,
+  "tiles": null
+ },
+ "graveStone_1": {
+  "w": 96,
+  "h": 128,
+  "ax": 51,
+  "ay": 105.5,
+  "upp": 0.25,
+  "height_m": 1.5,
+  "tile": null,
+  "tiles": null
+ }
+}
