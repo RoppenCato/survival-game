@@ -7953,7 +7953,7 @@ __COMBAT__
      cow scatter from the hero (the engine's flee) and come back; a goat butts whoever stands too close and then forgets it.
      They can be killed: meat and hide, a villager or a man who sees it cries thief and the place is stirred (raidAlarm: never in
      home water), and the dead stay dead for the day (seen.stock[vi], saved). The numbers are mine; the lines LORE?. */
-  var LIVESTOCK = { farmstead: { hen: 4, goat: 1, sheep: 3, cow: 1 }, small: { hen: 4, goat: 1, sheep: 2 }, village: { hen: 6, goat: 2, sheep: 4, cow: 1 }, fishing: { hen: 3, goat: 1 }, fisher: { hen: 2 }, trading: { hen: 4, goat: 1 }, seat: { hen: 6, goat: 2, sheep: 3, cow: 2 }, town: { hen: 8, goat: 2, cow: 2 }, church: { hen: 2 }, ruin: {}, great: { hen: 8, goat: 3, cow: 3 }, bigtown: { hen: 8, goat: 3, cow: 3 } };
+  var LIVESTOCK = { farmstead: { hen: 4, goat: 1, sheep: 3, cow: 1 }, small: { hen: 4, goat: 1, sheep: 2 }, village: { hen: 6, goat: 2, sheep: 4, cow: 1 }, fishing: { hen: 3, goat: 1 }, fisher: { hen: 2 }, trading: { hen: 4, goat: 1 }, seat: { hen: 6, goat: 2, sheep: 3, cow: 2 }, town: { hen: 8, goat: 2, cow: 2 }, church: { hen: 2 }, ruin: {}, great: { hen: 8, goat: 3, cow: 3 }, bigtown: { hen: 8, goat: 3, cow: 3 }, lowtown: { hen: 12, goat: 4, sheep: 3, cow: 2 }, uptown: { hen: 8, goat: 2 }, castle: { hen: 4, goat: 1, cow: 2 } };
   var STOCK_NEAR = 1200, STOCK_FAR = 2600, STOCK_HOLD = 40, stockLive = {}, stockT = 0, stockN = 0;
   function stockOf(vi) { return Combat.dbg().W.enemies.filter(function (e) { return e.tame && e.vi === vi && !e.dead && !e.away; }); }
   function stockSpot(v, kind, R) {         // where it lives: hens and goats about the yard; sheep and cows by the byre's door side, else at the yard's edge

@@ -164,7 +164,7 @@ function make(seed, site, opts) {
   function pieces(l) {
     var wantD = curFront === 's' ? 's' : curFront === 'n' ? 'n' : 'e';   /* Robin, 2026-11-15: "Entrance to buildings need to be from the south i think. Its too hard to see where to enter otherwise": the door goes on the wall that faces south in the world, whichever way the unit is turned when it is stamped (a unit grown facing east or west lies on its side: its east wall is the south one). A boathouse keeps its door to the water, a lean-to never opens through the wall it shares. */
     if (l.door !== wantD && l.skip !== wantD && l.id !== 'boathouse') l.door = wantD;
-    var b = BUILD[l.id], U = l.u || {}, m = l.mstep != null ? wallOf(l.mstep) : l.big ? wallOf(0) : (l.id === 'house' ? wallOf(1) : (l.id === 'store' || l.id === 'bath' ? 1 : 2)), roof = roofOf(!!l.big), x, y;
+    var b = BUILD[l.id], U = l.u || {}, m = l.mstep != null ? wallOf(l.mstep) : l.big ? wallOf(0) : (l.id === 'house' ? wallOf(1) : (l.id === 'store' || l.id === 'bath' ? 1 : 2)), roof = A.dense && l.slot === 'plot' && l.id === 'house' ? (l.mstep === 0 ? 3 : l.mstep === 2 ? 1 : ((l.x * 7 + l.y * 13) % 4 === 0 ? 1 : 2)) : roofOf(!!l.big), x, y;   /* (a dense ward's roofs by standing, Colin, AD 2026-11-30: red tiles only on the merchants' houses, shingles on most, thatch on the poorest and here and there, so the ward is no red sea) */
     if (l.id === 'smithy') m = 3; if (l.id === 'pit') m = 4; if (l.id === 'church') { m = 6; roof = 4; }
     if (!lowland && (l.id === 'byre' || l.id === 'boathouse')) roof = 0;   // turf on the byres and the boathouses, so they tell apart from the thatched houses from above (Robin, 2026-11-10, via Clive, GD: yes)
     var dx = l.door === 's' || l.door === 'n' ? l.x + 1 + Math.floor(R() * Math.max(1, l.w - 2)) : -1, dy = l.door === 'e' || l.door === 'w' ? (l.h > 2 ? l.y + 1 + Math.floor(R() * (l.h - 2)) : l.y + Math.floor(R() * l.h)) : -1;   // (a door in an end wall keeps off its corners: the long walls are where things stand)
@@ -424,7 +424,7 @@ function make(seed, site, opts) {
      U { w, h, ac (the house across), len (its length range), behind ('pit' | 'store' | 'smithy' | null), mstep, fence, quarter }. */
   function plotUnit(U) {
     var L = newBox(U.w, U.h), old = C; C = L; curFront = U.front || 's';
-    var ac = Math.min(U.ac || 4, U.w - (A.dense ? 1 : 2)), len = Math.min(pickRange(R, U.len || [6, 7], 0), U.h - 3), hx = 1 + Math.floor(R() * Math.max(1, U.w - 1 - ac)), hy = U.h - 1 - len;
+    var ac = Math.min(U.ac || 4, U.w - (A.dense ? 1 : 2)), len = Math.min(pickRange(R, U.len || [6, 7], 0), U.h - 3), hx = 1 + Math.floor(R() * Math.max(1, U.w - 1 - ac)), hy = Math.max(1, U.h - 1 - len - (U.back || 0));
     var hl = { id: 'house', x: hx, y: hy, w: ac, h: len, door: 's', slot: 'plot', big: false, u: { kind: U.kind, stores: U.stores, calling: U.quarter === 'merchant' ? 'merchant' : U.quarter === 'gate' ? 'guard' : rollCalling() }, mstep: U.mstep, ruin: U.ruin }; L.lots.push(hl);
     if (U.behind && hy >= 4) { var bs = size(U.behind, 's'); if (bs.h <= hy - 2 && bs.w <= U.w - 2) L.lots.push({ id: U.behind, x: 1 + Math.floor(R() * Math.max(1, U.w - 1 - bs.w)), y: hy - 1 - bs.h, w: bs.w, h: bs.h, door: 's', slot: 'plot', u: U }); }
     L.lots.forEach(pieces);
@@ -607,7 +607,9 @@ function make(seed, site, opts) {
   }
   function hallSpec() { return { kind: 'hall', big: 'hall', houses: [1, 1], out: [1, 2], yard: [8, 5], w: 36, h: 24, yardDy: 3, roomy: 1, compact: true, slots: ['e', 'w'], outs: ['store', 'byre'], firePit: true, well: true, hall: true, heavy: true, town: !!A.townwall, fence: A.townwall ? 'drystone' : 'palisade', zone: 'private', table: true }; }
   function churchSpec() { return { kind: 'church', big: 'church', houses: [0, 0], out: [0, 0], yard: [4, 3], w: 12, h: 22, yardDy: 9, roomy: 1, bigX: -2, compact: true, slots: [], fire: false, well: false, church: true, fence: 'drystone', lych: true, zone: 'private' }; }
-  function plotSpec(quarter) { var ps = plotSpec0(quarter); if (A.dense && ps.quarter !== 'suburb') { ps.w = ps.ac + 1; ps.h = Math.min(ps.h, 13); } return ps; }   /* (a dense ward: the plot a tile wider than its house, the drip lane) */
+  function plotSpec(quarter) { var ps = plotSpec0(quarter); if (A.dense && ps.quarter !== 'suburb') { var rv = R(), rs = R();   /* (no two plots alike, as in the old towns: most a narrow house with its gable to the street, one in five a broad house with its eaves to it, one in seven a small house in a big yard; a house stands back from the street by up to two tiles) */
+      if (ps.quarter !== 'merchant' && rv < 0.2) { ps.ac = 9 + Math.floor(rs * 2); ps.len = [5, 6]; } else if (ps.quarter !== 'merchant' && rv < 0.34) { ps.ac = 5; ps.len = [5, 6]; ps.yardy = 1; } else if (rv < 0.6) { ps.ac = Math.max(5, ps.ac - 1); ps.len = [ps.len[0] - 1, ps.len[1]]; }
+      ps.w = ps.ac + 1 + (ps.yardy ? 2 : 0); ps.h = Math.min(ps.h, 13); ps.back = ps.quarter === 'merchant' ? 0 : Math.floor(rs * 3); } return ps; }   /* (a dense ward: the plot a tile wider than its house, the drip lane) */
   function plotSpec0(quarter) {
     var q = quarter || 'craft';
     if (q === 'merchant') return { kind: 'plot', w: 9, h: 17, ac: 7, len: [9, 11], behind: 'store', mstep: 0, fence: 'rail', quarter: q };
@@ -792,7 +794,7 @@ function make(seed, site, opts) {
     exitPl = { cls: 'lane', pts: [[bxl ? market.x - 0.5 : market.x + market.w + 0.5, market.y + 0.5], [bx, market.y - 2], [bx + (R() - 0.5) * 3, (hy + ty) / 2], [bx, ty - 0.3]] };   // the back lane past the hall to the back gate
     if (A.through) { bx = clamp(opts.backX != null ? opts.backX : gx, E.x0 + 4, E.x1 - 4); var mcx = market.x + market.w / 2; exitPl = { cls: 'main', pts: [[mcx, market.y - 0.5], [(mcx + bx) / 2 + (R() - 0.5) * 3, (market.y + ty) / 2 + 2], [bx, ty + 5], [bx, ty - 0.3]] }; }   /* (a ward: the main street goes on north out of the market to the upper gate) */
     V.spine.push(exitPl);
-    if (big || A.dense) { V.spine.push({ cls: 'main', pts: wanderV(my - 1, E.y1 - 1, market.x - 15, 2) }); V.spine.push({ cls: 'main', pts: wanderV(my + 1, E.y1 - 1, market.x + market.w + 15, 2) }); if (A.dense) { if (my + 33 < E.y1 - 1) V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, E.x1 - 1, my + 33, 1) }); if (my - 33 > E.y0 + 2) V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, E.x1 - 1, my - 33, 1) }); }   /* (a dense ward: streets a double row of plots apart, so every street has houses on both sides and the yards lie back to back) */
+    if (big || A.dense) { V.spine.push({ cls: 'main', pts: wanderV(my - 1, E.y1 - 1, market.x - 15, 2) }); V.spine.push({ cls: 'main', pts: wanderV(my + 1, E.y1 - 1, market.x + market.w + 15, 2) }); if (A.dense) { if (my + 34 < E.y1 - 1) V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, E.x1 - 1, my + 34, 3) }); if (my - 34 > E.y0 + 2) V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, E.x1 - 1, my - 34, 3) }); }   /* (a dense ward: streets a double row of plots apart, so every street has houses on both sides and the yards lie back to back) */
       else V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, E.x1 - 1, my + 14, 2) }); }
     backGateX = Math.floor(bx);
     resample();
