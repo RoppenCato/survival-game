@@ -53,6 +53,7 @@ var ARCH = {
   /* The great town of the south, in three wards up a hill (Robin, 2026-11-30: "its probably best its built from the bottom to the top of the island (with the biggest castle with the jarl being at the very top)"; the wards and their numbers mine). A ward with `through` has no hall: its main street runs from the south gate through the market and out of a north gate as wide, on to the next ward. The `keep` is the jarl's: the hall, few plots, no suburb, no back gate. */
   lowtown: { name: 'Lower town', tier: 5, family: 'town', plots: [40, 54], site: [128, 98], people: [26, 34], palisade: true, stores: 2, lowland: true, through: true, dense: true },   /* (dense, Colin, AD 2026-11-30: a town's plots are narrow strips at right angles to the street, gables to it, eaves almost touching, the green only in the yards behind; the plots touch and the ward is smaller) */
   uptown: { name: 'Upper town', tier: 4, family: 'town', plots: [40, 54], dense: true, site: [130, 101], people: [12, 18], church: true, palisade: true, stores: 1, lowland: true, through: true, nosub: true },   /* (nosub: no suburb outside its gate: its south wall stands at the lip of its terrace, Colin, AD 2026-11-30) */
+  skuggaby: { name: 'Skuggaby', tier: 4, family: 'shade', plots: [14, 14], site: [76, 54], people: [14, 18], shore: true, stores: 2, turf: true, logs: true },   /* (Colin, AD, 2026-11-30: the trolls' town of the north, Robin's lore of 2026-10-21: every lane roofed. Robin, 2026-11-30: "it has to be practical to walk around also, and work as a city") */
   castle: { name: 'Castle', tier: 4, family: 'town', plots: [0, 0], site: [56, 43], people: [10, 14], hall: true, townwall: true, stores: 2, lowland: true, keep: true }
 };
 // the buildings: inside size in tiles [w range, h range], what stands inside, where the door goes (toward the yard)
@@ -127,14 +128,14 @@ function make(seed, site, opts) {
   var V = { seed: seed, arch: archId, wealth: wealth, shore: shore, stockK: stockK, hoardK: hoardK, name: opts.name || null, tx: site.tx, ty: site.ty, w: site.w, h: site.h, tier: A.tier || 0, shape: shape, story: story, age: age, lots: [], floors: {}, H: {}, V: {}, posts: [], roofs: [], items: [], paints: [], props: [], folk: [], finds: [], fence: null, ruin: !!A.ruin, units: [], yards: [], spine: [], nodes: [], zones: [], ways: [], secrets: [], notes: [], fences: [] };
   var tx = site.tx, ty = site.ty, w = site.w, h = site.h, HK = G.houseK || 1;
   var lowland = !!(opts.biome || A.lowland);
-  var wallOf = function (step) { var wv = wealth - step * 0.3; if (lowland) return wv >= G.wealthStone ? 6 : wv >= G.wealthLogs - 0.15 ? 5 : wv >= G.wealthPlanks ? 1 : 2; return wv >= G.wealthStone ? 3 : wv >= G.wealthLogs ? 0 : wv >= G.wealthPlanks ? 1 : 2; };   // the lowlands: cut stone for the rich, timber framing for most
+  var wallOf = function (step) { var wv = wealth - step * 0.3; if (A.logs) return 0; if (lowland) return wv >= G.wealthStone ? 6 : wv >= G.wealthLogs - 0.15 ? 5 : wv >= G.wealthPlanks ? 1 : 2; return wv >= G.wealthStone ? 3 : wv >= G.wealthLogs ? 0 : wv >= G.wealthPlanks ? 1 : 2; };   // the lowlands: cut stone for the rich, timber framing for most
   // a roof's age (2026-11-10, Colin, AD; Robin via Clive, GD: "three houses and the view is mostly roof", one yellow): fresh, weathered or
   // old thatch side by side, so a village has two or three ages of roof. Skewed by the place's age; the hall and the church kept best;
   // stores, byres and lean-tos let go; a ruin's old. A hash of the house's own place and the seed, not the shared stream: no layout moves.
   var roofAge = function (l) { if (V.ruin || l.ruin) return 2; var hv = Math.sin(l.x * 127.1 + l.y * 311.7 + seed * 0.0137) * 43758.5453; hv -= Math.floor(hv);
     var b2 = (age === 'new' ? 0.2 : age === 'old' ? 1.25 : 0.75) + (l.id === 'hall' || l.id === 'church' ? -0.55 : l.id === 'store' || l.id === 'byre' || l.id === 'lean' || l.id === 'pit' ? 0.45 : 0) + (hv - 0.5) * 1.3;
     return b2 < 0.5 ? 0 : b2 < 1.3 ? 1 : 2; };
-  var roofOf = function (big) { if (lowland) return (big && wealth >= 0.45) || wealth >= 0.7 ? 3 : 1; if (big && wealth >= G.shinglesAt) return 2; return wealth < G.turfBelow ? 0 : 1; };   /* (2026-10-14, Robin: thatch is the roof; turf only for the poorest) */   // the lowlands: clay tiles for the rich, thatch for the rest
+  var roofOf = function (big) { if (A.turf) return 0; if (lowland) return (big && wealth >= 0.45) || wealth >= 0.7 ? 3 : 1; if (big && wealth >= G.shinglesAt) return 2; return wealth < G.turfBelow ? 0 : 1; };   /* (2026-10-14, Robin: thatch is the roof; turf only for the poorest) */   // the lowlands: clay tiles for the rich, thatch for the rest
   var fenceKind = A.townwall ? 'townwall' : A.palisade ? 'palisade' : A.chapel ? 'drystone' : 'none';   /* Robin, 2026-11-15: "They shouldnt be enclosed in fences/walls, its too much of a hassle to get inside and walk around. There can be some fences etc where it makes sense": an ordinary place stands open (it had a rail fence, a dry-stone wall or, from wealth 0.7, a palisade round the whole of it). Kept, mine: the town's wall and the chieftain's palisade, which the raids are built on, and the churchyard's wall with its gate. */
   var farmFence0 = A.family === 'single' ? null : wealth >= G.farmFenceAt ? 'rail' : null, curFront = 's';   /* a farm's own fence inside a village: one farm in three since 2026-11-15 (every farm had one: a village was a row of pens to walk round) */
   function farmFenceFor() { return farmFence0 && R() < 0.34 ? farmFence0 : null; }
@@ -847,7 +848,65 @@ function make(seed, site, opts) {
     var ns = A.keep || A.nosub ? 0 : 2 + Math.floor(R() * 3), k3; if (A.keep) backGateX = null; for (k3 = 0; k3 < ns && placed < maxUnits; k3++) { var SU = plotSpec('suburb'); c = bestCandidate(SU.w, SU.h, function (q) { return q.y > V.wallBox.y1 + 1 && q.y + q.h < ty + h - 1; }); if (!c) break; placeUnit(SU, c); }
     if (story === 'market') { for (k3 = 0; k3 < 3; k3++) prop({ name: k3 ? 'cart' : 'stall', x: (gx + (k3 - 1) * 3.2) * T, y: (V.wallBox.y1 + 3 + (k3 % 2)) * T, solid: 8 }); }
   }
-  if (A.family === 'single') growSingle(); else if (A.family === 'row') growRow(); else if (A.family === 'town') growTown(); else growCluster();
+  function growShade() {
+    /* Skuggaby (Colin, AD, 2026-11-30; Clive, GD's constraint: every door faces south, Robin's rule of 2026-11-15). The hall stands
+       at the top against the cave's mouth, its door south onto a roofed square. Below it two lanes bow round the hall like rings: each
+       runs east and west, lifted north toward its ends, with houses on its north side, their doors onto it, and the next row's backs
+       on its south side. A wide main lane comes up the middle from the jetty to the square; a lane down each flank joins the ends, so
+       every lane is a loop and none is a dead end. Lanes are three tiles wide and the main one four. What the game needs to roof and
+       light them is in V.lanes, V.square, V.lanterns and V.trolls. */
+    var cx = Math.round(cxT), y0 = ty + 1, hallW = 22, hall = { id: 'hall', x: cx - hallW / 2, y: y0, w: hallW, h: 8, door: 's', slot: 'place', big: true, u: { calling: 'elder' } };
+    function put(l) { placeLots.push(l); V.lots.push(l); pieces(l); hugRects.push({ x: l.x, y: l.y, w: l.w, h: l.h }); return l; }
+    var lanes = [], lanterns = [], sqY = y0 + 9, sq = { x: cx - 9, y: sqY, w: 18, h: 6, roofed: true };
+    function lane(x, y, w2, h2, main) { lanes.push({ x: x, y: y, w: w2, h: h2, main: !!main, roofed: true }); }
+    function lamp(x, y, kind) { lanterns.push({ x: (x + 0.5) * T, y: (y + 0.5) * T, kind: kind }); }
+    put(hall); nUnitsWanted = 14; nUnitsMin = 12; gateX = cx; green = null; focus = [(sq.x + sq.w / 2) * T, (sq.y + sq.h / 2) * T];
+    V.yard = { x: sq.x, y: sq.y, w: sq.w, h: sq.h };
+    var SLOT = 8, flankX = 28, placed = 0;
+    function house(x0, laneTop, len, ac) { if (placed >= maxUnits) return null; var U = { kind: 'plot', w: ac + 2, h: len + 2, ac: ac, len: [len, len], quarter: 'craft', mstep: 1, fence: null, behind: null, zone: 'semi' }; var u = placeUnit(U, { x: x0 - 1, y: laneTop - len - 1, front: 's' }); if (u) placed++; return u; }
+    // lane A: straight, under the hall's flanks; a house and a store either side of the hall, their doors onto it
+    var yA = sqY, sd;
+    for (sd = -1; sd <= 1; sd += 2) {
+      var hx = sd > 0 ? cx + 13 : cx - 13 - 6; house(hx, yA, 8, 6);
+      var sx = sd > 0 ? cx + 22 : cx - 22 - 4; put({ id: 'store', x: sx, y: yA - 4, w: 4, h: 4, door: 's', slot: 'place', u: { stores: true } });
+      lane(sd > 0 ? sq.x + sq.w : cx - flankX - 3, yA, flankX + 3 - sq.w / 2, 3);
+    }
+    // lanes B and C: three houses a side on each, the lane's top lifted north slot by slot toward its ends
+    var rows = [{ y: sqY + 18, lift: [0, 1, 3], len: [10, 9, 8] }, { y: sqY + 33, lift: [0, 2, 5], len: [10, 10, 9] }], i;
+    rows.forEach(function (rw) {
+      for (sd = -1; sd <= 1; sd += 2) for (i = 0; i < 3; i++) {
+        var top = rw.y - rw.lift[i], x0 = sd > 0 ? cx + 3 + i * SLOT : cx - 3 - (i + 1) * SLOT, ac = 6;
+        house(sd > 0 ? x0 : x0 + SLOT - ac, top, rw.len[i] - (R() < 0.3 ? 1 : 0), ac);
+        lane(x0, top, SLOT, 3);
+      }
+      lane(cx - 3, rw.y, 6, 3);                                    // the lane crossing the main one
+      for (sd = -1; sd <= 1; sd += 2) lane(sd > 0 ? cx + 3 + 3 * SLOT : cx - flankX - 3, rw.y - rw.lift[2], flankX - 3 * SLOT, 3);   // out to the flank lane
+      V.spine.push({ cls: 'lane', pts: [[cx - flankX - 1.5, rw.y - rw.lift[2] + 1.5], [cx - 3 - 2 * SLOT, rw.y - rw.lift[1] + 1.5], [cx - 3 - SLOT, rw.y + 1.5], [cx + 3 + SLOT, rw.y + 1.5], [cx + 3 + 2 * SLOT, rw.y - rw.lift[1] + 1.5], [cx + flankX + 1.5, rw.y - rw.lift[2] + 1.5]] });
+    });
+    // the flank lanes down each side, from lane A to the end of lane C: no doors on them
+    var yEnd = rows[1].y - rows[1].lift[2] + 3;
+    for (sd = -1; sd <= 1; sd += 2) { var fx = sd > 0 ? cx + flankX : cx - flankX - 3; lane(fx, yA, 3, yEnd - yA); V.spine.push({ cls: 'lane', pts: [[fx + 1.5, yA + 1.5], [fx + 1.5, yEnd - 1.5]] }); }
+    V.spine.push({ cls: 'lane', pts: [[cx - flankX - 1.5, yA + 1.5], [cx + flankX + 1.5, yA + 1.5]] });
+    // the main lane, four tiles wide, from the jetty up to the square
+    lane(cx - 2, sq.y + sq.h, 4, ty + h - 2 - (sq.y + sq.h), true);
+    V.spine.unshift({ cls: 'main', pts: [[cx, ty + h + 0.5], [cx, sq.y + sq.h + 0.5], [cx, sq.y + 2]] }); approachPl = V.spine[0]; resample();
+    // what a town needs, where a player looks for it
+    item('woodenWell', (sq.x + 3.5) * T, (sq.y + 3.2) * T, { solid: 14 });
+    put({ id: 'smithy', x: cx + flankX + 5, y: rows[0].y - 9, w: 4, h: 5, door: 's', slot: 'place', u: { calling: 'smith' } });   // the smith, and the copper works by the stream east of the town
+    for (sd = -1; sd <= 1; sd += 2) put({ id: 'boathouse', x: sd > 0 ? cx + 6 : cx - 6 - 7, y: ty + h - 7, w: 7, h: 5, door: 's', slot: 'shore' });
+    prop({ name: 'dryingRack', x: (cx - 18) * T, y: (ty + h - 3) * T, solid: 6 }); prop({ name: 'dryingRack', x: (cx - 22) * T, y: (ty + h - 3.5) * T, solid: 6 });
+    // the lanterns: one hanging inside every lane mouth, a post where a path comes in, one by the hall's door
+    lamp(cx - 0.5, ty + h - 4, 'hang'); lamp(cx - 3.5, ty + h - 1, 'post'); lamp(cx + 2.5, ty + h - 1, 'post');
+    for (sd = -1; sd <= 1; sd += 2) { var lx = sd > 0 ? cx + flankX + 1 : cx - flankX - 2; lamp(lx, yA + 1, 'hang'); lamp(lx, yEnd - 2, 'hang'); lamp(lx + sd * 3, yEnd, 'post'); lamp(lx + sd * 3, yA + 1, 'post');
+      rows.forEach(function (rw) { lamp(sd > 0 ? cx + 3 + SLOT : cx - 4 - SLOT, rw.y + 1, 'hang'); lamp(lx, rw.y - rw.lift[2] + 1, 'hang'); }); }
+    rows.forEach(function (rw) { lamp(cx - 0.5, rw.y + 1, 'hang'); });
+    lanterns.push({ x: (hall.dx + 1.6) * T, y: (hall.y + hall.h) * T + 2, kind: 'wall_s' }); lamp(sq.x + 2, sq.y + 1, 'hang'); lamp(sq.x + sq.w - 3, sq.y + 1, 'hang'); lamp(sq.x + 2, sq.y + sq.h - 2, 'hang'); lamp(sq.x + sq.w - 3, sq.y + sq.h - 2, 'hang');
+    V.lanes = lanes; V.square = sq; V.lanterns = lanterns; V.laneEave = 72;                // a lane's eave in units: 3.3 m, troll-high
+    V.caveAt = [cx, ty]; V.hallLot = hall;
+    V.trolls = { far: [(sq.x + sq.w - 4.5) * T, (sq.y + 2.5) * T], mor: [(sq.x + 6.5) * T, (sq.y + 4.0) * T], gammel: [(hall.dx - 2.5) * T, (sq.y + 1.0) * T], trade: [(sq.x + sq.w - 6.5) * T, (sq.y + 4.2) * T] };   // the father by the trading place, the mother by her pot, the old one on a seat by the hall's door
+    item('firePit', V.trolls.mor[0] - T, V.trolls.mor[1], { solid: 10, hearth: 1 }); prop({ name: 'bench', x: V.trolls.gammel[0], y: V.trolls.gammel[1], solid: 0 });
+  }
+  if (A.family === 'single') growSingle(); else if (A.family === 'row') growRow(); else if (A.family === 'shade') growShade(); else if (A.family === 'town') growTown(); else growCluster();
   if (!focus) { focus = [(tx + w / 2) * T, (ty + h / 2) * T]; V.yard = V.yard || { x: tx + Math.floor(w / 2) - 3, y: ty + Math.floor(h / 2) - 2, w: 6, h: 4 }; }
   V.focus = focus; V.green = green;
   var homes = V.lots.filter(function (l) { return l.id === 'longhouse' || l.id === 'hall' || l.id === 'house'; });
