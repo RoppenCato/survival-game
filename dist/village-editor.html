@@ -5595,7 +5595,7 @@ var ARCH = {
   great: { name: 'Great village', tier: 4, family: 'green', farms: [6, 9], green: [14, 9], site: [134, 100], people: [22, 28], hall: true, palisade: true },
   bigtown: { name: 'Great town', tier: 5, family: 'town', plots: [30, 40], site: [148, 108], people: [24, 32], hall: true, church: true, townwall: true, stores: 2, lowland: true },
   /* The great town of the south, in three wards up a hill (Robin, 2026-11-30: "its probably best its built from the bottom to the top of the island (with the biggest castle with the jarl being at the very top)"; the wards and their numbers mine). A ward with `through` has no hall: its main street runs from the south gate through the market and out of a north gate as wide, on to the next ward. The `keep` is the jarl's: the hall, few plots, no suburb, no back gate. */
-  lowtown: { name: 'Lower town', tier: 5, family: 'town', plots: [52, 58], site: [128, 98], people: [26, 34], townwall: true, stores: 2, lowland: true, through: true, dense: true },   /* (dense, Colin, AD 2026-11-30: a town's plots are narrow strips at right angles to the street, gables to it, eaves almost touching, the green only in the yards behind; the plots touch and the ward is smaller) */
+  lowtown: { name: 'Lower town', tier: 5, family: 'town', plots: [46, 54], site: [128, 98], people: [26, 34], townwall: true, stores: 2, lowland: true, through: true, dense: true },   /* (dense, Colin, AD 2026-11-30: a town's plots are narrow strips at right angles to the street, gables to it, eaves almost touching, the green only in the yards behind; the plots touch and the ward is smaller) */
   uptown: { name: 'Upper town', tier: 4, family: 'town', plots: [48, 58], dense: true, site: [130, 101], people: [12, 18], church: true, townwall: true, stores: 1, lowland: true, through: true, nosub: true },   /* (nosub: no suburb outside its gate: its south wall stands at the lip of its terrace, Colin, AD 2026-11-30) */
   castle: { name: 'Castle', tier: 4, family: 'town', plots: [5, 7], site: [80, 64], people: [10, 14], hall: true, townwall: true, stores: 2, lowland: true, keep: true }
 };
@@ -6056,7 +6056,7 @@ function make(seed, site, opts) {
     V.fences.push(F2); return F2;
   }
   function unitFence(u, kind, m) {
-    var x, y, X0 = u.x, Y0 = u.y, X1 = u.x + u.w, Y1 = u.y + u.h, g = u.gap, keep2 = function () { return !(V.ruin && R() < 0.4); }, hid = kind === 'rail' || kind === 'fence';
+    var x, y, X0 = u.x, Y0 = u.y, X1 = u.x + u.w, Y1 = u.y + u.h, g = u.gap, keep2 = function () { return !(V.ruin && R() < 0.4); }, hid = (kind === 'rail' || kind === 'fence') && !(A.dense && u.plot);   /* (a dense ward's plots are fenced where you see it: the town's grain is its fences, Colin, AD) */
     function inGap(x0, y0, x1, y1) { return x0 >= g[0] && x1 <= g[2] && y0 >= g[1] && y1 <= g[3]; }
     function frontSide(x0, y0, x1, y1) { return u.plot && ((u.front === 's' && y0 === Y1) || (u.front === 'n' && y0 === Y0) || (u.front === 'e' && x0 === X1) || (u.front === 'w' && x0 === X0)); }
     function nearFront(x0, y0, x1, y1) { if (!u.plot) return false; return (u.front === 's' && y1 > Y1 - 2) || (u.front === 'n' && y0 < Y0 + 2) || (u.front === 'e' && x1 > X1 - 2) || (u.front === 'w' && x0 < X0 + 2); }
@@ -6153,7 +6153,7 @@ function make(seed, site, opts) {
   function churchSpec() { return { kind: 'church', big: 'church', houses: [0, 0], out: [0, 0], yard: [4, 3], w: 12, h: 22, yardDy: 9, roomy: 1, bigX: -2, compact: true, slots: [], fire: false, well: false, church: true, fence: 'drystone', lych: true, zone: 'private' }; }
   function plotSpec(quarter) { var ps = plotSpec0(quarter); if (A.dense && ps.quarter !== 'suburb') { var rv = R(), rs = R();   /* (no two plots alike, as in the old towns: most a narrow house with its gable to the street, one in five a broad house with its eaves to it, one in seven a small house in a big yard; a house stands back from the street by up to two tiles) */
       if (ps.quarter !== 'merchant' && rv < 0.2) { ps.ac = 9 + Math.floor(rs * 2); ps.len = [5, 6]; } else if (ps.quarter !== 'merchant' && rv < 0.34) { ps.ac = 5; ps.len = [5, 6]; ps.yardy = 1; } else if (rv < 0.6) { ps.ac = Math.max(5, ps.ac - 1); ps.len = [ps.len[0] - 1, ps.len[1]]; }
-      ps.w = ps.ac + 1 + (ps.yardy ? 2 : 0); ps.h = Math.min(ps.h, 13); ps.back = ps.quarter === 'merchant' ? 0 : Math.floor(rs * 3); } return ps; }   /* (a dense ward: the plot a tile wider than its house, the drip lane) */
+      ps.w = ps.ac + 1 + (ps.yardy ? 2 : 0); ps.h = Math.min(ps.h, 13); ps.fence = 'fence'; ps.back = ps.quarter === 'merchant' ? 0 : Math.floor(rs * 3); } return ps; }   /* (a dense ward: the plot a tile wider than its house, the drip lane) */
   function plotSpec0(quarter) {
     var q = quarter || 'craft';
     if (q === 'merchant') return { kind: 'plot', w: 9, h: 17, ac: 7, len: [9, 11], behind: 'store', mstep: 0, fence: 'rail', quarter: q };
@@ -6324,7 +6324,7 @@ function make(seed, site, opts) {
     tryLot({ id: 'boathouse', x: green.x + green.w + 3, y: ty + h - 6, w: 7, h: 5, door: 's', slot: 'shore' });
   }
   function growTown() {                               // the walled town: the main street from the gate to the market to the hall, cross lanes, plots in blocks, the church's and the hall's precincts, a suburb outside the gate
-    var fRoom = +opts.fieldRoom || 0, E = { x0: tx + 3 + fRoom, x1: tx + w - 3 - fRoom, y0: ty + 2,   /* (opts.fieldRoom: so many tiles of the site left outside the wall on the east and the west, for the town's fields) */ y1: ty + h - (A.keep || A.nosub ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = big ? 16 : 12, mh = 8;
+    var fRoom = +opts.fieldRoom || 0, E = { x0: tx + 3 + fRoom, x1: tx + w - 3 - fRoom, y0: ty + 2,   /* (opts.fieldRoom: so many tiles of the site left outside the wall on the east and the west, for the town's fields) */ y1: ty + h - (A.keep || A.nosub ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = A.dense ? 20 : big ? 16 : 12, mh = A.dense ? 11 : 8;
     var nPlots = pickRange(R, A.plots, 0) + (age === 'old' ? 2 : age === 'new' ? -2 : 0); nUnitsWanted = nPlots + 2; nUnitsMin = A.plots[0];
     var HU = hallSpec(), market = { x: Math.round((E.x0 + E.x1) / 2 - mw / 2 + (R() - 0.5) * 6), y: Math.round(E.y0 + (E.y1 - E.y0) * 0.5 - mh / 2 + 3), w: mw, h: mh };
     var hy = market.y - 3 - HU.h; if (hy < E.y0 + 1) { market.y += E.y0 + 1 - hy; hy = E.y0 + 1; }
@@ -6356,7 +6356,8 @@ function make(seed, site, opts) {
       if (placeUnit(PU, c)) placed++; else if (A.dense) badC[c.x + ',' + c.y + ',' + c.front] = 1;   /* (a place that would not take a plot is not offered again: the same one came back until the tries ran out, and a dense ward stayed half empty) */
     }
     if (placed < nUnitsWanted && maxUnits >= nUnitsWanted) V.notes.push((placed < nUnitsMin ? '!! ' : '') + (nUnitsWanted - placed) + ' of ' + nUnitsWanted + ' units found no room');
-    greenThings(market, !A.keep); V.yard = market;   /* (a castle's yard has no stalls: Colin, AD) */
+    greenThings(market, !A.keep); V.yard = market;
+    if (A.dense) { earthPatch((market.x + market.w / 2) * T, (market.y + market.h / 2) * T, (market.w / 2 + 1) * T, (market.h / 2 + 1) * T, 0.97); var sk; for (sk = 0; sk < 4; sk++) item('stall', (market.x + 2.5 + sk * (market.w - 5) / 3) * T, (market.y + 1.6) * T, { r: 8 }); }   /* (the market a big hard square, a second row of stalls along its north side: Colin, AD) */   /* (a castle's yard has no stalls: Colin, AD) */
     // the wall round what grew, the gates where the streets cross it, the suburb outside the main gate
     var bb = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; hugRects.forEach(function (r) { bb.x0 = Math.min(bb.x0, r.x); bb.y0 = Math.min(bb.y0, r.y); bb.x1 = Math.max(bb.x1, r.x + r.w); bb.y1 = Math.max(bb.y1, r.y + r.h); });
     bb.x0 = Math.min(bb.x0, market.x); bb.y0 = Math.min(bb.y0, market.y); bb.x1 = Math.max(bb.x1, market.x + market.w); bb.y1 = Math.max(bb.y1, market.y + market.h);
@@ -6458,10 +6459,12 @@ function make(seed, site, opts) {
   }
   var rw = G.roadW;
   V.spine.forEach(function (pl) {
-    var n = pl.pts.length, k = pl.cls === 'main' ? 1 : pl.cls === 'ring' ? 0.85 : pl.cls === 'lane' ? 0.65 : 0.45;
+    var n = pl.pts.length, k = pl.cls === 'main' ? 1 : pl.cls === 'ring' ? 0.85 : pl.cls === 'lane' ? 0.65 : 0.45; if (A.dense) k *= pl === approachPl || pl === exitPl ? 3.4 : pl.cls === 'main' ? 2.6 : 1.6;   /* (Colin, AD 2026-11-30: a town is brown and grey with green pockets, not a lawn with paths: the main street three to four tiles of hard ground, the cross streets two to three) */
     var pts = pl.pts.map(function (p, i) { var end = i === 0 || i === n - 1, mid = Math.min(i, n - 1 - i) / Math.max(1, (n - 1) / 2), r = pl.taper ? rw * (0.6 + 0.5 * mid) : rw * k * (end ? 0.7 : 1); return [p[0] * T, p[1] * T, r]; });
     road(pts, 2);
   });
+  if (A.dense) V.units.forEach(function (u) { if (!u.plot) return; var f = u.front, cx = (u.x + u.w / 2) * T, cy = (u.y + u.h / 2) * T, hw = u.w * T / 2, hh = u.h * T / 2;   /* each plot's front, from its door to the street, is trodden earth: the grass is left to the yards behind */
+    if (f === 's') earthPatch(cx, (u.y + u.h + 0.6) * T, hw + 6, T * 2.3, 0.92); else if (f === 'n') earthPatch(cx, (u.y - 0.6) * T, hw + 6, T * 2.3, 0.92); else if (f === 'e') earthPatch((u.x + u.w + 0.6) * T, cy, T * 2.3, hh + 6, 0.92); else earthPatch((u.x - 0.6) * T, cy, T * 2.3, hh + 6, 0.92); });
   V.units.forEach(function (u) {                       // each unit's lane from its gap to the nearest point of the spine
     if (u.plot) return; var best = null, bd = 1e9; spinePts.forEach(function (p) { var d = Math.hypot(p[0] * T - u.gapC[0], p[1] * T - u.gapC[1]); if (d < bd) { bd = d; best = p; } });
     if (best && bd > 8) { var bx9 = best[0] * T, by9 = best[1] * T, dx9 = bx9 - u.gapC[0], dy9 = by9 - u.gapC[1], bow9 = (R() - 0.5) * 0.3 * bd;   // a farm's lane bends a little on its way to the street, not a ruler line (2026-11-10)
