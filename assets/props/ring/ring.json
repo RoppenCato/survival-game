@@ -1,0 +1,82 @@
+{
+ "ringGate_wide": {
+  "w": 501,
+  "h": 557,
+  "ax": 250.4,
+  "ay": 453.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_wide_shut": {
+  "w": 247,
+  "h": 174,
+  "ax": 123.4,
+  "ay": 107.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_wide_open": {
+  "w": 247,
+  "h": 113,
+  "ax": 123.4,
+  "ay": 108.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_wide_broken": {
+  "w": 247,
+  "h": 211,
+  "ax": 123.4,
+  "ay": 108.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_narrow": {
+  "w": 378,
+  "h": 546,
+  "ax": 188.7,
+  "ay": 442.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_narrow_shut": {
+  "w": 150,
+  "h": 175,
+  "ax": 74.7,
+  "ay": 108.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_narrow_open": {
+  "w": 151,
+  "h": 100,
+  "ax": 75.7,
+  "ay": 107.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ },
+ "ringGate_narrow_broken": {
+  "w": 150,
+  "h": 211,
+  "ax": 74.7,
+  "ay": 108.2,
+  "upp": 0.25,
+  "height_m": 6.75,
+  "tile": null,
+  "tiles": null
+ }
+}
