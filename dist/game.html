@@ -9695,7 +9695,7 @@ function drawSmokeHole(c, x, yBase, a, t, o) {   /* o: { smithy, night 0..1, dri
   var n = o.smithy ? 9 : 7, y0 = yBase - (h + 5) * SC, dr = o.drift != null ? o.drift : 14, nt = o.night || 0, ak = 1 - 0.5 * nt, body = o.smithy ? [150, 146, 140, 0.55] : [234, 230, 222, 0.46], under = o.smithy ? [90, 94, 104, 0.3] : [150, 158, 176, 0.22], uo = 1.2;
   if (o.thatch && !o.smithy) { under = [118, 126, 148, 0.34]; uo = 1.6; body = [234, 230, 222, 0.5]; }   /* (over pale thatch a darker cool edge carries it against the straw: Colin, AD, 2026-11-10) */
   if (nt > 0) body = [body[0] - 60 * nt, body[1] - 50 * nt, body[2] - 30 * nt, body[3]];
-  for (i = 0; i < n; i++) { var u = ((t * 0.2 + i / n) % 1), px = x + Math.sin(t * 0.8 + i * 1.7) * 2.5 + u * dr, py = y0 - u * 42, r = (o.smithy ? 3 : 2.5) + u * (o.smithy ? 10 : 8);
+  for (i = 0; i < n; i++) { var u = (((t * 0.2 + i / n) % 1) + 1) % 1, px = x + Math.sin(t * 0.8 + i * 1.7) * 2.5 + u * dr, py = y0 - u * 42, r = (o.smithy ? 3 : 2.5) + u * (o.smithy ? 10 : 8);
     c.fillStyle = 'rgba(' + under[0] + ',' + under[1] + ',' + under[2] + ',' + ((1 - u) * under[3] * ak).toFixed(3) + ')'; c.beginPath(); c.arc(px + uo, py + uo, r, 0, 7); c.fill();
     c.fillStyle = 'rgba(' + Math.round(body[0]) + ',' + Math.round(body[1]) + ',' + Math.round(body[2]) + ',' + ((1 - u) * body[3] * ak).toFixed(3) + ')'; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
     if (nt > 0.3 && u < 0.16) { c.fillStyle = 'rgba(255,170,90,' + ((0.16 - u) * 2.2 * nt).toFixed(3) + ')'; c.beginPath(); c.arc(px, py + r * 0.4, r * 0.8, 0, 7); c.fill(); } }
@@ -18202,7 +18202,7 @@ function render(c) {
   c.fillStyle = 'rgba(30,70,50,0.28)';
   function sh2(x, y, rx, ry) { c.beginPath(); c.ellipse(x, y * K, rx, ry * K, 0, 0, Math.PI * 2); c.fill(); }
   for (i = 0; i < W.pillars.length; i++) if (!W.pillars[i].hide) sh2(W.pillars[i].x + 2, W.pillars[i].y, 9, 5);
-  for (i = 0; i < W.enemies.length; i++) { var en = W.enemies[i]; if (!en.dead && !en.down && !en.human) sh2(en.x, en.y, en.r * 1.3, en.r * 0.8); }
+  for (i = 0; i < W.enemies.length; i++) { var en = W.enemies[i]; if (!en.dead && !en.down && !en.human && Math.abs(en.x - P.x) < 1100 && Math.abs(en.y - P.y) < 900) sh2(en.x, en.y, en.r * 1.3, en.r * 0.8); }   /* (only the beasts near the hero: on a great island every beast's shadow was drawn each frame, three hundred of them out of sight; 2026-11-30) */
   if (!P.dead && !(sc && sc.noHeroShadow)) sh2(P.x, P.y, 9, 4);
   for (i = 0; i < W.projs.length; i++) sh2(W.projs[i].x, W.projs[i].y, 3, 2);
   // pillars
@@ -26570,7 +26570,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
      A young one has 6 health and does 7: the same fight ends with the boar dead and the hero at about half his health (a
      club's blow is 0.6 to 1, so it is eight to ten blows either way). Smaller, to be told apart. */
   function youngOne(e, k) { var y = ANIMALS[k].young; if (!e || !y) return e; Combat.tuneBeast(e, 'boarYoung', { aggro: true }); e.sizeK = y.size; e.r *= y.size; e.young = true; return e; }   /* (the young boar's numbers are the tuned 'boarYoung', 2026-10-15) */
-  function animalN(k, isle) { var q = w.isles[isle], ref = isle === 0 ? 60 : 230, base = isle === 0 ? (ANIMALS[k].start || 0) : ANIMALS[k].n; if (!q || !base) return base || 0; var ak = Math.pow(q.r * 2 / ref, 2); return isle >= 2 ? Math.max(1, Math.round(base * ak)) : Math.max(base, Math.round(base * ak)); }   // (an island past the first two may have fewer than the count: a skerry has one boar)
+  function animalN(k, isle) { var q = w.isles[isle], ref = isle === 0 ? 60 : 230, base = isle === 0 ? (ANIMALS[k].start || 0) : ANIMALS[k].n; if (!q || !base) return base || 0; var ak = Math.pow(q.r * 2 / ref, 2); if (q.parts) ak *= 0.3;   /* (an island laid out in parts fills about a third of its disc: the south's anchor had ten times the big island's beasts) */ return isle >= 2 ? Math.max(1, Math.round(base * ak)) : Math.max(base, Math.round(base * ak)); }   // (an island past the first two may have fewer than the count: a skerry has one boar)
   /* Beasts on every island (2026-10-20, the sea as waters; mine): the first two islands are peopled at the start as before and
      keep their beasts (the troll's cave, the night's wolves). Any other island gets its animals when the hero comes within
      BEAST_NEAR of its coast and loses them (e.away, the engine lets them go) when he has been past BEAST_FAR for BEAST_HOLD
@@ -26896,7 +26896,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
       steamPans(items, hw, hh); wbItems(items, hw, hh);
       if (BURN.length || lighting || B.ruin) pushFlames(items, hw, hh);
       sceneItems = items; upperFloor(items, L, here, hw, hh);
-      for (i = 0; i < drops.length; i++) (function (d) { items.push({ y: d.y, f: function () { drawDrop(ctx, d); } }); })(drops[i]);
+      for (i = 0; i < drops.length; i++) (function (d) { if (Math.abs(d.x - cam.x) > hw + 80 || Math.abs(d.y * K - cam.y) > hh + 80) return; items.push({ y: d.y, f: function () { drawDrop(ctx, d); } }); })(drops[i]);   /* (only the things lying in sight: every place's weapons, sixty of them across a great island, were drawn each frame; 2026-11-30) */
       if (taking) { var Pk = hero(), uk = Math.min(1, taking.t / taking.dur); items.push({ y: Pk.y + 0.7, f: function () { ctx.fillStyle = 'rgba(20,14,10,0.75)'; ctx.fillRect(Pk.x - 11, Pk.y * K - 56, 22, 4); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(Pk.x - 10, Pk.y * K - 55, 20 * uk, 2); } }); }
       Combat.dbg().W.enemies.forEach(function (e) { if (e.type !== 'soldier' || !e.dead || !e.arms || !e.arms.length || !(e.deadT > 0.55)) return; var q = e.armsAt || { x: 10, y: 5, a: 0 }, al = Math.max(0, Math.min(1, ((e.deadFor || 90) - e.deadT) / 1.2));
         items.push({ y: e.y + q.y - 0.4, f: function () { ctx.save(); ctx.globalAlpha *= al; ctx.translate(e.x + q.x, (e.y + q.y) * K); ctx.rotate(Math.sin(q.a) * 0.5); Items.icon(ctx, e.arms[0], 14); ctx.restore(); } }); });   /* (what a fallen man fought with, by his hand until it is taken or he is gone) */

@@ -7942,7 +7942,7 @@ __COMBAT__
      A young one has 6 health and does 7: the same fight ends with the boar dead and the hero at about half his health (a
      club's blow is 0.6 to 1, so it is eight to ten blows either way). Smaller, to be told apart. */
   function youngOne(e, k) { var y = ANIMALS[k].young; if (!e || !y) return e; Combat.tuneBeast(e, 'boarYoung', { aggro: true }); e.sizeK = y.size; e.r *= y.size; e.young = true; return e; }   /* (the young boar's numbers are the tuned 'boarYoung', 2026-10-15) */
-  function animalN(k, isle) { var q = w.isles[isle], ref = isle === 0 ? 60 : 230, base = isle === 0 ? (ANIMALS[k].start || 0) : ANIMALS[k].n; if (!q || !base) return base || 0; var ak = Math.pow(q.r * 2 / ref, 2); return isle >= 2 ? Math.max(1, Math.round(base * ak)) : Math.max(base, Math.round(base * ak)); }   // (an island past the first two may have fewer than the count: a skerry has one boar)
+  function animalN(k, isle) { var q = w.isles[isle], ref = isle === 0 ? 60 : 230, base = isle === 0 ? (ANIMALS[k].start || 0) : ANIMALS[k].n; if (!q || !base) return base || 0; var ak = Math.pow(q.r * 2 / ref, 2); if (q.parts) ak *= 0.3;   /* (an island laid out in parts fills about a third of its disc: the south's anchor had ten times the big island's beasts) */ return isle >= 2 ? Math.max(1, Math.round(base * ak)) : Math.max(base, Math.round(base * ak)); }   // (an island past the first two may have fewer than the count: a skerry has one boar)
   /* Beasts on every island (2026-10-20, the sea as waters; mine): the first two islands are peopled at the start as before and
      keep their beasts (the troll's cave, the night's wolves). Any other island gets its animals when the hero comes within
      BEAST_NEAR of its coast and loses them (e.away, the engine lets them go) when he has been past BEAST_FAR for BEAST_HOLD
@@ -8268,7 +8268,7 @@ __COMBAT__
       steamPans(items, hw, hh); wbItems(items, hw, hh);
       if (BURN.length || lighting || B.ruin) pushFlames(items, hw, hh);
       sceneItems = items; upperFloor(items, L, here, hw, hh);
-      for (i = 0; i < drops.length; i++) (function (d) { items.push({ y: d.y, f: function () { drawDrop(ctx, d); } }); })(drops[i]);
+      for (i = 0; i < drops.length; i++) (function (d) { if (Math.abs(d.x - cam.x) > hw + 80 || Math.abs(d.y * K - cam.y) > hh + 80) return; items.push({ y: d.y, f: function () { drawDrop(ctx, d); } }); })(drops[i]);   /* (only the things lying in sight: every place's weapons, sixty of them across a great island, were drawn each frame; 2026-11-30) */
       if (taking) { var Pk = hero(), uk = Math.min(1, taking.t / taking.dur); items.push({ y: Pk.y + 0.7, f: function () { ctx.fillStyle = 'rgba(20,14,10,0.75)'; ctx.fillRect(Pk.x - 11, Pk.y * K - 56, 22, 4); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(Pk.x - 10, Pk.y * K - 55, 20 * uk, 2); } }); }
       Combat.dbg().W.enemies.forEach(function (e) { if (e.type !== 'soldier' || !e.dead || !e.arms || !e.arms.length || !(e.deadT > 0.55)) return; var q = e.armsAt || { x: 10, y: 5, a: 0 }, al = Math.max(0, Math.min(1, ((e.deadFor || 90) - e.deadT) / 1.2));
         items.push({ y: e.y + q.y - 0.4, f: function () { ctx.save(); ctx.globalAlpha *= al; ctx.translate(e.x + q.x, (e.y + q.y) * K); ctx.rotate(Math.sin(q.a) * 0.5); Items.icon(ctx, e.arms[0], 14); ctx.restore(); } }); });   /* (what a fallen man fought with, by his hand until it is taken or he is gone) */

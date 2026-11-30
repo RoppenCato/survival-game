@@ -959,7 +959,7 @@ function drawSmokeHole(c, x, yBase, a, t, o) {   /* o: { smithy, night 0..1, dri
   var n = o.smithy ? 9 : 7, y0 = yBase - (h + 5) * SC, dr = o.drift != null ? o.drift : 14, nt = o.night || 0, ak = 1 - 0.5 * nt, body = o.smithy ? [150, 146, 140, 0.55] : [234, 230, 222, 0.46], under = o.smithy ? [90, 94, 104, 0.3] : [150, 158, 176, 0.22], uo = 1.2;
   if (o.thatch && !o.smithy) { under = [118, 126, 148, 0.34]; uo = 1.6; body = [234, 230, 222, 0.5]; }   /* (over pale thatch a darker cool edge carries it against the straw: Colin, AD, 2026-11-10) */
   if (nt > 0) body = [body[0] - 60 * nt, body[1] - 50 * nt, body[2] - 30 * nt, body[3]];
-  for (i = 0; i < n; i++) { var u = ((t * 0.2 + i / n) % 1), px = x + Math.sin(t * 0.8 + i * 1.7) * 2.5 + u * dr, py = y0 - u * 42, r = (o.smithy ? 3 : 2.5) + u * (o.smithy ? 10 : 8);
+  for (i = 0; i < n; i++) { var u = (((t * 0.2 + i / n) % 1) + 1) % 1, px = x + Math.sin(t * 0.8 + i * 1.7) * 2.5 + u * dr, py = y0 - u * 42, r = (o.smithy ? 3 : 2.5) + u * (o.smithy ? 10 : 8);
     c.fillStyle = 'rgba(' + under[0] + ',' + under[1] + ',' + under[2] + ',' + ((1 - u) * under[3] * ak).toFixed(3) + ')'; c.beginPath(); c.arc(px + uo, py + uo, r, 0, 7); c.fill();
     c.fillStyle = 'rgba(' + Math.round(body[0]) + ',' + Math.round(body[1]) + ',' + Math.round(body[2]) + ',' + ((1 - u) * body[3] * ak).toFixed(3) + ')'; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
     if (nt > 0.3 && u < 0.16) { c.fillStyle = 'rgba(255,170,90,' + ((0.16 - u) * 2.2 * nt).toFixed(3) + ')'; c.beginPath(); c.arc(px, py + r * 0.4, r * 0.8, 0, 7); c.fill(); } }

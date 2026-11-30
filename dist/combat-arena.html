@@ -5439,7 +5439,7 @@ function render(c) {
   c.fillStyle = 'rgba(30,70,50,0.28)';
   function sh2(x, y, rx, ry) { c.beginPath(); c.ellipse(x, y * K, rx, ry * K, 0, 0, Math.PI * 2); c.fill(); }
   for (i = 0; i < W.pillars.length; i++) if (!W.pillars[i].hide) sh2(W.pillars[i].x + 2, W.pillars[i].y, 9, 5);
-  for (i = 0; i < W.enemies.length; i++) { var en = W.enemies[i]; if (!en.dead && !en.down && !en.human) sh2(en.x, en.y, en.r * 1.3, en.r * 0.8); }
+  for (i = 0; i < W.enemies.length; i++) { var en = W.enemies[i]; if (!en.dead && !en.down && !en.human && Math.abs(en.x - P.x) < 1100 && Math.abs(en.y - P.y) < 900) sh2(en.x, en.y, en.r * 1.3, en.r * 0.8); }   /* (only the beasts near the hero: on a great island every beast's shadow was drawn each frame, three hundred of them out of sight; 2026-11-30) */
   if (!P.dead && !(sc && sc.noHeroShadow)) sh2(P.x, P.y, 9, 4);
   for (i = 0; i < W.projs.length; i++) sh2(W.projs[i].x, W.projs[i].y, 3, 2);
   // pillars
