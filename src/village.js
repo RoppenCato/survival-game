@@ -336,7 +336,8 @@ function make(seed, site, opts) {
     }
     var bigId = U.big, bs = bigId === 'house' ? houseSize('s') : size(bigId, 's', U.long), bigLot = null, shrink;
     if (U.kind === 'hut') bs = { w: 4, h: 6 + (bs.h > 9 ? 1 : 0) };   // the fisherman's hut: small, six metres across and nine or ten long, its gable and door to the yard (2026-11-10: it was a farm's house)
-    for (shrink = 0; shrink < 4 && !bigLot; shrink++) { bigLot = tryPlace({ id: bigId, x: yx + Math.floor((yw - bs.w) / 2) + Math.round((R() - 0.5) * 2) + (U.bigX || 0), y: yy - G.yardGap - bs.h, w: bs.w, h: bs.h, door: 's', slot: 'n', big: true }, 1); if (!bigLot && bs.w > 4) bs.w -= 2; }
+    for (shrink = 0; shrink < 4 && !bigLot; shrink++) { bigLot = tryPlace({ id: bigId, x: yx + Math.floor((yw - bs.w) / 2) + Math.round((R() - 0.5) * 2) + (U.bigX || 0), y: U.bigTop ? 2 : yy - G.yardGap - bs.h, w: bs.w, h: bs.h, door: 's', slot: 'n', big: true }, 1); if (!bigLot && bs.w > 4) bs.w -= 2; }
+    if (bigLot && U.bigTop) { yy = Math.min(U.h - yh - 1, bigLot.y + bigLot.h + G.yardGap); L.yard.y = yy; }   /* (a dense ward's church stands at the top of its yard, the graves' rows south of it: Colin, AD, 2026-11-30) */
     if (!bigLot) { C = old; return null; }
     var gxm = yx + Math.floor(yw / 2), hx0 = bigLot.x, hx1 = bigLot.x + bigLot.w;
     // the houses: beside the yard east and west, running back from it with their doors to it; south of it either side of the way in,
@@ -364,7 +365,7 @@ function make(seed, site, opts) {
       if (ll.x < 1 || ll.y < 1 || ll.x + ll.w > U.w - 1 || ll.y + ll.h > U.h - 1) return; if (overlaps(ll, L.yard, G.yardGap - 1)) return; var i2; for (i2 = 0; i2 < L.lots.length; i2++) { if (L.lots[i2] === hl) continue; if (overlaps(ll, L.lots[i2], 1)) return; } L.lots.push(ll);
     });
     // the outbuildings: each near what it serves (a smithy at the edge for its fire; the store by the big house; the byre by a house)
-    var outs = (U.outs || ['store', 'byre', 'smithy', 'pit', 'bath']).slice(), nOut = pickRange(R, U.out, 0), placedOut = 0, oi; if (U.kind === 'hut') nOut = 0;   // (no outbuilding by the fisherman's hut: Robin via Clive, GD, 2026-11-10, the lore's one hut)
+    var outs = (U.outs || ['store', 'byre', 'smithy', 'pit', 'bath']).slice(), nOut = pickRange(R, U.out, 0), placedOut = 0, oi; if (U.kind === 'hut' || U.church) nOut = 0;   /* (and none in a churchyard: its store stood among the graves, Colin, AD, 2026-11-30) */   // (no outbuilding by the fisherman's hut: Robin via Clive, GD, 2026-11-10, the lore's one hut)
     if (story === 'smith' && outs.indexOf('smithy') >= 0 && U.kind === 'farm') { outs.splice(outs.indexOf('smithy'), 1); outs.unshift('smithy'); }
     if (U.stores) outs.unshift('store'); if (U.shore && !U.compact) outs.unshift('boathouse');
     var L0 = bigLot;
@@ -460,7 +461,7 @@ function make(seed, site, opts) {
     });
     var yard = rect(L.yard); V.yards.push(yard);
     var fa = P(L.front[0], U.h), fb = P(L.front[1], U.h), bigLot = V.lots[base + L.lots.indexOf(L.big)];
-    var unit = { kind: U.kind, index: U.index, x: ux, y: uy, w: fr === 's' || fr === 'n' ? uw : uh, h: fr === 's' || fr === 'n' ? uh : uw, front: fr, yard: yard, plot: !!L.plot, roomy: !!U.roomy, gap: [Math.min(fa[0], fb[0]), Math.min(fa[1], fb[1]), Math.max(fa[0], fb[0]), Math.max(fa[1], fb[1])], lots: V.lots.slice(base), big: bigLot, fence: U.fence || null, hall: !!U.hall, church: !!U.church, zone: U.zone || 'semi', quarter: U.quarter || null };
+    var unit = { kind: U.kind, index: U.index, x: ux, y: uy, w: fr === 's' || fr === 'n' ? uw : uh, h: fr === 's' || fr === 'n' ? uh : uw, front: fr, yard: yard, plot: !!L.plot, roomy: !!U.roomy, gap: [Math.min(fa[0], fb[0]), Math.min(fa[1], fb[1]), Math.max(fa[0], fb[0]), Math.max(fa[1], fb[1])], lots: V.lots.slice(base), big: bigLot, fence: U.fence || null, hall: !!U.hall, church: !!U.church, bigTop: !!U.bigTop, zone: U.zone || 'semi', quarter: U.quarter || null };
     unit.gapC = [(unit.gap[0] + unit.gap[2]) / 2 * T, (unit.gap[1] + unit.gap[3]) / 2 * T];
     var wq = PU(L.wc[0], L.wc[1]); unit.wc = wq;
     V.units.push(unit); return unit;
@@ -527,7 +528,13 @@ function make(seed, site, opts) {
         if (!inG(pa[0], pa[1])) prop({ name: 'drystoneKnot_' + (1 + Math.floor(R() * 2)), x: pa[0], y: pa[1], solid: 0 });
         for (ki = 0; ki < st; ki++) { var tq = (ki + 0.5) / st, xq = pa[0] + (pb[0] - pa[0]) * tq, yq = pa[1] + (pb[1] - pa[1]) * tq; if (!inG(xq, yq)) prop({ name: 'drystone_' + HD[hi] + '_' + (1 + Math.floor(R() * 2)), x: xq, y: yq, solid: 0 }); } }
       var chL = (u.lots || []).filter(function (l9) { return l9.id === 'church'; })[0];   /* the graves (Colin, AD's out/graves): loose east-west rows on the church's south side, mounds among crosses and slabs, the oldest furthest out; the north side left empty, as the old custom kept it for strangers */
-      if (chL) { var gy, gx, row = 0, doorX = chL.dx != null ? chL.dx + 0.5 : chL.x + chL.w / 2; for (gy = chL.y + chL.h + 1.3; gy < Y1 - 0.5; gy += 1.5, row++) for (gx = X0 + 1.1 + R() * 0.6; gx < X1 - 0.9; gx += 1.5 + R() * 0.9) { if (Math.abs(gx - doorX) < 1.3 || R() < 0.28) continue; var rg = R(), nmg = row >= 2 ? (rg < 0.4 ? 'graveStone_1' : rg < 0.75 ? 'graveCross_3' : 'graveMound_2') : rg < 0.3 ? 'graveMound_' + (1 + Math.floor(R() * 2)) : rg < 0.55 ? 'graveCross_1' : rg < 0.75 ? 'graveCross_2' : rg < 0.9 ? 'graveSlab_1' : 'graveSlab_2'; prop({ name: nmg, x: gx * T, y: (gy + (R() - 0.5) * 0.4) * T, solid: 4 }); } }
+      if (chL) { var gy, gx, row = 0, doorX = chL.dx != null ? chL.dx + 0.5 : chL.x + chL.w / 2, doorY = chL.y + chL.h, gtX = (g[0] + g[2]) / 2, gtY = g[3], big2 = !!u.bigTop;
+        var onPath = function (px, py) { var vx = gtX - doorX, vy = gtY - doorY, l2 = vx * vx + vy * vy || 1, t2 = Math.max(0, Math.min(1, ((px - doorX) * vx + (py - doorY) * vy) / l2)); return Math.hypot(px - doorX - vx * t2, py - doorY - vy * t2) < 1.3; };   /* (one path kept from the lychgate to the church's door, the graves either side of it: Colin, AD) */
+        for (gy = chL.y + chL.h + 1.3; gy < Y1 - 0.5; gy += 1.5, row++) for (gx = X0 + 1.1 + R() * 0.6; gx < X1 - 0.9; gx += (big2 ? 1.8 : 1.5) + R() * 0.9) { if (onPath(gx, gy) || Math.abs(gx - doorX) < 1.3 || R() < (big2 ? 0.42 : 0.28)) continue; var rg = R(), nmg = row >= 2 ? (rg < 0.4 ? 'graveStone_1' : rg < 0.75 ? 'graveCross_3' : 'graveMound_2') : rg < 0.3 ? 'graveMound_' + (1 + Math.floor(R() * 2)) : rg < 0.55 ? 'graveCross_1' : rg < 0.75 ? 'graveCross_2' : rg < 0.9 ? 'graveSlab_1' : 'graveSlab_2'; prop({ name: nmg, x: gx * T, y: (gy + (R() - 0.5) * 0.4) * T, solid: 4 }); }
+        if (big2) { var wSide = chL.x - X0, eSide = X1 - (chL.x + chL.w), treeW = wSide >= eSide, tx = treeW ? X0 + wSide * 0.5 : chL.x + chL.w + eSide * 0.5, ox = treeW ? chL.x + chL.w + eSide * 0.5 : X0 + wSide * 0.5, k9;   /* beside the church to the north: an old tree on the wider side, a few of the oldest graves on the other (Colin, AD) */
+          if (Math.max(wSide, eSide) >= 3) (V.natureLater = V.natureLater || []).push({ name: 'oak', x: tx * T, y: (chL.y + 2.4) * T, s: 1.0, r: 11, v: Math.floor(R() * 3), guardian: 1 });
+          if (Math.min(wSide, eSide) >= 2.5) for (k9 = 0; k9 < 3; k9++) prop({ name: ['graveStone_1', 'graveMound_1', 'graveCross_3'][k9], x: (ox + (R() - 0.5) * 1.2) * T, y: (chL.y + 1.6 + k9 * 2.2) * T, solid: 4 }); }
+      }
     }
     if (hid && u.plot && A.dense) { var fs = u.front, far = fs === 's' || fs === 'n' ? [(X1 - 0.5) * T, (Y0 - 1) * T, (X1 + 0.5) * T, (Y1 + 1) * T] : [(X0 - 1) * T, (Y1 - 0.5) * T, (X1 + 1) * T, (Y1 + 0.5) * T]; fencePoly({ x: u.x, y: u.y, w: u.w, h: u.h }, 'rail', [far], fs, u.index); }   /* (Robin, 2026-11-30: "walls, fences etc ... need to look more natural and not be so square": a town plot's fence is drawn as angled runs of posts, its corners pulled off the grid, on its back and one side only, the next plot's run closing the other; the front is open to the street) */
     if (hid && !u.plot && !oval) fencePoly({ x: u.x, y: u.y, w: u.w, h: u.h }, kind, [[g[0] * T, g[1] * T, g[2] * T, g[3] * T]], null, u.index);   // a farm's fence drawn as posts round its box; a plot's fence stays an edge (its sides are the lanes between plots)
@@ -617,7 +624,7 @@ function make(seed, site, opts) {
       : { kind: 'farm', big: 'longhouse', long: story === 'oldseat' ? [16, 16] : [11, 14], houses: [0, 0], out: [1, 2], yard: [6, 4], w: 20, h: 20, compact: true, slots: [], firePit: false, well: false, fence: farmFenceFor() };   // (grown 2026-10-22 with the houses: a plain farm was 16 by 16, a rich one 17 by 23)
   }
   function hallSpec() { return { kind: 'hall', big: 'hall', houses: [1, 1], out: [1, 2], yard: [8, 5], w: 36, h: 24, yardDy: 3, roomy: 1, compact: true, slots: ['e', 'w'], outs: ['store', 'byre'], firePit: true, well: true, hall: true, heavy: true, town: !!A.townwall, fence: A.townwall ? 'drystone' : 'palisade', zone: 'private', table: true }; }
-  function churchSpec() { return { kind: 'church', big: 'church', houses: [0, 0], out: [0, 0], yard: [4, 3], w: 12, h: 22, yardDy: 9, roomy: 1, bigX: -2, compact: true, slots: [], fire: false, well: false, church: true, fence: 'drystone', lych: true, zone: 'private', w2: A.dense ? 22 : 0 }; }
+  function churchSpec() { return { kind: 'church', big: 'church', houses: [0, 0], out: [0, 0], yard: [4, 3], w: 12, h: 22, yardDy: 9, roomy: 1, bigX: -2, compact: true, slots: [], fire: false, well: false, church: true, fence: 'drystone', lych: true, zone: 'private', w2: A.dense ? 22 : 0, bigTop: A.dense ? 1 : 0 }; }
   function plotSpec(quarter) { var ps = plotSpec0(quarter); if (A.dense && ps.quarter !== 'suburb') { var rv = R(), rs = R();   /* (no two plots alike, as in the old towns: most a narrow house with its gable to the street, one in five a broad house with its eaves to it, one in seven a small house in a big yard; a house stands back from the street by up to two tiles) */
       if (ps.quarter !== 'merchant' && rv < 0.2) { ps.ac = 9 + Math.floor(rs * 2); ps.len = [5, 6]; } else if (ps.quarter !== 'merchant' && rv < 0.34) { ps.ac = 5; ps.len = [5, 6]; ps.yardy = 1; } else if (rv < 0.6) { ps.ac = Math.max(5, ps.ac - 1); ps.len = [ps.len[0] - 1, ps.len[1]]; }
       ps.w = ps.ac + 1 + (ps.yardy ? 2 : 0); ps.h = Math.min(ps.h, 13); ps.fence = 'fence'; ps.back = ps.quarter === 'merchant' ? 0 : Math.floor(rs * 3); } return ps; }   /* (a dense ward: the plot a tile wider than its house, the drip lane) */
@@ -958,7 +965,7 @@ function make(seed, site, opts) {
   if (G.pathGravel) { if (gateX != null && shore !== 's') dab((gateX + 0.5) * T, ey1 * T + 6, 10, 1); if (backGateX != null) dab((backGateX + 0.5) * T, ey0 * T, 8, 1); }
   if (G.mossEdge) { dab(ex0 * T + 10, ey0 * T + 10, 20, 3); dab(ex1 * T - 10, ey0 * T + 16, 16, 3); dab(ex0 * T + 14, ey1 * T - 12, 14, 3); }
   // ---- nature kept in and round the place (Robin, 2026-10-07: lived-in like the reference, not a cleared green) ----
-  V.nature = [];
+  V.nature = (V.natureLater || []).slice(); delete V.natureLater;   /* (trees a unit asked for before the nature was laid: the churchyard's old tree, Colin, AD) */
   function freeAt(x2, y2, r, skipLots) {
     var i, l;
     for (i = 0; i < V.lots.length; i++) { l = V.lots[i]; var mg = skipLots ? 0 : T; if (x2 > l.x * T - mg - r && x2 < (l.x + l.w) * T + mg + r && y2 > l.y * T - mg - r && y2 < (l.y + l.h) * T + mg + r) return false; }
