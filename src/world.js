@@ -1930,7 +1930,7 @@ var SOUTH = (function () {
   return {
     spec: { waters: false, sizes: null, big: null, biomes: null, inland: null, noDock: true, skerries: 1, rough: 1,
       layout: [{ x: BX - 80, y: BY - 540, r: 60 }, { x: BX, y: BY, r: 368, biome: 1, parts: parts, role: 'anchor' }, { x: BX - 505, y: BY, r: 62, biome: 1 }, { x: BX + 505, y: BY + 10, r: 62, biome: 1 }, { x: BX - 370, y: BY + 350, r: 50, biome: 1 }, { x: BX + 375, y: BY + 345, r: 50, biome: 1 }],
-      mountain: 1, mountainOpts: { box: [-115, -300, 115, 14], terr: [{ x: 0, y: -132, rx: 70, ry: 100, lvl: 1 }, { x: 0, y: -179, rx: 48, ry: 42, lvl: 2 }], rampAt: [[1, 0, 40], [2, 0, 36]], shore: 3, rise: 5, sea: false, falls: false, mine: false, seaCave: false, shelter: false, veins: 0, lookout: false, cave: false, minPatch: 60, green: 0.8 } },
+      mountain: 1, mountainOpts: { box: [-115, -300, 115, 14], terr: [{ x: 0, y: -132, rx: 70, ry: 100, lvl: 1 }, { x: 0, y: -179, rx: 48, ry: 42, lvl: 2 }], rampAt: [[1, 0, 55], [2, 0, 55]], shore: 3, rise: 5, sea: false, falls: false, mine: false, seaCave: false, shelter: false, veins: 0, lookout: false, cave: false, minPatch: 60, green: 0.8 } },
     wards: [{ arch: 'lowtown', x: 0, y: 32, name: 'the lower town' }, { arch: 'uptown', x: 0, y: -84, name: 'the upper town' }, { arch: 'castle', x: 0, y: -177, name: 'the castle' }],
     places: [
       { arch: 'trading', x: 0, y: 222, shore: true, tag: 'strand' },

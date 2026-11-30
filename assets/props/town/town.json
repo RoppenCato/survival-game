@@ -1,0 +1,116 @@
+{
+ "streetStair": {
+  "w": 630,
+  "h": 753,
+  "ax": 314.6,
+  "ay": 575.5,
+  "upp": 0.25,
+  "height_m": 4.38,
+  "tile": null,
+  "tiles": null
+ },
+ "terraceWall_1": {
+  "w": 128,
+  "h": 421,
+  "ax": 64,
+  "ay": 388.5,
+  "upp": 0.25,
+  "height_m": 4.18,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "terraceWall_2": {
+  "w": 128,
+  "h": 421,
+  "ax": 64,
+  "ay": 388.5,
+  "upp": 0.25,
+  "height_m": 4.18,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "terraceWall_3": {
+  "w": 128,
+  "h": 421,
+  "ax": 64,
+  "ay": 388.5,
+  "upp": 0.25,
+  "height_m": 4.18,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "x"
+ },
+ "cobbles_1": {
+  "w": 256,
+  "h": 192,
+  "ax": 0,
+  "ay": 192,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "xy"
+ },
+ "cobbles_2": {
+  "w": 256,
+  "h": 192,
+  "ax": 0,
+  "ay": 192,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "xy"
+ },
+ "planks_ns": {
+  "w": 256,
+  "h": 192,
+  "ax": 0,
+  "ay": 192,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "xy"
+ },
+ "planks_ew": {
+  "w": 256,
+  "h": 192,
+  "ax": 0,
+  "ay": 192,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "xy"
+ },
+ "flags_1": {
+  "w": 256,
+  "h": 192,
+  "ax": 0,
+  "ay": 192,
+  "upp": 0.25,
+  "height_m": 0,
+  "tile": {
+   "w": 128,
+   "h": 96
+  },
+  "tiles": "xy"
+ }
+}
