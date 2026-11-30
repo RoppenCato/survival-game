@@ -1330,7 +1330,7 @@ __COMBAT__
   function iceDraw(c, hw, hh) { if (!iceOn()) return; var I = iceGet(); Ice.draw(c, I, cam, hw, hh, K, kit.mk, 2); if (seaEnv && !PERF.skip.waves) Sea.drawDeep(c, sea, seaEnv, 0.62); iceFish(c, hw, hh); Ice.drawMarks(c, I, cam, hw, hh, K, '#27475f'); }
   var DAY_LEN = 1800, DUSK_AT = 840, NIGHT_AT = 1200, DAWN_AT = 1620, day = { t: 0, n: 1 }, sleep = null, rested = 0, nightCv = null;   /* (the dawn three minutes long since 2026-10-23, Colin, AD's day with Robin's yes: the sunrise can be seen; it was 1740) */
   /* A place whose light is darker than elsewhere (Robin, 2026-11-30, on Skuggaby: "The air should be cold and the light darker than elsewhere", "cozy romantic winter village ... a cozy mystical feel"): SHADE is the least dark the frame is drawn at, a share of the night's, so by day the place lies in a long blue dusk and its windows, lanterns and fires glow. Only the drawing sees it (shadeDraw is set round the frame's drawing): the clock, sleep, the wolves and the people's day go by the real hour. Mine: the whole north scene until Skuggaby stands, then the valley in the mountain's shadow (Colin, AD: the dark has a cause, the sun still on the peaks and the plateau). */
-  var SHADE = 0, shadeDraw = false, SHADE_RGB = [101, 122, 179], AMBER = [255, 186, 104];   /* (set where the scene is known) */   /* SHADE_RGB: the colour the day is multiplied by in the shade (Colin, AD's look board, 2026-11-30: judge it by where the lying snow lands, #6174ab in the valley's shade; the night's own blue at any share is greyer). The shade's colour by day eases to the night's own as the real evening comes. */
+  var SHADE = 0, shadeDraw = false, SHADE_RGB = [101, 122, 179], AMBER = [255, 186, 104], SHADE_FIG = 0.14;   /* (set where the scene is known) */   /* SHADE_RGB: the colour the day is multiplied by in the shade (Colin, AD's look board, 2026-11-30: judge it by where the lying snow lands, #6174ab in the valley's shade; the night's own blue at any share is greyer). The shade's colour by day eases to the night's own as the real evening comes. */
   function light() { var l0 = lightClock(); return shadeDraw && SHADE > l0 ? SHADE : l0; }
   function shadeK() { if (!(SHADE > 0)) return 0; var l0 = lightClock(); return l0 < SHADE ? 1 - l0 / SHADE : 0; }   /* how much of what is drawn is the shade's and not the real evening's: 1 by day */
   /* The lights in the shade are amber and nothing else (Colin, AD, 2026-11-30: "blue everywhere, warm only where a flame is"; the night's lights, added to the shade's blue, came out a whitish lavender that read as moonlight). In the shade a light is not added to the blue (blue snow plus any warm colour goes to white): the shade's colour is drawn over toward AMBER by the light's strength, so the snow under a flame turns amber and its edge a warm mauve. An open fire burns at the night's full strength with a tight pool, windows and lanterns at SHADE of it. */
@@ -1518,8 +1518,9 @@ __COMBAT__
      shadows from what stands close (those are the ones that swing), and lays no dark or lit side on anything: with the
      light moving, every tree changed sides as it passed. */
   function figLit(x, y, fig, hU) {
-    var L = light(); if (L < 0.25 || inCave) return null; var sh = lt('shadows'), sd = lt('sides'); if (!sh && !sd) return null;
-    var q = fireFor(x, y); if (!q) return null;
+    var SLF = fig && shadeDraw && !inCave ? SHADE_FIG * shadeK() : 0, SL0 = SLF > 0.005 ? { warm: SLF } : null;   /* in a place's shade a figure is lit a little more than the ground it stands on (Colin, AD, 2026-11-30: "actors must stand off the ground in value alone"; unlit trolls and villagers on unlit snow went to mud): the warm lift a fire's near side already lays on a figure, at SHADE_FIG, which after the shade's multiply is about his (132,142,179) against the ground's (101,122,179). Figures only: the hero, people, beasts, trolls. */
+    var L = light(); if (L < 0.25 || inCave) return SL0; var sh = lt('shadows'), sd = lt('sides'); if (!sh && !sd) return SL0;
+    var q = fireFor(x, y); if (!q) return SL0;
     var TC = q.f.torch, dx = x - q.f.x, dy = y - q.f.y, ux = dx / q.d, uy = dy / q.d * K, k = Math.pow(q.k, 0.7) * L, o = {};
     if (sh) {
       var len = TC ? Math.min(1.15, 0.35 + q.d / 130) : Math.min(1.9, 0.5 + q.d / 80), near = TC ? Math.max(0, Math.min(1, (q.d - 22) / 62)) : 1;
@@ -1532,6 +1533,7 @@ __COMBAT__
       else if (dy > 8) { o.dark = 0.42 * k * Math.min(1, (dy - 8) / 28); o.rim = { a: Math.min(0.7, 0.75 * k), ox: -ux * 1.2, oy: -uy * 1.2 - 0.5 }; }
       else if (dy < -4) o.warm = 0.13 * k; else o.rim = { a: 0.5 * k, ox: -ux * 1.3, oy: -0.6 };
     }
+    if (SLF > 0.005 && !o.dark) o.warm = Math.max(o.warm || 0, SLF);
     return o;
   }
   // a fire's light as a gradient for the night's canvas: the colours the ground should end at (bright and warm at the fire,
@@ -1775,7 +1777,8 @@ __COMBAT__
       var tfl = GL ? flick(7) : 0, hx = ((P.x - cam.x) * cam.z + 200) / 2, hy = ((P.y * K - cam.y) * cam.z + 125) / 2, hr = (torchOn ? (GL ? 176 * (1 + 0.022 * tfl) : 170 + Math.sin(clock * 11) * 5 + Math.sin(clock * 23) * 3) : (runeHas('keenEye') ? 18 * runeN('keenEye', 'night') : 18)) * cam.z / 2;   // and you can always see yourself; a torch lights a wide warm circle
       var g2 = n.createRadialGradient(hx, hy, 0, hx, hy, hr); g2.addColorStop(0, torchOn ? 'rgba(' + Math.round(180 * L) + ',' + Math.round(135 * L) + ',' + Math.round(70 * L) + ',1)' : 'rgba(' + Math.round(40 * L) + ',' + Math.round(48 * L) + ',' + Math.round(70 * L) + ',1)'); if (torchOn) g2.addColorStop(0.4, 'rgba(' + Math.round(110 * L) + ',' + Math.round(80 * L) + ',' + Math.round(35 * L) + ',1)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
       if (torchOn && GL) g2 = warmGrad(n, hx, hy, hr, NB, TORCH_T, Math.min(1, L * 1.15) * (0.985 + 0.025 * tfl));
-      if (torchOn) lightInto(n, { x: P.x, y: P.y, r: 170, lvl: P.lvl || 0 }, g2, hx, hy, hr); else { n.fillStyle = g2; n.beginPath(); n.arc(hx, hy, hr, 0, 7); n.fill(); }
+      if (torchOn && SHK > 0.5) { n.globalCompositeOperation = 'source-over'; lightInto(n, { x: P.x, y: P.y, r: 170, lvl: P.lvl || 0 }, amberGrad(n, hx, hy, hr, 0.8 * (0.97 + 0.03 * tfl), false), hx, hy, hr); n.globalCompositeOperation = 'lighter'; }   /* (the torch in a place's shade: amber as every flame there, not the night's light added to the shade's blue, which washed the snow lavender) */
+      else if (torchOn) lightInto(n, { x: P.x, y: P.y, r: 170, lvl: P.lvl || 0 }, g2, hx, hy, hr); else { n.fillStyle = g2; n.beginPath(); n.arc(hx, hy, hr, 0, 7); n.fill(); }
     }
     c.save(); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(nightCv, 0, 0, 400, 250); c.restore();
     if (L > 0.05) { c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(40,60,120,' + (0.22 * L).toFixed(3) + ')'; c.fillRect(0, 0, 400, 250); c.restore(); }   /* the darks lifted with blue after the multiply (the palette: Bauer's blue, not black-teal mud) */
