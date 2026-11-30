@@ -7207,16 +7207,17 @@ function make(seed, site, opts) {
       lane(sd > 0 ? sq.x + sq.w : cx - flankX - 3, yA, flankX + 3 - sq.w / 2, 3);
     }
     // lanes B and C: three houses a side on each, the lane's top lifted north slot by slot toward its ends
-    var rows = [{ y: sqY + 18, lift: [0, 1, 3], len: [10, 9, 8] }, { y: sqY + 33, lift: [0, 2, 5], len: [10, 10, 9] }], i;
+    var rows = [{ y: sqY + 18, lift: [0, 3, 7], len: [10, 9, 7] }, { y: sqY + 34, lift: [0, 4, 9], len: [10, 10, 9] }], i;   /* (bowed harder, and no two houses of a row as wide: Clive, GD's first pictures of 2026-11-30 read as a grid of two straight rows) */
     rows.forEach(function (rw) {
-      for (sd = -1; sd <= 1; sd += 2) for (i = 0; i < 3; i++) {
-        var top = rw.y - rw.lift[i], x0 = sd > 0 ? cx + 3 + i * SLOT : cx - 3 - (i + 1) * SLOT, ac = 6;
-        house(sd > 0 ? x0 : x0 + SLOT - ac, top, rw.len[i] - (R() < 0.3 ? 1 : 0), ac);
-        lane(x0, top, SLOT, 3);
-      }
+      for (sd = -1; sd <= 1; sd += 2) { var acs = [5 + Math.floor(R() * 3), 5 + Math.floor(R() * 3), 5 + Math.floor(R() * 3)], off = 0; if (acs[0] + acs[1] + acs[2] > 19) acs[1] = 5;
+        for (i = 0; i < 3; i++) {
+          var ac = acs[i], sw = i < 2 ? ac + 2 : 3 * SLOT - off, top = rw.y - rw.lift[i], x0 = sd > 0 ? cx + 3 + off : cx - 3 - off - sw;
+          house(sd > 0 ? x0 + (i === 2 ? 1 : 0) : x0 + sw - ac - (i === 2 ? 1 : 0), top, rw.len[i] - (R() < 0.3 ? 1 : 0), ac);
+          lane(x0, top, sw, 3); if (i) lane(sd > 0 ? x0 - 3 : x0 + sw, top, 3, rw.lift[i] - rw.lift[i - 1] + 3);   // the step between two slots, three tiles wide like the lane
+          off += sw; } }
       lane(cx - 3, rw.y, 6, 3);                                    // the lane crossing the main one
       for (sd = -1; sd <= 1; sd += 2) lane(sd > 0 ? cx + 3 + 3 * SLOT : cx - flankX - 3, rw.y - rw.lift[2], flankX - 3 * SLOT, 3);   // out to the flank lane
-      V.spine.push({ cls: 'lane', pts: [[cx - flankX - 1.5, rw.y - rw.lift[2] + 1.5], [cx - 3 - 2 * SLOT, rw.y - rw.lift[1] + 1.5], [cx - 3 - SLOT, rw.y + 1.5], [cx + 3 + SLOT, rw.y + 1.5], [cx + 3 + 2 * SLOT, rw.y - rw.lift[1] + 1.5], [cx + flankX + 1.5, rw.y - rw.lift[2] + 1.5]] });
+      V.spine.push({ cls: 'lane', pts: [[cx - flankX - 1.5, rw.y - rw.lift[2] + 1.5], [cx - 3 - 2 * SLOT, rw.y - rw.lift[2] + 1.5], [cx - 3 - 2 * SLOT, rw.y - rw.lift[1] + 1.5], [cx - 3 - SLOT, rw.y - rw.lift[1] + 1.5], [cx - 3 - SLOT + 2, rw.y + 1.5], [cx + 3 + SLOT - 2, rw.y + 1.5], [cx + 3 + SLOT, rw.y - rw.lift[1] + 1.5], [cx + 3 + 2 * SLOT, rw.y - rw.lift[1] + 1.5], [cx + 3 + 2 * SLOT, rw.y - rw.lift[2] + 1.5], [cx + flankX + 1.5, rw.y - rw.lift[2] + 1.5]] });
     });
     // the flank lanes down each side, from lane A to the end of lane C: no doors on them
     var yEnd = rows[1].y - rows[1].lift[2] + 3;
@@ -7233,7 +7234,7 @@ function make(seed, site, opts) {
     // the lanterns: one hanging inside every lane mouth, a post where a path comes in, one by the hall's door
     lamp(cx - 0.5, ty + h - 4, 'hang'); lamp(cx - 3.5, ty + h - 1, 'post'); lamp(cx + 2.5, ty + h - 1, 'post');
     for (sd = -1; sd <= 1; sd += 2) { var lx = sd > 0 ? cx + flankX + 1 : cx - flankX - 2; lamp(lx, yA + 1, 'hang'); lamp(lx, yEnd - 2, 'hang'); lamp(lx + sd * 3, yEnd, 'post'); lamp(lx + sd * 3, yA + 1, 'post');
-      rows.forEach(function (rw) { lamp(sd > 0 ? cx + 3 + SLOT : cx - 4 - SLOT, rw.y + 1, 'hang'); lamp(lx, rw.y - rw.lift[2] + 1, 'hang'); }); }
+      rows.forEach(function (rw) { lamp(sd > 0 ? cx + 3 + SLOT + 2 : cx - 4 - SLOT - 2, rw.y - rw.lift[1] + 1, 'hang'); lamp(lx, rw.y - rw.lift[2] + 1, 'hang'); }); }
     rows.forEach(function (rw) { lamp(cx - 0.5, rw.y + 1, 'hang'); });
     lanterns.push({ x: (hall.dx + 1.6) * T, y: (hall.y + hall.h) * T + 2, kind: 'wall_s' }); lamp(sq.x + 2, sq.y + 1, 'hang'); lamp(sq.x + sq.w - 3, sq.y + 1, 'hang'); lamp(sq.x + 2, sq.y + sq.h - 2, 'hang'); lamp(sq.x + sq.w - 3, sq.y + sq.h - 2, 'hang');
     V.lanes = lanes; V.square = sq; V.lanterns = lanterns; V.laneEave = 72;                // a lane's eave in units: 3.3 m, troll-high
