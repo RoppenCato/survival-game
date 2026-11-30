@@ -4,7 +4,7 @@ The one page to open for "what's next". Kept short: what Clive, GD is doing now,
 The detail lives in the chapter checklists (`docs/chapter-0-checklist.md`, `docs/chapter-1-checklist.md`), the decisions
 (`docs/decisions.md`) and the idea bank (`docs/idea-bank.md`). Update this page whenever something moves.
 
-Last updated: 2026-11-24.
+Last updated: 2026-11-30.
 
 ## Now (Clive, GD), in order
 
@@ -14,6 +14,8 @@ Last updated: 2026-11-24.
 4. **Chapter 0's loose ends:** whatever Robin's next run finds; the frame log from his work computer; the `LORE?` marks.
 
 ## Waiting on Robin
+
+**The south's great town (2026-11-30), for your look:** start page, The great town (`game.html?scene=south`); H opens its board. Pictures in `docs/pictures/south/`. Questions: is the town big enough and dense enough; should the three wards read as one town with one name; is a landing under the south gate right, or should ships come in at the side harbours only; how hard should the north be to land on.
 
 **The blot's art from Colin, AD is in (2026-11-24)**, for your look at the village's blot: Hallveig, the clips, the posts, the kettle. I ran the scene at night and saw no errors; I did not see her by daylight.
 

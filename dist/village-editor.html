@@ -5593,7 +5593,11 @@ var ARCH = {
   trading: { name: 'Trading post', tier: 3, family: 'row', plots: [6, 9], site: [84, 54], people: [6, 8], shore: true, stores: 2 },
   town: { name: 'Town', tier: 4, family: 'town', plots: [16, 24], site: [120, 88], people: [12, 18], hall: true, church: true, townwall: true, stores: 1, lowland: true },   // the lowlands (2026-10-07): a walled town round the jarl's hall with a church
   great: { name: 'Great village', tier: 4, family: 'green', farms: [6, 9], green: [14, 9], site: [134, 100], people: [22, 28], hall: true, palisade: true },
-  bigtown: { name: 'Great town', tier: 5, family: 'town', plots: [30, 40], site: [148, 108], people: [24, 32], hall: true, church: true, townwall: true, stores: 2, lowland: true }
+  bigtown: { name: 'Great town', tier: 5, family: 'town', plots: [30, 40], site: [148, 108], people: [24, 32], hall: true, church: true, townwall: true, stores: 2, lowland: true },
+  /* The great town of the south, in three wards up a hill (Robin, 2026-11-30: "its probably best its built from the bottom to the top of the island (with the biggest castle with the jarl being at the very top)"; the wards and their numbers mine). A ward with `through` has no hall: its main street runs from the south gate through the market and out of a north gate as wide, on to the next ward. The `keep` is the jarl's: the hall, few plots, no suburb, no back gate. */
+  lowtown: { name: 'Lower town', tier: 5, family: 'town', plots: [30, 40], site: [148, 108], people: [24, 32], townwall: true, stores: 2, lowland: true, through: true },
+  uptown: { name: 'Upper town', tier: 4, family: 'town', plots: [16, 22], site: [120, 88], people: [12, 18], church: true, townwall: true, stores: 1, lowland: true, through: true },
+  castle: { name: 'Castle', tier: 4, family: 'town', plots: [5, 7], site: [80, 64], people: [10, 14], hall: true, townwall: true, stores: 2, lowland: true, keep: true }
 };
 // the buildings: inside size in tiles [w range, h range], what stands inside, where the door goes (toward the yard)
 var BUILD = {
@@ -6317,23 +6321,25 @@ function make(seed, site, opts) {
     tryLot({ id: 'boathouse', x: green.x + green.w + 3, y: ty + h - 6, w: 7, h: 5, door: 's', slot: 'shore' });
   }
   function growTown() {                               // the walled town: the main street from the gate to the market to the hall, cross lanes, plots in blocks, the church's and the hall's precincts, a suburb outside the gate
-    var E = { x0: tx + 3, x1: tx + w - 3, y0: ty + 2, y1: ty + h - 16 }, big = A.tier >= 5, mw = big ? 16 : 12, mh = 8;
+    var E = { x0: tx + 3, x1: tx + w - 3, y0: ty + 2, y1: ty + h - (A.keep ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = big ? 16 : 12, mh = 8;
     var nPlots = pickRange(R, A.plots, 0) + (age === 'old' ? 2 : age === 'new' ? -2 : 0); nUnitsWanted = nPlots + 2; nUnitsMin = A.plots[0];
     var HU = hallSpec(), market = { x: Math.round((E.x0 + E.x1) / 2 - mw / 2 + (R() - 0.5) * 6), y: Math.round(E.y0 + (E.y1 - E.y0) * 0.5 - mh / 2 + 3), w: mw, h: mh };
     var hy = market.y - 3 - HU.h; if (hy < E.y0 + 1) { market.y += E.y0 + 1 - hy; hy = E.y0 + 1; }
     green = market; focus = [(market.x + market.w / 2) * T, (market.y + market.h / 2) * T];
-    var gx = clamp(market.x + market.w / 2 + (R() - 0.5) * 4, E.x0 + 4, E.x1 - 4), my = market.y + market.h / 2;
-    var approach = { cls: 'main', pts: [[gx + (R() - 0.5) * 0.6, ty + h + 0.3], [gx + (R() - 0.5) * 5, (E.y1 + market.y + market.h) / 2], [gx, market.y + market.h + 0.5]] };
+    var gx = clamp(market.x + market.w / 2 + (R() - 0.5) * 4, E.x0 + 4, E.x1 - 4), my = market.y + market.h / 2; if (fixG) gx = clamp(opts.gateX, E.x0 + 4, E.x1 - 4);   /* (a page says where the gate stands: the wards of a town on a hill line up on its slopes) */
+    var approach = { cls: 'main', pts: [[gx + (R() - 0.5) * 0.6, ty + h + 0.3], [gx + (R() - 0.5) * 5, (E.y1 + market.y + market.h) / 2], [gx, market.y + market.h + 0.5]] }; if (fixG) { approach.pts[0][0] = gx; approach.pts[1][0] = gx + (approach.pts[1][0] - gx) * 0.3; }
     V.spine.push(approach); approachPl = approach;
-    V.spine.push({ cls: 'main', pts: [[market.x + market.w / 2 + (R() - 0.5) * 2, market.y - 0.5], [market.x + market.w / 2, hy + HU.h + 1.5]] });   // up to the hall's gate
+    var upPl = { cls: 'main', pts: [[market.x + market.w / 2 + (R() - 0.5) * 2, market.y - 0.5], [market.x + market.w / 2, hy + HU.h + 1.5]] }; if (!A.through) V.spine.push(upPl);   // up to the hall's gate
     V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, market.x - 0.5, my, 2) }); V.spine.push({ cls: 'main', pts: wander(market.x + market.w + 0.5, E.x1 - 1, my, 2) });   // the cross street, through the market
     var hxPlan = Math.round(market.x + market.w / 2 - HU.w / 2), bxl = R() < 0.5, bxW = clamp(hxPlan - 3, E.x0 + 3, E.x1 - 3), bxE = clamp(hxPlan + HU.w + 3, E.x0 + 3, E.x1 - 3), wOk = bxW < hxPlan - 1, eOk = bxE > hxPlan + HU.w + 1; if (bxl && !wOk) bxl = false; if (!bxl && !eOk) bxl = true; var bx = bxl ? bxW : bxE;   // the lane past the hall on a side where it stays clear of the hall's box (2026-10-22: clamped into the hall, it left the hall no room)
-    exitPl = { cls: 'lane', pts: [[bxl ? market.x - 0.5 : market.x + market.w + 0.5, market.y + 0.5], [bx, market.y - 2], [bx + (R() - 0.5) * 3, (hy + ty) / 2], [bx, ty - 0.3]] }; V.spine.push(exitPl);   // the back lane past the hall to the back gate
+    exitPl = { cls: 'lane', pts: [[bxl ? market.x - 0.5 : market.x + market.w + 0.5, market.y + 0.5], [bx, market.y - 2], [bx + (R() - 0.5) * 3, (hy + ty) / 2], [bx, ty - 0.3]] };   // the back lane past the hall to the back gate
+    if (A.through) { bx = clamp(opts.backX != null ? opts.backX : gx, E.x0 + 4, E.x1 - 4); var mcx = market.x + market.w / 2; exitPl = { cls: 'main', pts: [[mcx, market.y - 0.5], [(mcx + bx) / 2 + (R() - 0.5) * 3, (market.y + ty) / 2 + 2], [bx, ty + 5], [bx, ty - 0.3]] }; }   /* (a ward: the main street goes on north out of the market to the upper gate) */
+    V.spine.push(exitPl);
     if (big) { V.spine.push({ cls: 'main', pts: wanderV(my - 1, E.y1 - 1, market.x - 15, 2) }); V.spine.push({ cls: 'main', pts: wanderV(my + 1, E.y1 - 1, market.x + market.w + 15, 2) }); V.spine.push({ cls: 'main', pts: wander(E.x0 + 1, E.x1 - 1, my + 14, 2) }); }
     backGateX = Math.floor(bx);
     resample();
     var placed = 0, c;
-    if (maxUnits > 0) { var hx = Math.round(market.x + market.w / 2 - HU.w / 2 + (R() - 0.5) * 4), k2, ok = false; for (k2 = 0; k2 < 10 && !ok; k2++) { var hx2 = hx + Math.round((R() - 0.5) * 2 * k2); if (boxFree(hx2, hy, HU.w, HU.h, 0.5)) ok = !!placeUnit(HU, { x: hx2, y: hy, front: 's' }); } if (ok) placed++; else V.notes.push('!! the hall found no room'); }
+    var k2; if (maxUnits > 0 && !A.through) { var hx = Math.round(market.x + market.w / 2 - HU.w / 2 + (R() - 0.5) * 4), ok = false; for (k2 = 0; k2 < 10 && !ok; k2++) { var hx2 = hx + Math.round((R() - 0.5) * 2 * k2); if (boxFree(hx2, hy, HU.w, HU.h, 0.5)) ok = !!placeUnit(HU, { x: hx2, y: hy, front: 's' }); } if (ok) placed++; else V.notes.push('!! the hall found no room'); }
     if (A.church && placed < maxUnits) { var CU = churchSpec(); c = bestCandidate(CU.w, CU.h, function (q) { return q.front === 's' && q.y + q.h <= E.y1 && q.y >= E.y0; });   /* (the church stands as grown: its gable and door south, the apse north, the churchyard east; 2026-10-22, a mirrored one laid its roof over the plot behind it) */ if (c && placeUnit(CU, c)) placed++; else V.notes.push('!! the church found no room'); }
     for (k2 = 0; k2 < (A.stores || 0); k2++) tryLot({ id: 'store', x: k2 ? market.x + market.w - 4 : market.x + 1, y: market.y - 4, w: 3, h: 3, door: 's', slot: 'market', u: { stores: true } });
     var tries = 0, gatePt = [gx, E.y1];
@@ -6355,7 +6361,7 @@ function make(seed, site, opts) {
     V.spine.push({ cls: 'lane', pts: [[WB.x0 + 1.5, WB.y1 - 1.5], [WB.x0 + 1.5, WB.y0 + 1.5], [WB.x1 - 1.5, WB.y0 + 1.5], [WB.x1 - 1.5, WB.y1 - 1.5], [WB.x0 + 1.5, WB.y1 - 1.5]] });   // the lane inside the wall all round (the burh's wall street): every street joins it
     resample();
     gateX = Math.floor(xAt(approach, V.wallBox.y1)); backGateX = Math.floor(xAt(exitPl, V.wallBox.y0));
-    var ns = 2 + Math.floor(R() * 3), k3; for (k3 = 0; k3 < ns && placed < maxUnits; k3++) { var SU = plotSpec('suburb'); c = bestCandidate(SU.w, SU.h, function (q) { return q.y > V.wallBox.y1 + 1 && q.y + q.h < ty + h - 1; }); if (!c) break; placeUnit(SU, c); }
+    var ns = A.keep ? 0 : 2 + Math.floor(R() * 3), k3; if (A.keep) backGateX = null; for (k3 = 0; k3 < ns && placed < maxUnits; k3++) { var SU = plotSpec('suburb'); c = bestCandidate(SU.w, SU.h, function (q) { return q.y > V.wallBox.y1 + 1 && q.y + q.h < ty + h - 1; }); if (!c) break; placeUnit(SU, c); }
     if (story === 'market') { for (k3 = 0; k3 < 3; k3++) prop({ name: k3 ? 'cart' : 'stall', x: (gx + (k3 - 1) * 3.2) * T, y: (V.wallBox.y1 + 3 + (k3 % 2)) * T, solid: 8 }); }
   }
   if (A.family === 'single') growSingle(); else if (A.family === 'row') growRow(); else if (A.family === 'town') growTown(); else growCluster();
@@ -6419,13 +6425,14 @@ function make(seed, site, opts) {
     V.fence = { x0: ex0, y0: ey0, x1: ex1, y1: ey1, kind: 'palisade', round: true, gate: gateX, cx: ecx, cy: ecy, rx: erx, ry: ery, poly: poly, gateAt: shore === 's' ? null : gateAt, backAt: backAt, mendAt: mendAt };   // gateAt, backAt: the gaps in the ring of stakes; poly: its corners in the world's units; mendAt: the weak run's middle
   } else {
     var wideGate = A.townwall ? 1 : 0, weakSide = R() < 0.5 ? 'e' : 'w', weakY = Math.floor((ey0 + ey1) / 2 + (R() - 0.5) * (ey1 - ey0) * 0.4), weakAt = null;   // a town's gate is two tiles wide (2026-10-13: through one tile a fight was a duel with everyone else waiting); a wooden panel in a stone wall is the raider's weak piece
-    for (x = ex0; x < ex1; x++) { if (x === backGateX) H(x, ey0, 'gate', 2); else if (!(V.ruin && R() < 0.4)) H(x, ey0, fk, fm); if (gateX != null && (x === gateX || (wideGate && x === gateX + 1)) && shore !== 's') H(x, ey1, 'gate', 2); else if (!(V.ruin && R() < 0.4) && !(shore === 's')) H(x, ey1, fk, fm); }
+    for (x = ex0; x < ex1; x++) { if (backGateX != null && (x === backGateX || (A.through && x === backGateX + 1))) H(x, ey0, 'gate', 2); else if (!(V.ruin && R() < 0.4)) H(x, ey0, fk, fm); if (gateX != null && (x === gateX || (wideGate && x === gateX + 1)) && shore !== 's') H(x, ey1, 'gate', 2); else if (!(V.ruin && R() < 0.4) && !(shore === 's')) H(x, ey1, fk, fm); }
     for (y = ey0; y < ey1; y++) { var wk = A.townwall && wealth < 0.85 && y === weakY; if (!(V.ruin && R() < 0.4) && shore !== 'w') { if (wk && weakSide === 'w') { Vw(ex0, y, 'fence', 2); weakAt = [ex0 * T, (y + 0.5) * T]; } else Vw(ex0, y, fk, fm); } if (!(V.ruin && R() < 0.4) && shore !== 'e') { if (wk && weakSide === 'e') { Vw(ex1, y, 'fence', 2); weakAt = [ex1 * T, (y + 0.5) * T]; } else Vw(ex1, y, fk, fm); } }
     var posterns = [];                                     // a town's postern: a locked door in the side wall on a lane, the axe's way in (two in a great town)
     if (A.townwall) { var pSides = A.tier >= 5 ? ['e', 'w'] : [weakSide === 'e' ? 'w' : 'e'], pk; for (pk = 0; pk < pSides.length; pk++) { var py5 = clamp(Math.floor(ey0 + 3 + R() * Math.max(1, ey1 - ey0 - 6)), ey0 + 1, ey1 - 2); if (py5 === weakY) py5 += 1; var pxx = pSides[pk] === 'e' ? ex1 : ex0, pky = key(pxx, py5); if (V.V[pky] && V.V[pky].t === fk) { V.V[pky] = { t: 'door', m: 6, locked: 1 }; posterns.push([pxx * T, (py5 + 0.5) * T]); } } }
     V.fence = { x0: ex0, y0: ey0, x1: ex1, y1: ey1, kind: fk, gate: gateX, gateW: 1 + wideGate, weakAt: weakAt, posterns: posterns };
     if (fk === 'rail') { var k7; for (k7 in V.H) { if (V.H[k7].t === 'rail') V.H[k7].hidden = 1; } for (k7 in V.V) { if (V.V[k7].t === 'rail') V.V[k7].hidden = 1; } var gps = []; if (gateX != null && shore !== 's') gps.push([gateX * T, ey1 * T, (gateX + 1 + wideGate) * T, ey1 * T]); if (backGateX != null) gps.push([backGateX * T, ey0 * T, (backGateX + 1) * T, ey0 * T]); fencePoly({ x: ex0, y: ey0, w: ex1 - ex0, h: ey1 - ey0 }, 'rail', gps, shore === 's' ? 's' : shore === 'n' ? 'n' : shore === 'e' ? 'e' : shore === 'w' ? 'w' : null, null); }   // the village's rail fence drawn as posts round the whole, the edges under it hidden
     if (A.townwall && wealth >= 0.5 && gateX != null) { prop({ name: 'watchtower', x: (gateX - 1.2) * T, y: ey1 * T - 18, solid: 12, tower: true, landmark: true }); V.items.push({ name: 'torchBracket', x: (gateX + 1 + wideGate + 0.35) * T, y: ey1 * T + 2, r: 0, wall: true, light: 1, lamp: true }); }   // a walled town's gate: a watchtower inside the wall beside it (a bowman's post, step 6 of the raid plan) and a torch at the post, lit at night (the Art Director's pieces, 2026-10-20)
+    if (A.keep) { [[ex0 + 1.4, ey0 + 2.2], [ex1 - 1.4, ey0 + 2.2], [ex0 + 1.4, ey1 - 0.6], [ex1 - 1.4, ey1 - 0.6]].forEach(function (cq) { prop({ name: 'watchtower', x: cq[0] * T, y: cq[1] * T, solid: 12, tower: true, landmark: true }); }); }   /* (the jarl's castle: a tower inside each corner of its wall; mine, until the studio has a keep and stone towers) */
     if (A.townwall && gateX != null) { prop({ name: 'banner', x: (gateX - 0.4) * T, y: ey1 * T + 8, solid: 3 }); prop({ name: 'banner', x: (gateX + 1 + wideGate + 0.4) * T, y: ey1 * T + 8, solid: 3 }); prop({ name: 'tollPost', x: (gateX + 1 + wideGate + 1.6) * T, y: (ey1 + 2.5) * T, solid: 3 }); }   // the toll post outside the gate beside the road (the Art Director's piece, Robin's yes of 2026-10-22; skipped until it exists)
   }
   // ---- the roads: the spine painted (narrow at the gates, wide at the focus, ragged at the edges), each unit's lane to it ----
@@ -6457,7 +6464,7 @@ function make(seed, site, opts) {
       road([[u.gapC[0], u.gapC[1], rw * 0.5], [u.gapC[0] + dx9 * 0.5 - dy9 / bd * bow9, u.gapC[1] + dy9 * 0.5 + dx9 / bd * bow9, rw * 0.5], [bx9, by9, rw * 0.5]], 2); }
   });
   var mainPl = V.spine.filter(function (q) { return q.cls === 'main'; });
-  var inPl = A.family === 'single' ? V.spine[0] : (A.family === 'row' ? V.spine[0] : V.spine.filter(function (q) { return q.cls === 'main' && q.pts[0][1] > ty + h; })[0] || mainPl[0]), outPl = V.spine.filter(function (q) { return q.cls === 'lane' && q.pts[q.pts.length - 1][1] < ty; })[0];
+  var inPl = A.family === 'single' ? V.spine[0] : (A.family === 'row' ? V.spine[0] : V.spine.filter(function (q) { return q.cls === 'main' && q.pts[0][1] > ty + h; })[0] || mainPl[0]), outPl = V.spine.filter(function (q) { return (q.cls === 'lane' || (A.through && q === exitPl)) && q.pts[q.pts.length - 1][1] < ty; })[0];
   V.roadEnds = { front: inPl ? [inPl.pts[0][0] * T, inPl.pts[0][1] * T] : [focus[0], (ty + h) * T], back: outPl ? [outPl.pts[outPl.pts.length - 1][0] * T, outPl.pts[outPl.pts.length - 1][1] * T] : null };   // where a page can join a road on
   if (shore === 's') V.roadEnds.front = [V.roadEnds.front[0], (ty + h + 0.3) * T];
   if (G.pathGravel) { if (gateX != null && shore !== 's') dab((gateX + 0.5) * T, ey1 * T + 6, 10, 1); if (backGateX != null) dab((backGateX + 0.5) * T, ey0 * T, 8, 1); }
@@ -6876,11 +6883,11 @@ function nameFor(R, arch, shore, used) {
   }
   return 'Ingenstad';
 }
-function jettyFor(site, env, R) {
+function jettyFor(site, env, R, reach) {
   var cx = site.tx + Math.floor(site.w / 2), cy = site.ty + Math.floor(site.h / 2), dirs = [[0, 1], [1, 0], [-1, 0], [0, -1]], best = null, di, k;
   for (di = 0; di < 4; di++) {
     var dx = dirs[di][0], dy = dirs[di][1];
-    for (k = 2; k < 48; k++) {
+    for (k = 2; k < (reach || 48); k++) {
       var tx = cx + dx * k, ty = cy + dy * k, cd = env.code(tx, ty); if (cd === 255) break;
       if (cd === 0) { var len = 0; while (len < 6 && env.code(tx + dx * len, ty + dy * len) === 0 && (len < 2 || env.shallow(tx + dx * len, ty + dy * len))) len++; if (len >= 3 && (!best || k < best.k)) best = { k: k, root: [tx - dx, ty - dy], dir: [dx, dy], len: len }; break; }   // the first two planks go out over any water, the rest only over the shallows
     }
@@ -7033,7 +7040,10 @@ var DEFENCE = {
   seat: { n: [6, 12], gear: [2, 1], bows: 0.2, wits: 1 },
   town: { n: [14, 24], gear: [2, 1], bows: 0.2, wits: 1 },
   great: { n: [24, 34], gear: [2, 1], bows: 0.2, wits: 1 },
-  bigtown: { n: [30, 40], gear: [2, 2], bows: 0.25, wits: 2 }
+  bigtown: { n: [30, 40], gear: [2, 2], bows: 0.25, wits: 2 },
+  lowtown: { n: [26, 34], gear: [2, 1], bows: 0.2, wits: 1 },
+  uptown: { n: [16, 24], gear: [2, 2], bows: 0.25, wits: 2 },
+  castle: { n: [20, 28], gear: [2, 2], bows: 0.3, wits: 2 }
 };
 function defence(arch, wealth, ring) {
   var d = DEFENCE[arch]; if (!d) return { n: 0, gear: [1, 1], bows: 0, wits: 0 };
@@ -7062,9 +7072,12 @@ var LOOT = {
   town: { food: [24, 60], goods: [10, 30], silver: [38, 100] },
   church: { food: [2, 6], goods: [1, 3], silver: [14, 38] },
   great: { food: [30, 70], goods: [12, 36], silver: [50, 120] },
-  bigtown: { food: [36, 90], goods: [16, 48], silver: [80, 180] }
+  bigtown: { food: [36, 90], goods: [16, 48], silver: [80, 180] },
+  lowtown: { food: [36, 90], goods: [16, 48], silver: [40, 100] },
+  uptown: { food: [24, 60], goods: [14, 40], silver: [60, 140] },
+  castle: { food: [30, 70], goods: [10, 30], silver: [120, 260] }
 };
-var RICH = { farmstead: 0.6, small: 0.8, fishing: 0.8, village: 1.0, trading: 1.4, seat: 1.8, town: 2.2, great: 2.5, bigtown: 3 };   // the coin a place's chests hold, by archetype: a seat's and a town's are richer than a farm's (the curve rises with the men: tests/loot.js)
+var RICH = { farmstead: 0.6, small: 0.8, fishing: 0.8, village: 1.0, trading: 1.4, seat: 1.8, town: 2.2, great: 2.5, bigtown: 3, lowtown: 2.4, uptown: 2.8, castle: 3.4 };   // the coin a place's chests hold, by archetype: a seat's and a town's are richer than a farm's (the curve rises with the men: tests/loot.js)
 var VALUE = { silver: 1, coin: 1, ironBar: 3, copperBar: 2, copper: 1, leather: 1, hide: 1, arrows: 0.2, wood: 0.1, stone: 0.1, fiber: 0.1, meat: 0.3, berries: 0.3, honey: 0.5, eggs: 0.3, fish: 0.3 };
 function lootOf(V) {                       // what a place holds for the taking, summed from its chests, crates, barrels, sacks and heavy chests: { silver, food, goods, value }
   var out = { silver: 0, food: 0, goods: 0, value: 0 }, k;
