@@ -9686,11 +9686,16 @@ __COMBAT__
       for (k = 0; k < c.length; k++) { var cx = Math.round(c[k][1]), cy = Math.round(c[k][2]); if (!ok(cx, cy, sz.w, sz.h)) continue; var sh = shoreS(cx, cy, sz.h); if (wantShore && !sh) continue; if (!wantShore && sh) sh = null; return { cx: cx, cy: cy, tx: cx - Math.ceil(sz.w / 2), ty: cy - Math.ceil(sz.h / 2), w: sz.w, h: sz.h, shore: sh }; } return null; }
     function done(st, arch, isle, wealth, name, tag) { st.arch = arch; st.wealth = wealth; st.isle = isle; st.biome = 1; st.water = null; st.ring = 1; st.seed = Math.floor(R() * 1e9); st.name = name || Village.nameFor(R, arch, st.shore, used); st.role = null; st.tag = tag; sites.push(st); return st; }
     var rm = function (n) { var l = w.mt ? w.mt.ramps.filter(function (r0) { return r0.n === n && r0.street; }) : []; return l[0] || null; }, r1 = rm(1), r2 = rm(2), ax = Math.round(q.x), gx1 = r1 ? Math.floor(r1.ex / T) : ax, gx2 = r2 ? Math.floor(r2.ex / T) : ax;
+    var lip1 = r1 ? Math.floor(r1.ey / T) : null, lip2 = r2 ? Math.floor(r2.ey / T) : null;
     S.wards.forEach(function (wd, k) { var sz = Village.siteFor(wd.arch, hamletCfg), cx = ax + wd.x, cy = Math.round(q.y) + wd.y, st = { cx: cx, cy: cy, tx: cx - Math.ceil(sz.w / 2), ty: cy - Math.ceil(sz.h / 2), w: sz.w, h: sz.h, shore: null };
+      /* the wards meet the cliffs (Colin, AD, 2026-11-30: "on a hill town every terrace edge is lined"): the lower town's north wall runs along the foot of the first face, the upper town fills its terrace from the foot of the castle's face to its own lip, the castle's south wall stands at its lip; the stair heads open into the gates */
+      if (lip1 != null && lip2 != null) { if (k === 0) st.ty = lip1 + 5; else if (k === 1) { st.w = 130; st.tx = cx - 65; st.ty = lip2 + 5; st.h = lip1 + 1 - st.ty; } else { st.w = 86; st.tx = cx - 43; st.ty = lip2 + 1 - st.h; } st.cy = st.ty + Math.ceil(st.h / 2); }
       done(st, wd.arch, 1, [0.7, 0.85, 0.95][k], ['The lower town', 'The upper town', 'The jarl\u2019s castle'][k], wd.arch); st.ward = k; st.gateX = k === 0 ? ax : k === 1 ? gx1 : gx2; st.backX = k === 0 ? gx1 : k === 1 ? gx2 : null; });   /* LORE? the wards' names */
     S.places.forEach(function (pl) { var qi = pl.isle || 1, qq = w.isles[qi]; if (!qq) return; var px = Math.round(qq.x) + (pl.isle ? 0 : pl.x), py = Math.round(qq.y) + (pl.isle ? 0 : pl.y), st = nearTo(px, py, pl.arch, !!pl.shore, pl.isle ? Math.round(qq.r) : 56) || (pl.shore ? nearTo(px, py, pl.arch, false, 56) : null) || nearTo(px, py, pl.arch === 'church' ? 'farmstead' : 'small', false, pl.isle ? Math.round(qq.r) : 56) || nearTo(px, py, 'farmstead', false, pl.isle ? Math.round(qq.r) : 70);
       if (!st) { console.warn('south: no room for', pl.tag); return; } var arch = st.w === Village.siteFor(pl.arch, hamletCfg).w ? pl.arch : st.w === Village.siteFor('small', hamletCfg).w ? 'small' : 'farmstead';
       done(st, arch, qi, pl.isle ? 0.45 + R() * 0.25 : 0.55 + R() * 0.3, null, pl.tag); st.jetty = Village.jettyFor(st, { code: w.siteCode, shallow: function (tx, ty) { return code(tx, ty) === 0 && w.elevAt((tx + 0.5) * T, (ty + 0.5) * T) > -7; } }, R, /^harbour/.test(pl.tag) ? 90 : 48); });
+    /* the town's hill is cleared: no wild rocks or trees between the wards, on the slopes or on the terraces (Colin, AD: "the town has been there long") */
+    (function () { var lo = sites[0], ca = sites[2], x0 = (ax - 84) * T, x1 = (ax + 84) * T, y0 = (ca.ty - 10) * T, y1 = (lo.ty + 2) * T, gone = []; w.eachProp(function (o) { if (o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1) gone.push(o); }); gone.forEach(function (o) { w.removeProp(o); }); })();
     return sites;
   }
   function southSite(tag) { for (var i = 0; i < villages.length; i++) if (villages[i].tag === tag) return villages[i]; return null; }
@@ -9713,7 +9718,7 @@ __COMBAT__
   function southScene() {
     var P = hero(), st = southSite('strand');
     ['wood', 'stone', 'fiber', 'leather', 'berries', 'meat'].forEach(function (k) { addItem(k, 25); seen[k] = 1; });
-    seen.raft = 1; day.t = 200; caveFade = 0; seen.met = 1; seen.build = 1; seen.bar = 1; seen.village = 1; seen.freeBuild = 1; seen.pried = 1; armsOut = false;   /* (no weapons: a town at peace bars its gates to a man who carries any; the board gives them) */
+    seen.raft = 1; day.t = 200; caveFade = 0; seen.met = 1; seen.build = 1; seen.bar = 1; seen.village = 1; seen.freeBuild = 1; seen.pried = 1; seen.fiber = 1; armsOut = false; var pk0 = Items.make('pick', 'copper'); if (!barPut(pk0)) addThing(pk0);   /* (a pick: a tool and no weapon, and the start's key reminders are done) */   /* (no weapons: a town at peace bars its gates to a man who carries any; the board gives them) */
     var sp = st && st.jetty ? { x: (st.jetty.root[0] + 0.5) * T, y: (st.jetty.root[1] - 0.5) * T } : southSpot(st || villages[0]); if (sp) { P.x = sp.x; P.y = sp.y; P.face = -Math.PI / 2; }
     recount(); save();
   }

@@ -5596,7 +5596,7 @@ var ARCH = {
   bigtown: { name: 'Great town', tier: 5, family: 'town', plots: [30, 40], site: [148, 108], people: [24, 32], hall: true, church: true, townwall: true, stores: 2, lowland: true },
   /* The great town of the south, in three wards up a hill (Robin, 2026-11-30: "its probably best its built from the bottom to the top of the island (with the biggest castle with the jarl being at the very top)"; the wards and their numbers mine). A ward with `through` has no hall: its main street runs from the south gate through the market and out of a north gate as wide, on to the next ward. The `keep` is the jarl's: the hall, few plots, no suburb, no back gate. */
   lowtown: { name: 'Lower town', tier: 5, family: 'town', plots: [30, 40], site: [148, 108], people: [24, 32], townwall: true, stores: 2, lowland: true, through: true },
-  uptown: { name: 'Upper town', tier: 4, family: 'town', plots: [16, 22], site: [120, 88], people: [12, 18], church: true, townwall: true, stores: 1, lowland: true, through: true },
+  uptown: { name: 'Upper town', tier: 4, family: 'town', plots: [18, 26], site: [120, 88], people: [12, 18], church: true, townwall: true, stores: 1, lowland: true, through: true, nosub: true },   /* (nosub: no suburb outside its gate: its south wall stands at the lip of its terrace, Colin, AD 2026-11-30) */
   castle: { name: 'Castle', tier: 4, family: 'town', plots: [5, 7], site: [80, 64], people: [10, 14], hall: true, townwall: true, stores: 2, lowland: true, keep: true }
 };
 // the buildings: inside size in tiles [w range, h range], what stands inside, where the door goes (toward the yard)
@@ -6321,7 +6321,7 @@ function make(seed, site, opts) {
     tryLot({ id: 'boathouse', x: green.x + green.w + 3, y: ty + h - 6, w: 7, h: 5, door: 's', slot: 'shore' });
   }
   function growTown() {                               // the walled town: the main street from the gate to the market to the hall, cross lanes, plots in blocks, the church's and the hall's precincts, a suburb outside the gate
-    var E = { x0: tx + 3, x1: tx + w - 3, y0: ty + 2, y1: ty + h - (A.keep ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = big ? 16 : 12, mh = 8;
+    var E = { x0: tx + 3, x1: tx + w - 3, y0: ty + 2, y1: ty + h - (A.keep || A.nosub ? 5 : 16) }, big = A.tier >= 5, fixG = opts.gateX != null, mw = big ? 16 : 12, mh = 8;
     var nPlots = pickRange(R, A.plots, 0) + (age === 'old' ? 2 : age === 'new' ? -2 : 0); nUnitsWanted = nPlots + 2; nUnitsMin = A.plots[0];
     var HU = hallSpec(), market = { x: Math.round((E.x0 + E.x1) / 2 - mw / 2 + (R() - 0.5) * 6), y: Math.round(E.y0 + (E.y1 - E.y0) * 0.5 - mh / 2 + 3), w: mw, h: mh };
     var hy = market.y - 3 - HU.h; if (hy < E.y0 + 1) { market.y += E.y0 + 1 - hy; hy = E.y0 + 1; }
@@ -6352,16 +6352,16 @@ function make(seed, site, opts) {
       if (placeUnit(PU, c)) placed++;
     }
     if (placed < nUnitsWanted && maxUnits >= nUnitsWanted) V.notes.push((placed < nUnitsMin ? '!! ' : '') + (nUnitsWanted - placed) + ' of ' + nUnitsWanted + ' units found no room');
-    greenThings(market, true); V.yard = market;
+    greenThings(market, !A.keep); V.yard = market;   /* (a castle's yard has no stalls: Colin, AD) */
     // the wall round what grew, the gates where the streets cross it, the suburb outside the main gate
     var bb = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; hugRects.forEach(function (r) { bb.x0 = Math.min(bb.x0, r.x); bb.y0 = Math.min(bb.y0, r.y); bb.x1 = Math.max(bb.x1, r.x + r.w); bb.y1 = Math.max(bb.y1, r.y + r.h); });
     bb.x0 = Math.min(bb.x0, market.x); bb.y0 = Math.min(bb.y0, market.y); bb.x1 = Math.max(bb.x1, market.x + market.w); bb.y1 = Math.max(bb.y1, market.y + market.h);
-    V.wallBox = { x0: clamp(bb.x0 - 2, tx + 1, E.x0), y0: clamp(bb.y0 - 2, ty + 1, E.y0), x1: clamp(bb.x1 + 2, E.x1, tx + w - 1), y1: clamp(bb.y1 + 2, bb.y1 + 2, E.y1 + 2) };
+    V.wallBox = { x0: clamp(bb.x0 - 2, tx + 1, E.x0), y0: clamp(bb.y0 - 2, ty + 1, E.y0), x1: clamp(bb.x1 + 2, E.x1, tx + w - 1), y1: A.keep || A.nosub ? E.y1 + 2 : clamp(bb.y1 + 2, bb.y1 + 2, E.y1 + 2) };   /* (a ward on a terrace: its south wall where the page put the site's foot, at the lip) */
     var WB = V.wallBox; V.spine.forEach(function (pl) { if (pl === approach || pl === exitPl) return; pl.pts = pl.pts.map(function (p) { return [clamp(p[0], WB.x0 + 1.5, WB.x1 - 1.5), clamp(p[1], WB.y0 + 1.5, WB.y1 - 1.5)]; }); });   // the streets end at the wall lane, inside the wall
     V.spine.push({ cls: 'lane', pts: [[WB.x0 + 1.5, WB.y1 - 1.5], [WB.x0 + 1.5, WB.y0 + 1.5], [WB.x1 - 1.5, WB.y0 + 1.5], [WB.x1 - 1.5, WB.y1 - 1.5], [WB.x0 + 1.5, WB.y1 - 1.5]] });   // the lane inside the wall all round (the burh's wall street): every street joins it
     resample();
     gateX = Math.floor(xAt(approach, V.wallBox.y1)); backGateX = Math.floor(xAt(exitPl, V.wallBox.y0));
-    var ns = A.keep ? 0 : 2 + Math.floor(R() * 3), k3; if (A.keep) backGateX = null; for (k3 = 0; k3 < ns && placed < maxUnits; k3++) { var SU = plotSpec('suburb'); c = bestCandidate(SU.w, SU.h, function (q) { return q.y > V.wallBox.y1 + 1 && q.y + q.h < ty + h - 1; }); if (!c) break; placeUnit(SU, c); }
+    var ns = A.keep || A.nosub ? 0 : 2 + Math.floor(R() * 3), k3; if (A.keep) backGateX = null; for (k3 = 0; k3 < ns && placed < maxUnits; k3++) { var SU = plotSpec('suburb'); c = bestCandidate(SU.w, SU.h, function (q) { return q.y > V.wallBox.y1 + 1 && q.y + q.h < ty + h - 1; }); if (!c) break; placeUnit(SU, c); }
     if (story === 'market') { for (k3 = 0; k3 < 3; k3++) prop({ name: k3 ? 'cart' : 'stall', x: (gx + (k3 - 1) * 3.2) * T, y: (V.wallBox.y1 + 3 + (k3 % 2)) * T, solid: 8 }); }
   }
   if (A.family === 'single') growSingle(); else if (A.family === 'row') growRow(); else if (A.family === 'town') growTown(); else growCluster();
