@@ -334,6 +334,7 @@
     { id: 'hen', name: 'Hen', group: 'Farm animals', game: true, ch: 1 }, { id: 'goat', name: 'Goat', group: 'Farm animals', game: true, ch: 1 },
     { id: 'sheep', name: 'Sheep', group: 'Farm animals', game: true, ch: 1 }, { id: 'cow', name: 'Cow', group: 'Farm animals', game: true, ch: 1 },
     { id: 'troll_boulder', name: 'Mountain troll', group: 'Trolls', game: true, ch: 2 }, { id: 'troll_unge', name: 'H\u00e5rungen', group: 'Trolls', game: true, ch: 2 },
+    { id: 'tusse_far', name: 'House troll, the father', group: 'Trolls', game: true, ch: 2 }, { id: 'tusse_mor', name: 'House troll, the mother', group: 'Trolls', game: true, ch: 2 }, { id: 'tusse_gammel', name: 'House troll, the old one', group: 'Trolls', game: true, ch: 2 },   /* (the tussar, Colin, AD, 2026-11-30: in the north scene only) */
     { id: 'troll_mor', name: 'Trollmor', group: 'Trolls' }, { id: 'troll_forest', name: 'Forest troll', group: 'Trolls' },
     { id: 'troll_maw', name: 'The Gape', group: 'Trolls' }, { id: 'troll_three', name: 'Three-headed troll', group: 'Trolls' },
     { id: 'bysen', name: 'Bysen', group: 'V\u00e4sen' }, { id: 'huldra', name: 'Huldra', group: 'V\u00e4sen' },
