@@ -15303,7 +15303,7 @@ if (typeof module !== 'undefined') module.exports = Ice;
     if (r >= 9) return d <= 3 ? r : 3.6 + (r - 9);
     return r;
   }
-  var PC = { map: new Map(), max: 700, pool: {}, made: 0 };
+  var PC = { map: new Map(), max: 1400, pool: {}, made: 0 };   /* (700 until 2026-11-30: thirty people standing about, each in a look of his own, are 960 poses of the idle clip alone, so every pose was let go before it came round again and made anew, four a frame for ever; a pose is 55 kB) */
   function cvOf(w, h) { var k = w + 'x' + h, a = PC.pool[k], cv2 = a && a.length ? a.pop() : null; if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = w; cv2.height = h; } else cv2.getContext('2d').clearRect(0, 0, w, h); return cv2; }
   function scratch(name, w, h) { var cv2 = PC[name]; if (!cv2) { cv2 = PC[name] = document.createElement('canvas'); cv2.width = 8; cv2.height = 8; } if (cv2.width < w || cv2.height < h) { cv2.width = Math.max(cv2.width, w); cv2.height = Math.max(cv2.height, h); } return cv2; }
   function personFrame(H, look, clip, d, f) {
@@ -20824,7 +20824,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
     return { rooms: rooms, solids: parts[0].solids, at: function (tx, ty) { for (var i = 0; i < parts.length; i++) { var q = parts[i]; if (tx < q.bx0 || ty < q.by0 || tx > q.bx1 || ty > q.by1) continue; var k = q.at(tx, ty); if (k >= 0) return q.base + k; } return -1; } };
   }
   var SOUTHF = {};
-  function rebuildRooms() {
+  function rebuildRooms() { kixStale();
     bDirty = false; navStale = true; ensureB(); BSH.rev++;   /* (the buildings' shadows are laid again: bldShadows) */
     roomInfo = roomsOf(B); weedRooms();
     SOUTHF = {}; roomInfo.rooms.forEach(function (r) { if (!r.tiles || !r.tiles.length) return; Build.roofRects(r.tiles).forEach(function (rc) { var f = { x0: rc.x0 * T, x1: (rc.x1 + 1) * T }, x; for (x = rc.x0; x <= rc.x1; x++) if (B.H[Build.key(x, rc.y1 + 1)]) SOUTHF[Build.key(x, rc.y1 + 1)] = f; }); });   /* a room's south face, its walls shaded from the west end to the east (the depth board, 2026-10-22) */
@@ -22409,7 +22409,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
   }
   function fireNear(x, y, r) {
     if (hearth && Math.hypot(x - hearth.x, y - hearth.y) < r) return true;
-    for (var i = 0; i < B.items.length; i++) { var it = B.items[i]; if ((isHearth(it) || (it.light && !it.lamp)) && Math.hypot(x - it.x, y - it.y) < r) return true; }
+    for (var i = 0; i < B.items.length; i++) { var it = B.items[i]; if (Math.abs(x - it.x) < r && Math.abs(y - it.y) < r && (isHearth(it) || (it.light && !it.lamp)) && Math.hypot(x - it.x, y - it.y) < r) return true; }
     return false;
   }
   function trollMoveIn() {
@@ -22824,6 +22824,11 @@ if (typeof module !== 'undefined') module.exports = Combat;
   var VGATES = [];   /* the villages' farm gates (Colin, AD's F.gates in src/village.js): open by day as a farm's would stand (mine), E shuts and opens them, solid when shut; not saved */
   function vgateNear(P) { var best = null, bd = 34; VGATES.forEach(function (g) { var d = Math.hypot((g.a[0] + g.b[0]) / 2 - P.x, (g.a[1] + g.b[1]) / 2 - P.y); if (d < bd) { bd = d; best = g; } }); return best; }
   function vgatePillars(P, out) { RAILS.forEach(function (r) { if (!r.gp || Math.abs(r.ax - P.x) > 300 || Math.abs(r.ay - P.y) > 300) return; var L = Math.hypot(r.bx - r.ax, r.by - r.ay), n = Math.max(1, Math.ceil(L / RUN.pillarGap)); for (var k = 0; k <= n; k++) out.push({ x: r.ax + (r.bx - r.ax) * k / n, y: r.ay + (r.by - r.ay) * k / n, r: RUN.pillarR, hide: true }); });   /* (the fence carried on from the old gap's posts to the gate's: the hidden barrier under it still has the whole gap open, so the rails themselves stop the feet) */ VGATES.forEach(function (g) { if (g.open || Math.abs(g.a[0] - P.x) > 300 || Math.abs(g.a[1] - P.y) > 300) return; var L = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]), n = Math.max(1, Math.ceil(L / RUN.pillarGap)); for (var k = 1; k < n; k++) out.push({ x: g.a[0] + (g.b[0] - g.a[0]) * k / n, y: g.a[1] + (g.b[1] - g.a[1]) * k / n, r: RUN.pillarR, hide: true }); }); return out; }
+  /* The built pieces in sight (2026-11-30, the south's great island: 13,000 edges and posts and 8,500 floors, every key of them split into its two numbers each frame, 4 ms of a 16 ms frame in open country). A map's keys are sorted once into squares of sixteen tiles and a frame reads only the squares in sight. The squares are made again when the rooms are, when the map is another one (a load, a new world, a cave), and about once a second in any case, each map at its own beat, so a piece laid by a path that marks nothing shows within the second; a piece gone since is skipped by looking it up. */
+  var KIX = {}, kixF = 0, KIX_EVERY = { H: 60, V: 75, posts: 90, floors: 105 };
+  function kixOf(nm, map) { var ix = KIX[nm]; if (ix && ix.map === map && kixF - ix.f < ix.every) return ix; ix = KIX[nm] = { map: map, f: kixF, every: KIX_EVERY[nm] || 60, g: {} }; for (var kk in map) { var cm = kk.indexOf(','), x = +kk.slice(0, cm), y = +kk.slice(cm + 1), bk = (x >> 4) + ',' + (y >> 4); (ix.g[bk] || (ix.g[bk] = [])).push([kk, x, y]); } return ix; }
+  function kixStale() { KIX = {}; }
+  function keysIn(nm, map, tx0, ty0, tx1, ty1, fn) { var ix = kixOf(nm, map), bx, by, i; for (by = ty0 >> 4; by <= ty1 >> 4; by++) for (bx = tx0 >> 4; bx <= tx1 >> 4; bx++) { var l = ix.g[bx + ',' + by]; if (!l) continue; for (i = 0; i < l.length; i++) if (map[l[i][0]] !== undefined) fn(l[i][0], l[i][1], l[i][2]); } }
   function runSegs(fn) { (B.runs || []).forEach(function (run, ri) { for (var i = 0; i + 1 < run.pts.length; i++) fn(run.pts[i], run.pts[i + 1], run, ri, i); }); }
   function runPillars(P) { var out = []; runSegs(function (a, b, run, ri, si) { if (runGateAt(run, si) && run.gates[si].open) return; if (Math.min(Math.abs(a[0] - P.x), Math.abs(b[0] - P.x)) > 260 || Math.min(Math.abs(a[1] - P.y), Math.abs(b[1] - P.y)) > 260) return; var L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / RUN.pillarGap)); for (var k = 0; k <= n; k++) out.push({ x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, r: RUN.pillarR, hide: true }); }); return out; }
   var gridSnap = false; try { gridSnap = localStorage.getItem('game.gridSnap') === '1'; } catch (eG) {}
@@ -23139,7 +23144,8 @@ if (typeof module !== 'undefined') module.exports = Combat;
      world. Every number comes from Hird.DEF (the Hird Editor's "Use in the game" is merged over it: game.hird). */
   var HD = Hird.DEF; try { var hs = JSON.parse(localStorage.getItem('game.hird')); if (hs && hs.stats) HD = Hird.merge(Hird.DEF, hs); } catch (e) {}
   var hird = [], musterOpen = false;        // hird: people who have joined (Arnor is npc itself once he has)
-  function stones() { return B.items.filter(function (it) { return it.claim && !it.fallen; }); }
+  var STN = { t: -1, n: -1, l: null, v: [] };
+  function stones() { if (STN.t === clock && STN.l === B.items && STN.n === B.items.length) return STN.v; STN.t = clock; STN.l = B.items; STN.n = B.items.length; return (STN.v = B.items.filter(function (it) { return it.claim && !it.fallen; })); }   /* (found once a tick, 2026-11-30: the pot's prompt asked whose village every hearth of an island stood in, and each answer walked every placed thing again: 224 walks of 2,600 things, 3 ms of every frame on the south's great island; nobody changes the list he is handed) */
   function landOwned() { return stones().some(function (st) { return !st.stage; }); }   /* a claim stone of yours stands (not one still lying flat, carved or filled) */
   var HOME_FIRE = 240;
   function homeOwned() {   /* a home of your own (Robin, 2026-11-24, "A roofed house": Old Aslak teaches the sail to a man with a home, not only a stone): a claim stone of yours stands, and on the ground it reaches there is a sleeping place (a roofed room with your bed: the Sleeping place sign's rule) with a fire within HOME_FIRE of it. The claim stone alone took three minutes and asked for no house */
@@ -24103,7 +24109,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
     var best = null, bs = 1e9;
     function q(it, kind, r) { var d = Math.hypot(P.x - it.x, P.y - it.y); if (d >= r || !canReach(P, it)) return; var sc = facingScore(P, it.x, it.y); if (sc < bs) { bs = sc; best = { kind: kind, it: it }; } }
     if (hearth) q(hearth, 'hearth', 50);
-    B.items.forEach(function (it) { if (!sameLvl(it)) return; if (isHearth(it)) q(it, 'hearth', it.sz ? 34 + it.sz * 16 : 50); else if (it.bench) q(it, 'bench', 56); else if (it.trapper) q(it, 'trapper', 56); else if (it.loom) q(it, 'loom', 56); else if (it.carver) q(it, 'carver', 56); else if (it.furnace) q(it, 'furnace', 56); else if (it.bed) q(it, 'bed', 40); else if (it.store && !it.cellar) q(it, 'store', 40); else if (isSeat(it)) q(it, 'seat', 34); });
+    var sL0 = lvl(); B.items.forEach(function (it) { if (Math.abs(it.x - P.x) > 240 || Math.abs(it.y - P.y) > 240 || (it.lvl || 0) !== sL0) return;   /* (only what is near is asked what it is: 2,600 placed things on a great island, 2026-11-30; the widest reach is a great hearth's) */ if (isHearth(it)) q(it, 'hearth', it.sz ? 34 + it.sz * 16 : 50); else if (it.bench) q(it, 'bench', 56); else if (it.trapper) q(it, 'trapper', 56); else if (it.loom) q(it, 'loom', 56); else if (it.carver) q(it, 'carver', 56); else if (it.furnace) q(it, 'furnace', 56); else if (it.bed) q(it, 'bed', 40); else if (it.store && !it.cellar) q(it, 'store', 40); else if (isSeat(it)) q(it, 'seat', 34); });
     pickC = { t: clock, x: P.x, y: P.y, f: P.face, n: B.items.length, l: lvl(), v: best };
     if (best && STATION_NAMES[best.kind]) { if (!seen.stations) seen.stations = {}; seen.stations[best.kind] = 1; }   // a station kind once stood at is taught on the hand board
     return best;
@@ -24156,7 +24162,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
   var BERRY_CD = 120, berryAt = -1e9;   /* berries eaten raw: a little health, then a 2-minute wait (Robin, 2026-10-26: "No food on the starter island. Instead the berries can be eaten for a little health but has 2 min cooldown") */
   function potDish(it) {                    // what a village's pot teaches: one of the dishes learnt so, by the hearth's place, so each house has its own
     var L = RECIPES.filter(function (d) { return d.learn; }); return L[Math.floor(World.hash(Math.round(it.x), Math.round(it.y), 77) * L.length) % L.length]; }
-  function potNear(P) { if (onStarter()) return null; var best = null, bd = 50; B.items.forEach(function (it) { if (!isHearth(it) || it.cold || !sameLvl(it)) return; var vi = villageAt(it.x, it.y); if (vi < 0 || villageHeld(vi)) return; var d = Math.hypot(it.x - P.x, it.y - P.y); if (d < bd && canReach(P, it)) { bd = d; best = it; } }); return best; }
+  function potNear(P) { if (onStarter()) return null; var best = null, bd = 50; B.items.forEach(function (it) { if (Math.abs(it.x - P.x) > 50 || Math.abs(it.y - P.y) > 50 || !isHearth(it) || it.cold) return; var d = Math.hypot(it.x - P.x, it.y - P.y); if (d >= bd || !sameLvl(it)) return; var vi = villageAt(it.x, it.y); if (vi < 0 || villageHeld(vi)) return; if (canReach(P, it)) { bd = d; best = it; } }); return best; }
   function potLook(it) { var d = potDish(it); if (!d) return; seen.dishes = seen.dishes || {}; var nm = (NAMES[d.id] || d.id).toLowerCase();
     if (seen.dishes[d.id]) toast('You already know how to cook ' + nm); else { seen.dishes[d.id] = 1; note('You learnt how to cook ' + nm); sfx('craft'); }
     var who = folk.filter(function (f) { return !f.dead && !f.gone && Math.hypot(f.x - it.x, f.y - it.y) < 140; })[0], PL0 = linesOf('line.folk.pot', ['Stir it. Don\u2019t stare at it.']); if (who && !(who.sayT > 0)) { who.say = PL0[Math.floor(Math.random() * PL0.length)]; who.sayT = 4; }   /* (the lore's, LORE? until Robin's yes) */
@@ -25223,7 +25229,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
   /* ---------- the altar: the Building board's Stone altar; E opens the altar board, where a rune is bound by blood; with a beast
      laid on it, three stones in the bag and the season due, E makes the sacrifice ---------- */
   var altarOpen = false, altarIt = null, altarSlot = 'guardBlow', altarSel = null, altarRows = [], binding = null, BIND_T = 1.2, ceremony = null;
-  function altarNear(P) { var best = null, bd = 1e9; B.items.forEach(function (it) { if (!isRuneAltar(it) || !sameLvl(it)) return; var d = Math.hypot(it.x - P.x, it.y - P.y); if (d < 72 * Math.max(1, ALTAR_SCALE * 0.7) && d < bd) { bd = d; best = it; } }); return best; }
+  function altarNear(P) { var best = null, bd = 1e9; B.items.forEach(function (it) { if (Math.abs(it.x - P.x) > 400 || Math.abs(it.y - P.y) > 400 || !isRuneAltar(it) || !sameLvl(it)) return; var d = Math.hypot(it.x - P.x, it.y - P.y); if (d < 72 * Math.max(1, ALTAR_SCALE * 0.7) && d < bd) { bd = d; best = it; } }); return best; }
   function openAltar(it) { altarOpen = true; altarIt = it; invOpen = false; menu = null; bookOpen = false; mapOpen = false; altarSelFix(); sfx('tele'); }
   function altarSelFix() { var f = Runes2.fits(R2, altarSlot); if (!f.some(function (r) { return r.id === altarSel; })) altarSel = Runes2.bound(R2, altarSlot) || (f.length ? f[0].id : null); }
   function bindStart(slot, id) { var P = hero(); if (binding || !Runes2.known(R2, id) || Runes2.BY[id].slot !== slot) return false; if (Runes2.bound(R2, slot) === id) return false; if (P.hp <= 6) { toast('Too little blood left for it'); return false; } P.hp = Math.max(1, P.hp - 5); P.flash = 0.6; binding = { slot: slot, id: id, t: 0 }; sfx('blood_drip'); return true; }
@@ -25419,7 +25425,7 @@ if (typeof module !== 'undefined') module.exports = Combat;
   function altarStand(it) { var st = altarWork(it).stand || WORK0.stand; return { x: it.x + st.x * ALTAR_SCALE, y: it.y + st.y * ALTAR_SCALE / K }; }   /* where he stands to work the altar, north of the table (Colin, AD's place, scaled) */
   function stonePlaces(it, n) { var wk = altarWork(it), arc = (wk.stones && wk.stones[Math.max(1, Math.min(5, n))]) || WORK0.stones[Math.max(1, Math.min(5, n))]; return arc.map(function (q) { return { x: it.x + q[0] * ALTAR_SCALE, sy: it.y * K + q[1] * ALTAR_SCALE }; }); }
   function altarItems(items) {                 // what lies on and stands before every altar in view: the beast laid, the blood on the slab, the stones risen from the turf, the lightning, the broken stones, the stain
-    var P = hero(); B.items.forEach(function (it) { if (!isRuneAltar(it) || !sameLvl(it) || Math.abs(it.x - cam.x) > 260 / cam.z + 80 || Math.abs(it.y * K - cam.y) > 170 / cam.z + 80) return;
+    var P = hero(); B.items.forEach(function (it) { if (Math.abs(it.x - cam.x) > 260 / cam.z + 80 || Math.abs(it.y * K - cam.y) > 170 / cam.z + 80 || !isRuneAltar(it) || !sameLvl(it)) return;
       var im = World.IMAGES.runeAltar, AS = ALTAR_SCALE, lay = im && im.lay ? { x: (im.lay.x - im.ax) * im.upp * AS, y: (im.lay.y - im.ay) * im.upp / K * AS } : { x: 0, y: -8 * AS };
       var ov = function (name, alpha) { var sp = World.IMAGES[name] && sprite(name); if (!sp || !sp.cv) return false; ctx.save(); if (alpha != null) ctx.globalAlpha = alpha; ctx.drawImage(sp.cv, it.x + sp.l * AS, it.y * K + sp.t * AS, sp.w * AS, sp.h * AS); ctx.restore(); return true; };
       var broken = function (x, y, k) { var bk = World.IMAGES['runeStoneBroken_' + (k % 2 + 1)] && sprite('runeStoneBroken_' + (k % 2 + 1)); if (bk && bk.cv) { ctx.save(); ctx.translate(x, y); ctx.scale(STONE_SCALE, STONE_SCALE); ctx.drawImage(bk.cv, bk.l, bk.t, bk.w, bk.h); ctx.restore(); } else Runes2.stone(ctx, x, y, STONE_H, null, 'broken'); };   /* Colin, AD's overlays (assets/props/table) share the altar's foot point: laid at its place with their own anchors */
@@ -26790,11 +26796,11 @@ if (typeof module !== 'undefined') module.exports = Combat;
       if (!PERF.skip.ground) w.drawGround(c, cam, hw, hh);
       if (!PERF.skip.wground) wgDraw(c, 'under', hw, hh);   /* the weather on the ground: the wet, the snow, the frost, the puddles, the prints, under everything that stands */
       // floors you have laid
-      for (var fk in B.floors) { var fp = fk.split(','), fx = fp[0] * T, fy = fp[1] * TS; if (fx + T < cam.x - hw || fx > cam.x + hw || fy + TS < cam.y - hh || fy > cam.y + hh) continue; var fm = Build.FLOORS[B.floors[fk]] || Build.FLOORS[0];
-        if (fm.path) { drawPath(c, +fp[0], +fp[1], fm); continue; }
+      kixF++; keysIn('floors', B.floors, Math.floor((cam.x - hw) / T) - 1, Math.floor((cam.y - hh) / TS) - 1, Math.floor((cam.x + hw) / T), Math.floor((cam.y + hh) / TS), function (fk, ftx, fty) { var fp = [ftx, fty], fx = ftx * T, fy = fty * TS; if (fx + T < cam.x - hw || fx > cam.x + hw || fy + TS < cam.y - hh || fy > cam.y + hh) return; var fm = Build.FLOORS[B.floors[fk]] || Build.FLOORS[0];
+        if (fm.path) { drawPath(c, +fp[0], +fp[1], fm); return; }
         c.drawImage(floorDetail(fm.tile, +fp[0], +fp[1]), fx, fy, T + 0.4, TS + 0.4);
         if (fm.water) { var dtx = +fp[0], dty = +fp[1]; c.fillStyle = '#5a3f2a'; if (!dockAt(dtx, dty + 1) && code(dtx, dty + 1) === 0) { c.fillRect(fx, fy + TS - 2.5, T, 3); c.fillRect(fx + 2, fy + TS - 1, 3.5, 6); c.fillRect(fx + T - 5.5, fy + TS - 1, 3.5, 6); } if (!dockAt(dtx - 1, dty) && code(dtx - 1, dty) === 0) c.fillRect(fx - 1, fy, 2.5, TS); if (!dockAt(dtx + 1, dty) && code(dtx + 1, dty) === 0) c.fillRect(fx + T - 1.5, fy, 2.5, TS); c.strokeStyle = 'rgba(20,14,26,0.4)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(fx, fy + TS / 2); c.lineTo(fx + T, fy + TS / 2); c.stroke(); }
-        else if (fm.tile !== 'dirt' && !fm.bare) { c.strokeStyle = 'rgba(20,14,26,0.35)'; c.lineWidth = 0.8; c.strokeRect(fx, fy, T, TS); } }
+        else if (fm.tile !== 'dirt' && !fm.bare) { c.strokeStyle = 'rgba(20,14,26,0.35)'; c.lineWidth = 0.8; c.strokeRect(fx, fy, T, TS); } });
       if (B.ruin) drawDebrisAll(c, hw, hh);     // what a fallen or a burnt roof left on the floor
       // stumps where trees stood
       for (i = 0; i < decals.length; i++) { var dc = decals[i]; if (Math.abs(dc.x - cam.x) > hw + 20 || Math.abs(dc.y * K - cam.y) > hh + 20) continue; if (dc.k === 'blood') { drawBlood(c, dc); continue; } if (dc.k === 'grass') { if (World.IMAGES[dc.name + '_picked_1']) { var pks = sprite(dc.name + '_picked', dc.v); if (pks && pks.cv) c.drawImage(pks.cv, dc.x + pks.l, dc.y * K + pks.t, pks.w, pks.h); } continue; }   /* (a pulled plant's stub where Colin, AD made one: flax, roseroot) */ if (dc.k === 'rubble') { Gather.drawRubble(c, dc); continue; } if (dc.k === 'litter') { var ls = sprite(dc.name, dc.v); c.drawImage(ls.cv, dc.x + ls.l, dc.y * K + ls.t, ls.w, ls.h); continue; }
@@ -26807,8 +26813,8 @@ if (typeof module !== 'undefined') module.exports = Combat;
       if (!inCave) iceDraw(c, hw, hh);
       if (!inCave && !PERF.skip.grass) w.drawGrass(c, cam, hw, hh, clock, seasonGrass());
       if (bDirty) rebuildRooms();
-      bldShadows(c, hw, hh);   /* the buildings' and the walls' shadows, under the set pieces' */
-      drawSkirts(c, hw, hh); drawCastShadows(c, hw, hh); pierShadows(c, hw, hh);
+      if (!PERF.skip.bsh) bldShadows(c, hw, hh);   /* the buildings' and the walls' shadows, under the set pieces' */
+      if (!PERF.skip.skirts) drawSkirts(c, hw, hh); if (!PERF.skip.cast) drawCastShadows(c, hw, hh); pierShadows(c, hw, hh);
       drawFireShadows(c, hw, hh);
     },
     items: function (items) {
@@ -26847,8 +26853,9 @@ if (typeof module !== 'undefined') module.exports = Combat;
       var bfade = P.mode === 'build' && mouseW;   /* (2026-10-14, Robin: nearby walls fade slightly in build mode, so the ground and the edges behind them show) */
       function fadeOf(wx, wy) { if (!bfade) return 1; var dd = Math.hypot(wx - mouseW.x, wy - mouseW.y); return dd > 110 ? 1 : dd < 60 ? 0.5 : 0.5 + 0.5 * (dd - 60) / 50; }
       var FAR = -1e8;
-      Object.keys(B.H).forEach(function (kk) {
-        var q = kk.split(','), x = +q[0], y = +q[1], e = B.H[kk]; if (Math.abs(x * T - cam.x) > hw + 40 || Math.abs(y * TS - cam.y) > hh + 60) return;
+      var kx0 = Math.floor((cam.x - hw - 40) / T) - 1, kx1 = Math.ceil((cam.x + hw + 40) / T) + 1, ky0 = Math.floor((cam.y - hh - 60) / TS) - 1, ky1 = Math.ceil((cam.y + hh + 60) / TS) + 1;
+      keysIn('H', B.H, kx0, ky0, kx1, ky1, function (kk, x, y) {
+        var e = B.H[kk]; if (Math.abs(x * T - cam.x) > hw + 40 || Math.abs(y * TS - cam.y) > hh + 60) return;
         var low = mine(x, y - 1, x, y) && y * T > P.y, under = underMe(x, y - 1) || underMe(x, y);      // the walls in front of you drop low while you are inside
         items.push({ y: under ? FAR : y * T, f: function () { var fa = fadeOf((x + 0.5) * T, y * T); if (fa < 1) { ctx.save(); ctx.globalAlpha *= fa; } if (e.breach) drawEdgeKept(ctx, 'H', x, y, e, kk, 0); else if (e.hidden) {} else drawEdgeKept(ctx, 'H', x, y, e, kk, 0, low, (near((x + 0.5) * T, y * T) && !e.locked) || !!e.broken, SOUTHF[kk]); if (fa < 1) ctx.restore(); } });
       });
@@ -26859,13 +26866,13 @@ if (typeof module !== 'undefined') module.exports = Combat;
         var st = eds.some(function (q) { return q && (q.broken || q.breach); }) ? 'broken' : eds.some(function (q) { return q && q.locked; }) ? 'barred' : near(gx, gy * T) ? 'open' : 'whole';
         items.push({ y: gy * T + 0.05, f: function () { var sp = sprite('townGate_' + st, 0); if (sp && sp.fixed) drawSpriteAt(ctx, sp, gx, gy * T); } });
       });
-      Object.keys(B.V).forEach(function (kk) {
-        var q = kk.split(','), x = +q[0], y = +q[1], e = B.V[kk]; if (Math.abs(x * T - cam.x) > hw + 40 || Math.abs(y * TS - cam.y) > hh + 60) return;
+      keysIn('V', B.V, kx0, ky0, kx1, ky1, function (kk, x, y) {
+        var e = B.V[kk]; if (Math.abs(x * T - cam.x) > hw + 40 || Math.abs(y * TS - cam.y) > hh + 60) return;
         var under = underMe(x - 1, y) || underMe(x, y);
         items.push({ y: under ? FAR : (y + 1) * T - 1, f: function () { var sd = BCFG.lean ? vSide(x, y) : -1, fa = fadeOf(x * T, (y + 0.5) * T); if (fa < 1) { ctx.save(); ctx.globalAlpha *= fa; } if (e.breach) drawEdgeKept(ctx, 'V', x, y, e, kk, sd); else if (e.hidden) {} else drawEdgeKept(ctx, 'V', x, y, e, kk, sd, false, (near(x * T, (y + 0.5) * T) && !e.locked) || !!e.broken); if (fa < 1) ctx.restore(); } });
       });
-      Object.keys(B.posts).forEach(function (kk) {       // the frame: posts, and beams between neighbouring posts with no wall between
-        var q = kk.split(','), x = +q[0], y = +q[1], p = B.posts[kk]; if (Math.abs(x * T - cam.x) > hw + 40 || Math.abs(y * TS - cam.y) > hh + 60) return;
+      keysIn('posts', B.posts, kx0, ky0, kx1, ky1, function (kk, x, y) {       // the frame: posts, and beams between neighbouring posts with no wall between
+        var p = B.posts[kk]; if (Math.abs(x * T - cam.x) > hw + 40 || Math.abs(y * TS - cam.y) > hh + 60) return;
         var under = underMe(x - 1, y - 1) || underMe(x, y - 1) || underMe(x - 1, y) || underMe(x, y);
         items.push({ y: under ? FAR + 0.5 : y * T + 0.5, f: function () { Build.drawPost(ctx, x, y, p, BCFG); } });
         if (B.posts[Build.key(x + 1, y)] && !B.H[kk]) items.push({ y: under ? FAR + 0.4 : y * T + 0.4, f: function () { Build.drawBeam(ctx, x, y, true, p, BCFG); } });
@@ -27679,9 +27686,11 @@ if (typeof module !== 'undefined') module.exports = Combat;
     P.mode = 'fight'; recount(); P.x = f.x; P.y = f.y + 80; P.face = -Math.PI / 2; BT.setup = 'none'; BT.pick = null; BT.pick = townOf(); BT.crew = 5; BT.def = 'own'; runePanel.folded = false;   /* (nothing is set up at the start: the board is open, to choose the place and the way in) */
   }
   function battleGear() { ['helmet', 'tunic', 'trousers', 'boots', 'cloak'].forEach(function (g) { equip[Items.KINDS[g].gear] = Items.make(g, BT.mine && (g === 'helmet' || g === 'tunic') ? 'iron' : 'leather'); }); }
+  var LIVERY = {};
   Combat.api.dressMan = function (e, o) {  // a soldier's own look: a rolled person's colours and build, a style of hair and beard, and what he wears and carries
     var R = kit.rng(Math.floor(Math.random() * 1e9)), person = o.person || Hird.roll(R, HD), sp = Hird.figureSpec(person, lib.heroDef), v = lib.folkSpec('villager', R);
     var woman = WOMEN.indexOf(person.name) >= 0; sp.hair = woman ? [2, 3, 7, 4][Math.floor(R() * 4)] : v.hair; sp.beard = !woman && R() < 0.6 ? (v.beard || 2) : 0; sp.hat = 0; sp.clothes = 1;
+    if (o.vi != null && e.side !== 1) { var lvK = o.vi + (woman ? 'w' : 'm'), lv = LIVERY[lvK] || (LIVERY[lvK] = { n: 0, l: [] }), lq = lv.l[lv.n % (woman ? 2 : 5)]; lv.n++; if (lq) { sp.col = lq.col; sp.hair = lq.hair; sp.beard = lq.beard; } else lv.l.push({ col: sp.col, hair: sp.hair, beard: sp.beard }); }   /* the men of one place wear a handful of looks between them (mine, 2026-11-30): five men's and two women's colours, hair and beards a place, each man still his own name, build and height. A castle's guard of twenty-two each in colours of his own was twenty-two sets of drawn poses, more than are kept, so every pose of every man was made again each time it came round: 4 ms of every frame in the castle's yard */
     e.fig = lib.makeFigure(sp); e.kind = 'man'; e.person = person; e.name = person.name; e.look = null;
     e.lookX = { mail: !!o.mail, helm: !!o.helm, shield: e.shield ? (e.side === 1 ? YOURS : THEIRS) : null, cloak: e.side === 1 ? YOURS : null };
     e.wpn.tint = (Items.MATS[e.wpn.mat] || Items.MATS.iron).face; if (e.side2) e.side2.tint = Items.MATS.iron.face;

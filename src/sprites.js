@@ -430,7 +430,7 @@
     if (r >= 9) return d <= 3 ? r : 3.6 + (r - 9);
     return r;
   }
-  var PC = { map: new Map(), max: 700, pool: {}, made: 0 };
+  var PC = { map: new Map(), max: 1400, pool: {}, made: 0 };   /* (700 until 2026-11-30: thirty people standing about, each in a look of his own, are 960 poses of the idle clip alone, so every pose was let go before it came round again and made anew, four a frame for ever; a pose is 55 kB) */
   function cvOf(w, h) { var k = w + 'x' + h, a = PC.pool[k], cv2 = a && a.length ? a.pop() : null; if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = w; cv2.height = h; } else cv2.getContext('2d').clearRect(0, 0, w, h); return cv2; }
   function scratch(name, w, h) { var cv2 = PC[name]; if (!cv2) { cv2 = PC[name] = document.createElement('canvas'); cv2.width = 8; cv2.height = 8; } if (cv2.width < w || cv2.height < h) { cv2.width = Math.max(cv2.width, w); cv2.height = Math.max(cv2.height, h); } return cv2; }
   function personFrame(H, look, clip, d, f) {

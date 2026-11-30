@@ -14,3 +14,6 @@ art/source/*.blend1
 
 errorlog.txt
 framelog*.txt
+
+# the profile build (tools/prof.js)
+dist/game-prof.html
