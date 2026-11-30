@@ -1,0 +1,52 @@
+{
+ "lanternPost_lit": {
+  "dx": 9.1,
+  "up": 30.9,
+  "height_m": 1.74
+ },
+ "lanternHang_lit": {
+  "dx": 0.0,
+  "up": 43.1,
+  "height_m": 2.43
+ },
+ "lanternWall_s_lit": {
+  "dx": 0.0,
+  "up": 30.5,
+  "height_m": 2.03
+ },
+ "lanternWall_e_lit": {
+  "dx": 7.4,
+  "up": 36.0,
+  "height_m": 2.03
+ },
+ "lanternWall_w_lit": {
+  "dx": -7.4,
+  "up": 36.0,
+  "height_m": 2.03
+ },
+ "lanternPost_unlit": {
+  "dx": 9.1,
+  "up": 30.9,
+  "height_m": 1.74
+ },
+ "lanternHang_unlit": {
+  "dx": 0.0,
+  "up": 43.1,
+  "height_m": 2.43
+ },
+ "lanternWall_s_unlit": {
+  "dx": 0.0,
+  "up": 30.5,
+  "height_m": 2.03
+ },
+ "lanternWall_e_unlit": {
+  "dx": 7.4,
+  "up": 36.0,
+  "height_m": 2.03
+ },
+ "lanternWall_w_unlit": {
+  "dx": -7.4,
+  "up": 36.0,
+  "height_m": 2.03
+ }
+}

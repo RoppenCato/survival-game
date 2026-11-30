@@ -1,0 +1,102 @@
+{
+ "lanternPost_lit": {
+  "w": 66,
+  "h": 157,
+  "ax": 17.5,
+  "ay": 138.6,
+  "upp": 0.3333,
+  "height_m": 2.6,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternHang_lit": {
+  "w": 43,
+  "h": 68,
+  "ax": 21.5,
+  "ay": 172.6,
+  "upp": 0.3333,
+  "height_m": 3.2,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternWall_s_lit": {
+  "w": 44,
+  "h": 74,
+  "ax": 21.8,
+  "ay": 140.8,
+  "upp": 0.3333,
+  "height_m": 2.75,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternWall_e_lit": {
+  "w": 54,
+  "h": 59,
+  "ax": 9.8,
+  "ay": 142.8,
+  "upp": 0.3333,
+  "height_m": 2.75,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternWall_w_lit": {
+  "w": 54,
+  "h": 59,
+  "ax": 43.8,
+  "ay": 142.8,
+  "upp": 0.3333,
+  "height_m": 2.75,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternPost_unlit": {
+  "w": 66,
+  "h": 157,
+  "ax": 17.5,
+  "ay": 138.6,
+  "upp": 0.3333,
+  "height_m": 2.6,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternHang_unlit": {
+  "w": 43,
+  "h": 68,
+  "ax": 21.5,
+  "ay": 172.6,
+  "upp": 0.3333,
+  "height_m": 3.2,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternWall_s_unlit": {
+  "w": 44,
+  "h": 74,
+  "ax": 21.8,
+  "ay": 140.8,
+  "upp": 0.3333,
+  "height_m": 2.75,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternWall_e_unlit": {
+  "w": 54,
+  "h": 59,
+  "ax": 9.8,
+  "ay": 142.8,
+  "upp": 0.3333,
+  "height_m": 2.75,
+  "tile": null,
+  "tiles": null
+ },
+ "lanternWall_w_unlit": {
+  "w": 54,
+  "h": 59,
+  "ax": 43.8,
+  "ay": 142.8,
+  "upp": 0.3333,
+  "height_m": 2.75,
+  "tile": null,
+  "tiles": null
+ }
+}
