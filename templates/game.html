@@ -9061,8 +9061,9 @@ __COMBAT__
     var R = kit.rng(Math.floor(Math.random() * 1e9)), person = o.person || Hird.roll(R, HD), sp = Hird.figureSpec(person, lib.heroDef), v = lib.folkSpec('villager', R);
     var woman = WOMEN.indexOf(person.name) >= 0; sp.hair = woman ? [2, 3, 7, 4][Math.floor(R() * 4)] : v.hair; sp.beard = !woman && R() < 0.6 ? (v.beard || 2) : 0; sp.hat = 0; sp.clothes = 1;
     if (o.vi != null && e.side !== 1) { var lvK = o.vi + (woman ? 'w' : 'm'), lv = LIVERY[lvK] || (LIVERY[lvK] = { n: 0, l: [] }), lq = lv.l[lv.n % (woman ? 2 : 5)]; lv.n++; if (lq) { sp.col = lq.col; sp.hair = lq.hair; sp.beard = lq.beard; } else lv.l.push({ col: sp.col, hair: sp.hair, beard: sp.beard }); }   /* the men of one place wear a handful of looks between them (mine, 2026-11-30): five men's and two women's colours, hair and beards a place, each man still his own name, build and height. A castle's guard of twenty-two each in colours of his own was twenty-two sets of drawn poses, more than are kept, so every pose of every man was made again each time it came round: 4 ms of every frame in the castle's yard */
+    var jarls = o.vi != null && e.side !== 1 && villages[o.vi] && villages[o.vi].arch === 'castle'; if (jarls) { var jc = {}, jk; for (jk in sp.col) jc[jk] = sp.col[jk]; jc.coat = '#3f5a7a'; jc.pants = '#3a3a44'; sp.col = jc; }   /* the jarl's colours (Colin, AD, 2026-11-30): a castle's guard in his blue, tunic and shield, dark trousers and a cloak on every man, so the hird reads as the jarl's own from every side; the lower wards keep their mixed looks */
     e.fig = lib.makeFigure(sp); e.kind = 'man'; e.person = person; e.name = person.name; e.look = null;
-    e.lookX = { mail: !!o.mail, helm: !!o.helm, shield: e.shield ? (e.side === 1 ? YOURS : THEIRS) : null, cloak: e.side === 1 ? YOURS : null };
+    e.lookX = { mail: !!o.mail, helm: !!o.helm, shield: e.shield ? (e.side === 1 ? YOURS : THEIRS) : null, cloak: e.side === 1 ? YOURS : jarls ? '#35506e' : null };
     e.wpn.tint = (Items.MATS[e.wpn.mat] || Items.MATS.iron).face; if (e.side2) e.side2.tint = Items.MATS.iron.face;
   };
   function spawnMan(side, x, y, wpn, gear, wits) {
