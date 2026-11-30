@@ -6007,7 +6007,7 @@ function make(kit, opts) {
      (list: the waterfall, a vein, a cave's mouth, the shelter, a ledge, a slope), and a wall that stands in the sea keeps
      its foot. wx: along the wall; eyS: the lip, in screen rows; n: the level above; tot: the wall's full height in pixels. */
   var WKEEP = [];
-  function footRise(wx, eyS, n, tot, list) {
+  function footRise(wx, eyS, n, tot, list) { if (o.mountainOpts && o.mountainOpts.fullFaces) return 0;   /* (a town's terraces: every face its full height, so a built wall can be laid over it) */
     var k = (0.87 * nsm(wx + n * 911, eyS * 0.35 + 40, 2.9) + 0.13 * nsm(wx + 60 + n * 70, eyS * 0.35, 1.4) - 0.385) * 2.7; if (k <= 0) return 0; if (k > 0.42) k = 0.42 + (k - 0.42) * 0.12; if (k > 0.47) k = 0.47;
     var footY = eyS + tot, i; for (i = 0; i < list.length; i++) { var q = list[i], dy = footY - q[1]; if (dy > -80 && dy < 80) { var dx = Math.abs(wx - q[0]) - q[2]; if (dx < 36) { if (dx <= 0) return 0; k *= dx / 36; } } }
     if (k * tot < 6) return 0;
@@ -7607,7 +7607,7 @@ var SOUTH = (function () {
   return {
     spec: { waters: false, sizes: null, big: null, biomes: null, inland: null, noDock: true, skerries: 1, rough: 1,
       layout: [{ x: BX - 80, y: BY - 540, r: 60 }, { x: BX, y: BY, r: 368, biome: 1, parts: parts, role: 'anchor' }, { x: BX - 505, y: BY, r: 62, biome: 1 }, { x: BX + 505, y: BY + 10, r: 62, biome: 1 }, { x: BX - 370, y: BY + 350, r: 50, biome: 1 }, { x: BX + 375, y: BY + 345, r: 50, biome: 1 }],
-      mountain: 1, mountainOpts: { box: [-115, -300, 115, 14], terr: [{ x: 0, y: -132, rx: 70, ry: 100, lvl: 1 }, { x: 0, y: -179, rx: 48, ry: 42, lvl: 2 }], rampAt: [[1, 0, 55], [2, 0, 55]], shore: 3, rise: 5, sea: false, falls: false, mine: false, seaCave: false, shelter: false, veins: 0, lookout: false, cave: false, minPatch: 60, green: 0.8 } },
+      mountain: 1, mountainOpts: { box: [-115, -300, 115, 14], terr: [{ x: 0, y: -132, rx: 70, ry: 100, lvl: 1 }, { x: 0, y: -179, rx: 48, ry: 42, lvl: 2 }], rampAt: [[1, 0, 55], [2, 0, 55]], shore: 3, rise: 5, sea: false, falls: false, mine: false, seaCave: false, shelter: false, veins: 0, lookout: false, cave: false, minPatch: 60, green: 0.8, fullFaces: true } },
     wards: [{ arch: 'lowtown', x: 0, y: 32, name: 'the lower town' }, { arch: 'uptown', x: 0, y: -84, name: 'the upper town' }, { arch: 'castle', x: 0, y: -177, name: 'the castle' }],
     places: [
       { arch: 'trading', x: 0, y: 222, shore: true, tag: 'strand' },
@@ -22856,7 +22856,8 @@ if (typeof module !== 'undefined') module.exports = Combat;
           if (layRoad([f0, m3, end], 7, true) && kit.PROPS.trailStone) w.addProp({ name: 'trailStone', x: end[0] + 10, y: end[1] + 4, s: 1, r: 4, v: 0 }); }
       }
     });
-    if (SCENE === 'south') { southRoads(); if (World.IMAGES.streetStair && w.mt) w.mt.ramps.forEach(function (rm) { if (rm.street) SKIRTS.push({ x: rm.ex, y: rm.ey + 112, n: 'streetStair' }); });   /* (the studio's street stair over each slope: its anchor the face's foot on the stair's middle line) */ return; }
+    if (SCENE === 'south') { southRoads(); if (World.IMAGES.streetStair && w.mt) w.mt.ramps.forEach(function (rm) { if (rm.street) SKIRTS.push({ x: rm.ex, y: rm.ey + 112, n: 'streetStair' }); }); if (World.IMAGES.terraceWall_1 && w.mt) w.mt.ramps.forEach(function (rm) { if (!rm.street) return; var wd = null; villages.forEach(function (q) { if (q.ward === rm.n) wd = q; }); if (!wd || !wd.V || !wd.V.fence) return; var F3 = wd.V.fence, tx3, yy;   /* the terrace's face under a ward's south wall as a built wall of coursed stone (Colin, AD's terraceWall strips): a strip a tile where the face runs straight, the rounded corners left rock, none under the stair */
+        for (tx3 = F3.x0 - 2; tx3 < F3.x1 + 2; tx3++) { var cx3 = (tx3 + 0.5) * T, lip = null; if (Math.abs(cx3 - rm.ex) < 82) continue; for (yy = rm.ey - 60; yy < rm.ey + 60; yy += 2) if (w.levelAt(cx3, yy) < rm.n) { lip = yy; break; } if (lip == null || Math.abs(lip - rm.ey) > 9) continue; var hv = World.hash(tx3, rm.n, 77); SKIRTS.push({ x: cx3, y: rm.ey + 112, n: hv < 0.62 ? 'terraceWall_1' : hv < 0.87 ? 'terraceWall_2' : 'terraceWall_3' }); } });   /* (the studio's street stair over each slope: its anchor the face's foot on the stair's middle line) */ return; }
     // a road between two villages on the same island, now and then (Robin: uncommon)
     var R2 = kit.rng(spec.seed * 41 + 5), i, j;
     for (i = 0; i < villages.length; i++) for (j = i + 1; j < villages.length; j++) {

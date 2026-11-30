@@ -4261,7 +4261,8 @@ __COMBAT__
           if (layRoad([f0, m3, end], 7, true) && kit.PROPS.trailStone) w.addProp({ name: 'trailStone', x: end[0] + 10, y: end[1] + 4, s: 1, r: 4, v: 0 }); }
       }
     });
-    if (SCENE === 'south') { southRoads(); if (World.IMAGES.streetStair && w.mt) w.mt.ramps.forEach(function (rm) { if (rm.street) SKIRTS.push({ x: rm.ex, y: rm.ey + 112, n: 'streetStair' }); });   /* (the studio's street stair over each slope: its anchor the face's foot on the stair's middle line) */ return; }
+    if (SCENE === 'south') { southRoads(); if (World.IMAGES.streetStair && w.mt) w.mt.ramps.forEach(function (rm) { if (rm.street) SKIRTS.push({ x: rm.ex, y: rm.ey + 112, n: 'streetStair' }); }); if (World.IMAGES.terraceWall_1 && w.mt) w.mt.ramps.forEach(function (rm) { if (!rm.street) return; var wd = null; villages.forEach(function (q) { if (q.ward === rm.n) wd = q; }); if (!wd || !wd.V || !wd.V.fence) return; var F3 = wd.V.fence, tx3, yy;   /* the terrace's face under a ward's south wall as a built wall of coursed stone (Colin, AD's terraceWall strips): a strip a tile where the face runs straight, the rounded corners left rock, none under the stair */
+        for (tx3 = F3.x0 - 2; tx3 < F3.x1 + 2; tx3++) { var cx3 = (tx3 + 0.5) * T, lip = null; if (Math.abs(cx3 - rm.ex) < 82) continue; for (yy = rm.ey - 60; yy < rm.ey + 60; yy += 2) if (w.levelAt(cx3, yy) < rm.n) { lip = yy; break; } if (lip == null || Math.abs(lip - rm.ey) > 9) continue; var hv = World.hash(tx3, rm.n, 77); SKIRTS.push({ x: cx3, y: rm.ey + 112, n: hv < 0.62 ? 'terraceWall_1' : hv < 0.87 ? 'terraceWall_2' : 'terraceWall_3' }); } });   /* (the studio's street stair over each slope: its anchor the face's foot on the stair's middle line) */ return; }
     // a road between two villages on the same island, now and then (Robin: uncommon)
     var R2 = kit.rng(spec.seed * 41 + 5), i, j;
     for (i = 0; i < villages.length; i++) for (j = i + 1; j < villages.length; j++) {
