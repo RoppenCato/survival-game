@@ -5081,7 +5081,7 @@ __COMBAT__
     if (npc.sayT > 0) npc.sayT -= dt;
     if (d > HEAR) { if (npc.sayT > 0 && !npc.seq) npc.sayT = 0; npc.quietUntil = 0; }   /* (out of hearing: what he was saying is gone, and he will talk again when you come back) */
     else if (npc.quietUntil > clock && !npc.joined) { var lid = arnorLineId(arnorState()); if ((npc.quietLid && npc.quietLid !== lid) || arnorQuestReady()) npc.quietUntil = 0; npc.quietLid = lid; } else npc.quietLid = null;   /* (something new to say: the quiet ends) */
-    if (roofLaters.length && roomInfo && !bDirty) { roofLaters.forEach(function (rl) { var ri2 = roomInfo.at(rl.tx, rl.ty); if (ri2 >= 0) { if (!B.roofs) B.roofs = {}; B.roofs[roomInfo.rooms[ri2].id] = rl.m; if (rl.age) { if (!B.roofAges) B.roofAges = {}; B.roofAges[roomInfo.rooms[ri2].id] = rl.age; } } }); roofLaters = []; save(); }
+    if (roofLaters.length && roomInfo && !bDirty) { roofLaters.forEach(function (rl) { var ri2 = roomInfo.at(rl.tx, rl.ty); if (ri2 < 0) ri2 = roomInfo.at(rl.tx + 1, rl.ty + 1); if (ri2 < 0) ri2 = roomInfo.at(rl.tx + 2, rl.ty + 2);   /* (a great hall's corner tile is not in its room: the next tiles in are tried; the castle's hall and longhouse kept the default thatch, 2026-11-30) */ if (ri2 >= 0) { if (!B.roofs) B.roofs = {}; B.roofs[roomInfo.rooms[ri2].id] = rl.m; if (rl.age) { if (!B.roofAges) B.roofAges = {}; B.roofAges[roomInfo.rooms[ri2].id] = rl.age; } } }); roofLaters = []; save(); }
     if (roofLater && roomInfo && !bDirty) { var ri = roomInfo.at(roofLater.tx, roofLater.ty); if (ri >= 0) { if (!B.roofs) B.roofs = {}; B.roofs[roomInfo.rooms[ri].id] = roofLater.m; save(); } roofLater = null; }
   }
 
@@ -7243,6 +7243,7 @@ __COMBAT__
   }
   function placeAnimal(kind, minFromHero, at, near) {
     var A = ANIMALS[kind], sp = at || (near ? landSpot(A.ground, minFromHero, 300, A.nearMax) : null) || landSpot(A.ground, minFromHero, A.minHome || 220); if (!sp) return null;
+    if (!at && SCENE === 'south' && villages.some(function (v) { return v.ward != null && sp.x > (v.tx - 14) * T && sp.x < (v.tx + v.w + 14) * T && sp.y > (v.ty - 14) * T && sp.y < (v.ty + v.h + 14) * T; })) return null;   /* (no beast of the wild lives in or by a town ward: a deer stood on the market; Colin, AD) */
     wantKind = kind; var e = Combat.spawn('beast'); wantKind = 'boar';
     e.x = sp.x + (at ? (Math.random() - 0.5) * 30 : 0); e.y = sp.y + (at ? (Math.random() - 0.5) * 30 : 0);
     e.wander = { x0: sp.x, y0: sp.y, r: A.range, wait: Math.random() * 3 }; e.face = Math.random() * 6.283;

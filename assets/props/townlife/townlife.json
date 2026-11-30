@@ -144,5 +144,15 @@
    "h": 96
   },
   "tiles": "x"
+ },
+ "stoneWell": {
+  "w": 240,
+  "h": 248,
+  "ax": 120,
+  "ay": 160.5,
+  "upp": 0.25,
+  "height_m": 2.4,
+  "tile": null,
+  "tiles": null
  }
 }
