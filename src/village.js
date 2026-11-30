@@ -512,13 +512,21 @@ function make(seed, site, opts) {
     V.fences.push(F2); return F2;
   }
   function unitFence(u, kind, m) {
-    var x, y, X0 = u.x, Y0 = u.y, X1 = u.x + u.w, Y1 = u.y + u.h, g = u.gap, keep2 = function () { return !(V.ruin && R() < 0.4); }, hid = kind === 'rail' || kind === 'fence';
+    var x, y, X0 = u.x, Y0 = u.y, X1 = u.x + u.w, Y1 = u.y + u.h, g = u.gap, keep2 = function () { return !(V.ruin && R() < 0.4); }, oval = kind === 'drystone' && !!u.church, hid = kind === 'rail' || kind === 'fence' || oval;
     function inGap(x0, y0, x1, y1) { return x0 >= g[0] && x1 <= g[2] && y0 >= g[1] && y1 <= g[3]; }
     function frontSide(x0, y0, x1, y1) { return u.plot && ((u.front === 's' && y0 === Y1) || (u.front === 'n' && y0 === Y0) || (u.front === 'e' && x0 === X1) || (u.front === 'w' && x0 === X0)); }
     function nearFront(x0, y0, x1, y1) { if (!u.plot) return false; return (u.front === 's' && y1 > Y1 - 2) || (u.front === 'n' && y0 < Y0 + 2) || (u.front === 'e' && x1 > X1 - 2) || (u.front === 'w' && x0 < X0 + 2); }
     for (x = X0; x < X1; x++) { if (!inGap(x, Y0, x + 1, Y0) && !frontSide(x, Y0, x + 1, Y0) && !nearFront(x, Y0, x + 1, Y0) && keep2() && !V.H[key(x, Y0)]) H(x, Y0, kind, m, hid); if (!inGap(x, Y1, x + 1, Y1) && !frontSide(x, Y1, x + 1, Y1) && !nearFront(x, Y1, x + 1, Y1) && keep2() && !V.H[key(x, Y1)]) H(x, Y1, kind, m, hid); }
     for (y = Y0; y < Y1; y++) { if (!inGap(X0, y, X0, y + 1) && !frontSide(X0, y, X0, y + 1) && !nearFront(X0, y, X0, y + 1) && keep2() && !V.V[key(X0, y)]) Vw(X0, y, kind, m, hid); if (!inGap(X1, y, X1, y + 1) && !frontSide(X1, y, X1, y + 1) && !nearFront(X1, y, X1, y + 1) && keep2() && !V.V[key(X1, y)]) Vw(X1, y, kind, m, hid); }
     u.fence = kind;
+    if (oval) {   /* The churchyard's wall as an oval (Robin, 2026-11-30: walls "not so square"; Colin, AD: early Scandinavian churchyards often were round): the barrier stays the hidden edges on the yard's box; what is seen is his dry-stone runs (out/drystone) along a rounded shape of eleven to thirteen corners, a run a tile at the nearest of eight headings, a knot of stones on each corner, a gap at the yard's gate. */
+      var cxo = (X0 + X1) / 2 * T, cyo = (Y0 + Y1) / 2 * T, rxo = (X1 - X0) / 2 * T + 8, ryo = (Y1 - Y0) / 2 * T + 8, nO = 11 + Math.floor(R() * 3), po = [], qi, HD = [0, 22, 45, 67, 90, 112, 135, 157];
+      for (qi = 0; qi < nO; qi++) { var ao = (qi + 0.5 + (R() - 0.5) * 0.3) / nO * 6.283, co = Math.cos(ao), so = Math.sin(ao), ro = 1 / Math.pow(Math.pow(Math.abs(co), 3.4) + Math.pow(Math.abs(so), 3.4), 1 / 3.4) * (0.97 + R() * 0.05); po.push([cxo + co * rxo * ro, cyo + so * ryo * ro]); }
+      var inG = function (x2, y2) { return x2 > g[0] * T - 14 && x2 < g[2] * T + 14 && y2 > g[1] * T - 30 && y2 < g[3] * T + 30; };
+      for (qi = 0; qi < nO; qi++) { var pa = po[qi], pb = po[(qi + 1) % nO], ln = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), dg = ((Math.atan2(pb[1] - pa[1], pb[0] - pa[0]) * 57.2958) % 180 + 180) % 180, hi = Math.round(dg / 22.5) % 8, st = Math.max(1, Math.round(ln / 32)), ki;
+        if (!inG(pa[0], pa[1])) prop({ name: 'drystoneKnot_' + (1 + Math.floor(R() * 2)), x: pa[0], y: pa[1], solid: 0 });
+        for (ki = 0; ki < st; ki++) { var tq = (ki + 0.5) / st, xq = pa[0] + (pb[0] - pa[0]) * tq, yq = pa[1] + (pb[1] - pa[1]) * tq; if (!inG(xq, yq)) prop({ name: 'drystone_' + HD[hi] + '_' + (1 + Math.floor(R() * 2)), x: xq, y: yq, solid: 0 }); } }
+    }
     if (hid && u.plot && A.dense) { var fs = u.front, far = fs === 's' || fs === 'n' ? [(X1 - 0.5) * T, (Y0 - 1) * T, (X1 + 0.5) * T, (Y1 + 1) * T] : [(X0 - 1) * T, (Y1 - 0.5) * T, (X1 + 1) * T, (Y1 + 0.5) * T]; fencePoly({ x: u.x, y: u.y, w: u.w, h: u.h }, 'rail', [far], fs, u.index); }   /* (Robin, 2026-11-30: "walls, fences etc ... need to look more natural and not be so square": a town plot's fence is drawn as angled runs of posts, its corners pulled off the grid, on its back and one side only, the next plot's run closing the other; the front is open to the street) */
     if (hid && !u.plot) fencePoly({ x: u.x, y: u.y, w: u.w, h: u.h }, kind, [[g[0] * T, g[1] * T, g[2] * T, g[3] * T]], null, u.index);   // a farm's fence drawn as posts round its box; a plot's fence stays an edge (its sides are the lanes between plots)
   }
@@ -1005,7 +1013,7 @@ function make(seed, site, opts) {
     for (i = 0; i < V.props.length; i++) if (V.props[i].x > (fx0 - 0.5) * T && V.props[i].x < (fx0 + fw + 0.5) * T && V.props[i].y > (fy0 - 0.5) * T && V.props[i].y < (fy0 + fh + 0.5) * T) return false;
     for (i = 0; i < V.items.length; i++) if (V.items[i].x > (fx0 - 0.5) * T && V.items[i].x < (fx0 + fw + 0.5) * T && V.items[i].y > (fy0 - 0.5) * T && V.items[i].y < (fy0 + fh + 0.5) * T) return false;
     return true; }
-  function fieldLay(fx0, fy0, fw, fh, kind) { var k;
+  function fieldLay(fx0, fy0, fw, fh, kind) { var k; if (opts.fieldRoom && R() < 0.22) prop({ name: 'clearanceHeap_' + (1 + Math.floor(R() * 3)), x: (fx0 - 0.7) * T, y: (fy0 + fh + 0.5) * T, solid: 7 });   /* (a low heap of field stones at a strip's corner now and then: Colin, AD's clearanceHeap) */
     V.fields.push({ x: fx0, y: fy0, w: fw, h: fh, kind: kind });
     V.nature = V.nature.filter(function (o) { return !(o.x > (fx0 - 0.4) * T && o.x < (fx0 + fw + 0.4) * T && o.y > (fy0 - 0.4) * T && o.y < (fy0 + fh + 0.4) * T); });
     if (kind === 'plough') { dabF = 1; var nf = Math.round(fw / 0.62); for (k = 0; k < nf; k++) { var xx = (fx0 + 0.3 + k * (fw - 0.6) / (nf - 1)) * T; strokeTo([xx, (fy0 + 0.3) * T], [xx, (fy0 + fh - 0.3) * T], 5.2, 2); } dabF = 0; }
