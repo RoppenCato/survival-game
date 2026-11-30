@@ -4970,14 +4970,14 @@ function make(kit, opts) {
     var caveAt = null;
     if (mo.cave !== false) (function cavePlace() {                                  // the cave's mouth: the foot of a straight wall you can walk to (the foothills by choice), clear of the slopes and the waterfall; strict first, then less so, so every island has a place
       var wantL, tol, cands, x, y;
-      for (tol = 0; tol < 5 && !caveAt; tol++) for (wantL = 1; wantL >= 0 && !caveAt; wantL--) { if (tol < 3 && wantL === 0 && tol !== 2) continue;   // (the foothills by choice through three tries, then the low ground, then anything)
+      for (tol = 0; tol < 5 && !caveAt; tol++) for (wantL = mo.caveLow ? 0 : 1; wantL >= 0 && !caveAt; wantL--) { if (!mo.caveLow && tol < 3 && wantL === 0 && tol !== 2) continue;   /* (mo.caveLow, mo.caveNear: a page wants the mouth at the low ground's edge and near a spot, in tiles from the island's middle: the north's town stands round it, 2026-11-30) */   // (the foothills by choice through three tries, then the low ground, then anything)
         var halfC = [12, 9, 6, 5, 4][tol], rd = [300, 190, 120, 100, 80][tol]; cands = [];
         for (j = FH + 4; j < ch - 20; j += 2) for (i = 16; i < cw - 16; i += 2) {
           if (!reach[j * cw + i] || !(tol < 4 ? footOk(i, j, wantL, halfC, 16) : footLoose(i, j, wantL, 7, 10))) continue;
           x = (cx0 + i + 0.5) * MC; y = (cy0 + j) * MC; if (!farFromRamps(x, y, rd) || falls.some(function (f) { return Math.abs(f.x - x) < rd + 40 && Math.abs(f.foot - y) < 300; }) || lookouts.some(function (lo) { return Math.abs(lo.x - x) < rd && Math.abs(lo.y - y) < 320; })) continue;   // (and not under the lookout)
           cands.push([x, y]);
         }
-        if (cands.length) { var cq2 = cands[Math.floor(hash(cands.length, wantL, s + 181) * cands.length) % cands.length]; caveAt = { x: cq2[0], y: cq2[1] }; }
+        if (cands.length) { var cq2 = cands[Math.floor(hash(cands.length, wantL, s + 181) * cands.length) % cands.length]; if (mo.caveNear) { var cnx = (mq.x + mo.caveNear[0]) * T, cny = (mq.y + mo.caveNear[1]) * T; cands.sort(function (a1, b1) { return Math.hypot(a1[0] - cnx, a1[1] - cny) - Math.hypot(b1[0] - cnx, b1[1] - cny); }); cq2 = cands[0]; } caveAt = { x: cq2[0], y: cq2[1] }; }
       }
     })();
     /* More than the troll's cave (2026-10-12, Robin: there needs to be more to the mountains than troll caves; an old copper
@@ -6302,7 +6302,15 @@ var SOUTH = (function () {
     cross: [0, 128]
   };
 })();
-return { SOUTH: SOUTH, WATERS: WATERS, ANCHORS: ANCHORS, CLIMATE: CLIMATE, SEASONS: SEASONS, TREE_SHAPES: TREE_SHAPES, setTreeShape: function (k) { if (TREE_SHAPES[k]) treeShape = TREE_SHAPES[k]; return treeShape; }, make: make, setImages: setImages, IMAGES: IMAGES, BIG_MOUNTAIN: BIG_MOUNTAIN, MOUNTAIN_SPEC: { isle: 220, isle0: 220, count: 1, noDock: true, skerries: 1, rough: 1, beach: 4.5, hue: 0, seed: 11, mountain: true, mountainOpts: null, sizes: null, biomes: null, big: null }, DEF: DEF, GRASS: GRASS, GRASS_INK: GRASS_INK, KIND: KIND, HP: HP, CAMP: CAMP, hash: hash, vnoise: vnoise, fbm: fbm, T: T, TS: TS, K: K, CT: CT };
+/* The north's cold land (Robin, 2026-11-30: "work out the art and designs of the norths cold land"; mine in every number): one long island, a mountain spine along its north, two lobes of heath to the south and a fjord between them that narrows to its head under the mountain's foot, where Skuggaby will stand round the cave's mouth. In tiles from the island's middle. */
+var NORTH = (function () {
+  var parts = [[-210, -70, 95], [-110, -85, 110], [0, -90, 115], [110, -85, 110], [210, -70, 95], [-120, 30, 95], [-125, 130, 85], [-132, 222, 70], [120, 30, 95], [125, 130, 85], [132, 222, 70], [-72, 12, 50], [72, 12, 50]], BX = 620, BY = 560;
+  return { spec: { waters: false, sizes: null, big: null, biomes: null, inland: null, noDock: true, skerries: 1, rough: 1, climate: { warm: 0.02, wet: 0.45 },
+    layout: [{ x: BX, y: BY + 400, r: 40 }, { x: BX, y: BY, r: 330, parts: parts, role: 'north' }],
+    mountain: 1, mountainOpts: { box: [-300, -200, 300, -10], terr: [{ x: 0, y: -95, rx: 270, ry: 75, lvl: 1 }, { x: 0, y: -118, rx: 200, ry: 40, lvl: 2 }], rampAt: [[1, 95, 30], [1, -130, 30], [2, 45, 30]], shore: 3, rise: 5, sea: false, falls: false, seaCave: false, minPatch: 60, fullFaces: true, caveLow: true, caveNear: [0, -20] } },
+    head: [0, 22] };
+})();
+return { NORTH: NORTH, SOUTH: SOUTH, WATERS: WATERS, ANCHORS: ANCHORS, CLIMATE: CLIMATE, SEASONS: SEASONS, TREE_SHAPES: TREE_SHAPES, setTreeShape: function (k) { if (TREE_SHAPES[k]) treeShape = TREE_SHAPES[k]; return treeShape; }, make: make, setImages: setImages, IMAGES: IMAGES, BIG_MOUNTAIN: BIG_MOUNTAIN, MOUNTAIN_SPEC: { isle: 220, isle0: 220, count: 1, noDock: true, skerries: 1, rough: 1, beach: 4.5, hue: 0, seed: 11, mountain: true, mountainOpts: null, sizes: null, biomes: null, big: null }, DEF: DEF, GRASS: GRASS, GRASS_INK: GRASS_INK, KIND: KIND, HP: HP, CAMP: CAMP, hash: hash, vnoise: vnoise, fbm: fbm, T: T, TS: TS, K: K, CT: CT };
 })();
 if (typeof module !== 'undefined') module.exports = World;
 
