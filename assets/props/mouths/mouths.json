@@ -1,0 +1,42 @@
+{
+ "laneMouth_s3": {
+  "w": 366,
+  "h": 252,
+  "ax": 183.3,
+  "ay": 232.5,
+  "upp": 0.3333,
+  "height_m": 4.29,
+  "tile": null,
+  "tiles": null
+ },
+ "laneMouth_s4": {
+  "w": 462,
+  "h": 272,
+  "ax": 231.3,
+  "ay": 252.4,
+  "upp": 0.3333,
+  "height_m": 4.66,
+  "tile": null,
+  "tiles": null
+ },
+ "laneMouth_e3": {
+  "w": 63,
+  "h": 451,
+  "ax": 23.5,
+  "ay": 331.1,
+  "upp": 0.3333,
+  "height_m": 4.29,
+  "tile": null,
+  "tiles": null
+ },
+ "laneMouth_w3": {
+  "w": 63,
+  "h": 451,
+  "ax": 39.5,
+  "ay": 331.1,
+  "upp": 0.3333,
+  "height_m": 4.29,
+  "tile": null,
+  "tiles": null
+ }
+}

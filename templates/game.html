@@ -851,7 +851,7 @@ __COMBAT__
     if (w.season === 'winter') {   /* snow on the roofs: Colin, AD's recipe, 2026-10-23 (assets/roofs/RECIPE.md, src/roofs_winter.js: the slopes lit and shaded, the courses through the snow, wind streaks, the ridge's crest and cornice, scoured and slid patches, the lip with its shadow and icicles, a cold ink edge; the gable face kept clear); roofSnow is the fallback */
       if (typeof RoofWinter !== 'undefined') { var wT = bb.x1 - bb.x0 + 1, dT = bb.y1 - bb.y0 + 1, ns = cfg.gable === 'ns' || (cfg.gable !== 'ew' && dT >= wT), rm = Build.ridgeMid(r, cfg), ovr = cfg.overhang + 1.5 + (cfg.roof === 1 ? 2 : 0), up = cfg.wallH + cfg.thick * K + 1, eave = ((bb.y1 + 1) * TS - up + ovr * K - top) * 2;
         var gables = ns ? Build.roofRects(r.tiles).map(function (rc) { var b2 = (rc.y1 + 1) * TS - up + ovr * K, l2 = rc.x0 * T - ovr, r2 = (rc.x1 + 1) * T + ovr, Wd = r2 - l2, cxg = (l2 + r2) / 2, rh = cfg.roof === 1 ? Math.min(42, Wd * 0.58) : Math.min(34, Wd * 0.46); return [[l2, b2], [cxg, b2 - rh], [r2, b2]].map(function (q) { return [(q[0] - left) * 2, (q[1] - top) * 2]; }); }) : null;
-        cv = RoofWinter.draw(cv, { ns: ns, rx: rm ? 2 * (rm.x - left) : cv.width / 2, ry: rm ? 2 * (rm.y - top) : cv.height / 2, eave: eave, seed: +r.id || 1, gables: gables }, function (a, b) { var c3 = document.createElement('canvas'); c3.width = a; c3.height = b; return c3; }); }
+        cv = RoofWinter.draw(cv, { ns: ns, rx: rm ? 2 * (rm.x - left) : cv.width / 2, ry: rm ? 2 * (rm.y - top) : cv.height / 2, eave: eave, seed: +r.id || 1, gables: gables, bare: Build.WALLS[cfg.wallM] && Build.WALLS[cfg.wallM].north ? 0.5 : 0 }, function (a, b) { var c3 = document.createElement('canvas'); c3.width = a; c3.height = b; return c3; }); }
       else roofSnow(cv, c2, r, cfg, bb, left, top); }
 
     sp = roofCache[key] = { cv: cv, x: left, y: top, w: w2, h: h2 }; return sp;
@@ -2729,6 +2729,11 @@ var LANTERN_FLAME = { dx: 0, up: 16.3 }, LANT_KIND = { post: { pic: 'lanternPost
         ctx.restore(); }
       if (laneA < 0.6) { if (!LANE_EDGES) LANE_EDGES = laneEdges(); ctx.save(); ctx.globalAlpha *= 0.12 * (1 - laneA / 0.6); ctx.strokeStyle = '#1e1a18'; ctx.lineWidth = 2; ctx.beginPath(); LANE_EDGES.forEach(function (g) { if (Math.abs(g[0] - cam.x) > hw + 40 || Math.abs(g[1] * K - 60 - cam.y) > hh + 40) return; ctx.moveTo(g[0], g[1] * K - 60); ctx.lineTo(g[2], g[3] * K - 60); }); ctx.stroke(); ctx.restore(); }
     } }); }
+  /* The lane mouths (Colin, AD's set pieces, out/skuggaby_kit/mouths, 2026-11-30): where a roofed lane meets the outside its open end is a gable end, two posts of pale carved wood, a lintel with the trolls' family face, tarred boards in the gable. At the main lane's south end, the south ends of the two flank lanes and lane A's east and west ends; none at the crossings inside. They stand when the roof is faded (the posts tell where the cover begins); a man walks round the posts. */
+  var MOUTHS = [];
+  function mouthsOf(V2) { var L = V2.lanes || [], sq = V2.square, out = []; if (!World.IMAGES.laneMouth_s3) return out; L.forEach(function (q) { if (q.main) out.push({ x: (q.x + q.w / 2) * T, y: (q.y + q.h) * T, n: 'laneMouth_s4', half: 2 * T }); else if (q.w === 3 && q.h >= 20) out.push({ x: (q.x + 1.5) * T, y: (q.y + q.h) * T, n: 'laneMouth_s3', half: 1.5 * T }); else if (sq && q.h === 3 && q.y === sq.y && q.w >= 12) { if (q.x < sq.x) out.push({ x: q.x * T, y: (q.y + 1.5) * T, n: 'laneMouth_w3', half: 1.5 * T, ew: 1 }); else out.push({ x: (q.x + q.w) * T, y: (q.y + 1.5) * T, n: 'laneMouth_e3', half: 1.5 * T, ew: 1 }); } }); return out; }
+  function mouthItems(items, hw, hh) { MOUTHS.forEach(function (q) { if (Math.abs(q.x - cam.x) > hw + 120 || Math.abs(q.y * K - cam.y) > hh + 160) return; items.push({ y: laneA > 0.5 ? 1e7 + 1 : q.y + (q.ew ? q.half : 2), f: function () { var sp = sprite(q.n, 0);   /* (over the lane's roof while it is shut, the gable being the roof's own end; in the ordinary order once it has faded) */ if (sp && sp.fixed) drawSpriteAt(ctx, sp, q.x, q.y); } }); }); }
+  function mouthPillars(P, out) { MOUTHS.forEach(function (q) { if (Math.abs(q.x - P.x) > 300 || Math.abs(q.y - P.y) > 300) return; if (q.ew) { out.push({ x: q.x, y: q.y - q.half, r: 5, hide: true }); out.push({ x: q.x, y: q.y + q.half, r: 5, hide: true }); } else { out.push({ x: q.x - q.half, y: q.y, r: 5, hide: true }); out.push({ x: q.x + q.half, y: q.y, r: 5, hide: true }); } }); return out; }
   function lantFlame(src) { if (!src) return null; if (src.lant) return LANT_KIND[src.lant] || null; return src.name === 'lantern' && src.wall && World.IMAGES.lanternWall_s_lit ? LANTERN_FLAME : null; }
   function lantItems(items, hw, hh) { var lit = lanternLit(); LANTS.forEach(function (q) { if (Math.abs(q.x - cam.x) > hw + 40 || Math.abs(q.y * K - cam.y) > hh + 90) return; var kd = LANT_KIND[q.lant]; items.push({ y: q.y + (q.lant === 'hang' ? 6 : 0), f: function () { var sp = sprite(kd.pic + (lit ? '_lit' : '_unlit'), 0); if (sp && sp.fixed) drawSpriteAt(ctx, sp, q.x, q.y); } }); }); }
   function lantPillars(P, out) { LANTS.forEach(function (q) { var kd = LANT_KIND[q.lant]; if (kd.r && Math.abs(q.x - P.x) < 300 && Math.abs(q.y - P.y) < 300) out.push({ x: q.x, y: q.y, r: kd.r, hide: true }); }); return out; }
@@ -4297,7 +4302,7 @@ var LANTERN_FLAME = { dx: 0, up: 16.3 }, LANT_KIND = { post: { pic: 'lanternPost
     });
   }
   function hamletDress() {               /* every village's ground painted, its props and its own trees planted, its doorways and gates kept clear, the roads laid and cleared (at every start, 2026-10-20: these stood in the world at a fresh start only, so a loaded game had lost them, and the save keeps only what the player painted over this ground) */
-    TOWERS = []; RAILS = []; VGATES = []; SKIRTS = []; LANTS = []; LANES = [];
+    TOWERS = []; RAILS = []; VGATES = []; SKIRTS = []; LANTS = []; LANES = []; MOUTHS = [];
     bridgeWays();
     villages.forEach(function (v, vgi) {
       var V2 = v.V; if (!V2) return; (V2.fences || []).forEach(function (F) { (F.gates || []).forEach(function (g) { VGATES.push({ a: g.a, b: g.b, double: !!g.double, dir: g.dir || null, open: true, vi: vgi }); }); });
@@ -4309,6 +4314,7 @@ var LANTERN_FLAME = { dx: 0, up: 16.3 }, LANT_KIND = { post: { pic: 'lanternPost
         (V2.plots || []).forEach(function (pl, pi) { SKIRTS.push({ x: (pl.x + 1.4) * T, y: (pl.y + 1.4) * T, n: 'kitchenPlot_' + (1 + (pi + (v.seed || 0)) % 2) }); }); } V2.props.forEach(function (pr) { if (World.IMAGES[pr.name + '_ground']) SKIRTS.push({ x: pr.x, y: pr.y, n: pr.name + '_ground' }); }); if (!V2.ruin) (V2.items || []).forEach(function (wi) { if (wi.name === 'woodenWell' || wi.name === 'well') SKIRTS.push({ x: wi.x, y: wi.y, damp: 1 }); });
       w.repaint((v.tx - 2) * T, (v.ty - 2) * T, (v.tx + v.w + 2) * T, (v.ty + v.h + 2) * T);
       (V2.lanes || []).concat(V2.square && V2.square.roofed ? [V2.square] : []).forEach(function (q) { if (q.roofed) LANES.push({ x: q.x * T, y: q.y * T, w: q.w * T, h: q.h * T, tx: q.x, ty: q.y, tw: q.w, th: q.h, ew: q.w >= q.h, eave: q.main ? 64 : 60, ridge: q.main ? 88 : 80, main: !!q.main }); }); LANE_EDGES = null;
+      mouthsOf(V2).forEach(function (q) { MOUTHS.push(q); });
       if (World.IMAGES.lanternPost_lit) (V2.lanterns || []).forEach(function (q) { if (LANT_KIND[q.kind]) LANTS.push({ x: q.x, y: q.y, lant: q.kind, lamp: true, light: 1 }); });
       var chL = V2.lots.filter(function (l) { return l.id === 'church'; })[0]; if (chL) TOWERS.push({ v: v, l: chL });   /* the church's tower, drawn in code (the depth board's item 8), in place of the old bell tower piece */
       railsOf(V2);
@@ -8363,7 +8369,7 @@ var LANTERN_FLAME = { dx: 0, up: 16.3 }, LANT_KIND = { post: { pic: 'lanternPost
         items.push({ y: (r.maxY + 1) * T + 1, f: function () { drawRoofCached(ctx, r, roofA[r.id], roofCfg(r), 0); } });
         sceneItems = items; chimneys(r, 0, (r.maxY + 1) * T + 2, roofA[r.id], 0);
       });
-      steamPans(items, hw, hh); wbItems(items, hw, hh); if (tussar.length) tussarItems(items, hw, hh); if (LANTS.length) lantItems(items, hw, hh); laneItems(items, hw, hh);
+      steamPans(items, hw, hh); wbItems(items, hw, hh); if (tussar.length) tussarItems(items, hw, hh); if (LANTS.length) lantItems(items, hw, hh); laneItems(items, hw, hh); if (MOUTHS.length) mouthItems(items, hw, hh);
       if (BURN.length || lighting || B.ruin) pushFlames(items, hw, hh);
       sceneItems = items; upperFloor(items, L, here, hw, hh);
       for (i = 0; i < drops.length; i++) (function (d) { if (Math.abs(d.x - cam.x) > hw + 80 || Math.abs(d.y * K - cam.y) > hh + 80) return; items.push({ y: d.y, f: function () { drawDrop(ctx, d); } }); })(drops[i]);   /* (only the things lying in sight: every place's weapons, sixty of them across a great island, were drawn each frame; 2026-11-30) */
@@ -10086,7 +10092,7 @@ var LANTERN_FLAME = { dx: 0, up: 16.3 }, LANT_KIND = { post: { pic: 'lanternPost
     else if (P.mode === 'build' && PIECES[P.piece] && !pieceKnown(PIECES[P.piece])) stepPiece(1);
     if (P.mode === 'build' && lastMode !== 'build') { menuFrom = 'B'; openMenu('build'); }   // B opens the Building board (what you make by hand is on C)
     if (lastMode === 'build' && P.mode !== 'build') { menu = null; runDraft = null; } lastMode = P.mode;   /* (leaving build mode ends a fence run) */
-    D.W.pillars = nearSolids(P); if (B.runs && B.runs.length && !inCave) D.W.pillars = D.W.pillars.concat(runPillars(P)); if (VGATES.length && !inCave) vgatePillars(P, D.W.pillars); if (tussar.length && !inCave) tussarPillars(P, D.W.pillars); if (LANTS.length && !inCave) lantPillars(P, D.W.pillars);   /* the free fences' stretches block walking */
+    D.W.pillars = nearSolids(P); if (B.runs && B.runs.length && !inCave) D.W.pillars = D.W.pillars.concat(runPillars(P)); if (VGATES.length && !inCave) vgatePillars(P, D.W.pillars); if (tussar.length && !inCave) tussarPillars(P, D.W.pillars); if (LANTS.length && !inCave) lantPillars(P, D.W.pillars); if (MOUTHS.length && !inCave) mouthPillars(P, D.W.pillars);   /* the free fences' stretches block walking */
     if (inCave) { var hcv = here(); hcv.ores.concat(hcv.props, hcv.finds.filter(function (f) { return f.r && !(f.taken && f.gone); }), (hcv.dress || []).filter(function (q) { return q.r > 0; })).forEach(function (o) { if (o.dying == null && Math.abs(o.x - P.x) < 200 && Math.abs(o.y - P.y) < 200) D.W.pillars.push({ x: o.x, y: o.y, r: o.r * (o.s || 1), hide: true }); });
       hcv.sets.forEach(function (st) { if (Math.abs(st.x - P.x) < 200 && Math.abs(st.y - P.y) < 200) D.W.pillars.push({ x: st.x - st.w / 2, y: st.y, r: 4, hide: true }, { x: st.x + st.w / 2, y: st.y, r: 4, hide: true }); });
       (hcv.gates || []).forEach(function (g) { if (g.state !== 'shut' || Math.abs(g.x - P.x) > 200 || Math.abs(g.y - P.y) > 200) return; var n = Math.max(3, Math.round(g.w / 12)), gi; for (gi = 0; gi < n; gi++) D.W.pillars.push({ x: g.x - g.w / 2 + (gi + 0.5) * g.w / n, y: g.y, r: g.w / n * 0.75, hide: true }); });   /* a shut gate is a wall */ if (P.mode === 'build') { P.mode = 'fight'; menu = null; } }

@@ -254,7 +254,8 @@ var WALLS = [
   { name: 'Timber frame', face: '#d8cfb8', top: '#6a5238', dark: '#4a3626', tex: 'frame' },     // the lowlands (2026-10-07): plaster panels between dark timbers
   { name: 'Cut stone', face: '#a9a39a', top: '#c2bcb2', dark: '#6b655c', tex: 'ashlar' },       // dressed blocks in courses, the church's and the hall's
   { name: 'Big logs', face: '#7a6250', top: '#94785e', dark: '#4a382c', tex: 'bigLogs' },       /* chapter 1 (Robin, 2026-11-10: "thicker and more loggy", from the old pine's timber; Colin, AD's BuildLogs) */
-  { name: 'Elm boards', face: '#c49a66', top: '#d4ae7c', dark: '#8c6440', tex: 'elmBoards' }    /* (the elm's: wide pale boards; Colin, AD's BuildElm) */
+  { name: 'Elm boards', face: '#c49a66', top: '#d4ae7c', dark: '#8c6440', tex: 'elmBoards' },    /* (the elm's: wide pale boards; Colin, AD's BuildElm) */
+  { name: 'Tarred logs', face: '#3d322c', top: '#55463a', dark: '#211b18', tex: 'bigLogs', north: true }   /* Skuggaby's walls (Colin, AD's kit, 2026-11-30): the darkest wall in the game by design, dark houses under white roofs with amber doors. north: a turf roof over these walls is the north's dead grass, NORTH_TURF, in every season */
 ];
 // Floors go on any land tile, so they make paths, yards and decks round a house as well as the floor in it. The dock
 // (water: true) also goes on water beside land or another dock, and can be walked on.
@@ -263,6 +264,7 @@ var FLOORS = [{ name: 'Planks', tile: 'plank' }, { name: 'Packed earth', tile: '
   { name: 'Dock', tile: 'plank', water: true },
   { name: 'Gravel path', tile: 'trail', path: true }, { name: 'Earth path', tile: 'dirt', path: true }, { name: 'Stone path', tile: 'path', path: true },
   { name: 'Split logs', tile: 'logs' }, { name: 'Elm boards', tile: 'elm' }];   /* (12 and 13: drawn by BuildLogs.floor and BuildElm.floor over a plank tile, the page's floorDetail) */   // paths: rounded, joining their neighbours
+var NORTH_TURF = { name: 'Turf', col: '#7e775a', line: '#5a5440', ridge: '#3d322c' };   /* the turf's own colour in the north (Colin, AD): dead grass, brown-grey; the summer green is wrong there in any season */
 var ROOFS = [{ name: 'Turf', col: '#607f49', line: '#3e5a33', ridge: '#5a4030' }, { name: 'Thatch', col: '#bda258', line: '#846a34', ridge: '#4a3426' }, { name: 'Wood shingles', col: '#6a5240', line: '#44332a', ridge: '#3a2a22' }, { name: 'Clay tiles', col: '#a85e44', line: '#6a3a2a', ridge: '#4a2a20' }, { name: 'Slate', col: '#5e6672', line: '#363c46', ridge: '#2c3038' }, { name: 'No roof' }];   // tiles and slate: the lowlands (2026-10-07)
 var STRAW_RIDGE = '#a48c4a';   // the straw cap sewn over a thatch ridge (Robin, 2026-10-23: no green turf on the ridge; the sod cap of 2026-10-20 is gone)
 var CFG = { wallH: 40, thick: 5, overhang: 10, roof: 1, seeThrough: 0.12, gable: 'auto', wallM: 1, lean: 0 };   /* (lean: a trial on the Destruction Editor's board; on by default for an hour on 2026-10-14 and taken back, Robin: a wall at an angle might look odd; the build cursor marks the edge instead) */   // lean: how far the foot of a wall that runs north to south stands out from its top, so that its face shows (0: as before, a strip seen from above; tried at 9 in the Destruction Editor, 2026-10-13)   // thatch unless another roof is chosen (Robin, 2026-10-06); walls a storey and a half (2026-10-07); gable: 'auto' (a gable end facing south when the room is as deep as it is wide), 'ns', 'ew'; wallM the gable's material
@@ -1073,7 +1075,7 @@ function drawTower(c, cx, yFoot, ridgeY, m, roof, a) {   // (8) the depth board'
 }
 function drawRoof(c, room, a, C, dy) {
   C = C || CFG; dy = dy || 0;
-  var r = ROOFS[C.roof]; if (!r || !r.col || a <= 0.01) return;
+  var r = ROOFS[C.roof]; if (!r || !r.col || a <= 0.01) return; if (C.roof === 0 && WALLS[C.wallM] && WALLS[C.wallM].north) r = NORTH_TURF;
   r = BuildRoof.aged(r, C.roofAge, C.roof);   /* a roof's age (Colin, AD, 2026-11-10): fresh, weathered or old, by the generator; a tinted copy of the material */
   var kind = C.roof, ov = C.overhang + 1.5 + (kind === 1 ? 2 : 0), up = C.wallH + C.thick * K + 1, wm = WALLS[C.wallM] || WALLS[1];   /* (thatch stands proud of the wall: 2026-10-22) */
   var lineCol = r.line, hl = mix(r.col, '#fff4d0', 0.25), dk = mix(r.col, '#1a1410', 0.3), edgeCol = mix(r.col, '#1a1410', 0.45);

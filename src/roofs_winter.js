@@ -55,12 +55,13 @@
     g.globalCompositeOperation = 'source-over';
     // 3b, 4. the straw showing: scoured along the ridge, slid near the eaves (cut out of the blanket; the roof shows through)
     g.globalCompositeOperation = 'destination-out';
-    var k = 1 + Math.floor(R() * 2);
-    for (i = 0; i < k; i++) { var t = 0.15 + R() * 0.7, lx = ns ? rx + (R() - 0.5) * 6 : W * t, ly = ns ? H * t : ry + (R() - 0.5) * 5, ll = 8 + R() * 14;
+    var bare = Math.max(0, Math.min(1, +info.bare || 0));   // info.bare 0 to 1 (Skuggaby, 2026-11-30): more and wider bare places, the roof showing through the snow; 0 is the recipe as it was
+    var k = 1 + Math.floor(R() * 2) + Math.round(bare * 4);
+    for (i = 0; i < k; i++) { var t = 0.15 + R() * 0.7, lx = ns ? rx + (R() - 0.5) * 6 : W * t, ly = ns ? H * t : ry + (R() - 0.5) * 5, ll = (8 + R() * 14) * (1 + bare * 0.8);
       g.globalAlpha = 0.85; if (ns) g.drawImage(blob(mk), lx - 3, ly - ll / 2, 6, ll); else g.drawImage(blob(mk), lx - ll / 2, ly - 3, ll, 6); }
-    var s2 = 1 + Math.floor(R() * 2);
-    for (i = 0; i < s2; i++) { var px = W * (0.18 + R() * 0.64), py = ns ? H * (0.3 + R() * 0.5) : eave - 10 - R() * 12, rr = 11 + R() * 7, j;
-      if (ns && px < rx) px = rx + (W - rx) * (0.3 + R() * 0.5);   // on the shaded slope, where it slides first
+    var s2 = 1 + Math.floor(R() * 2) + Math.round(bare * 5);
+    for (i = 0; i < s2; i++) { var px = W * (0.18 + R() * 0.64), py = ns ? H * (0.3 + R() * 0.5) : eave - 10 - R() * 12, rr = (11 + R() * 7) * (1 + bare * 0.5), j;
+      if (ns && px < rx && !(bare && i % 2)) px = rx + (W - rx) * (0.3 + R() * 0.5);   // on the shaded slope, where it slides first
       for (j = 0; j < 7; j++) { g.globalAlpha = 1; g.beginPath(); g.ellipse(px + (R() - 0.5) * rr * 1.4, py + (R() - 0.5) * rr * 0.6, rr * (0.45 + R() * 0.5), rr * (0.3 + R() * 0.3), 0, 0, 7); g.fill(); } }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     // 5, 6. lay it: the cold ink edge, the lip's shadow and the lip, the blanket, the icicles
