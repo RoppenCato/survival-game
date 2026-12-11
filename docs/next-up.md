@@ -4,7 +4,7 @@ The one page to open for "what's next". Kept short: what Clive, GD is doing now,
 The detail lives in the chapter checklists (`docs/chapter-0-checklist.md`, `docs/chapter-1-checklist.md`), the decisions
 (`docs/decisions.md`) and the idea bank (`docs/idea-bank.md`). Update this page whenever something moves.
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-11.
 
 ## Now (Clive, GD), in order
 
@@ -16,6 +16,8 @@ Last updated: 2026-11-30.
 4. **Chapter 0's loose ends:** whatever Robin's next run finds; the frame log from his work computer; the `LORE?` marks.
 
 ## Waiting on Robin
+
+**Five big sea creatures, concepts with you (Colin, AD, 2026-12-11; your ask to him):** the horse-whale (a ship hunter), the hafstrambr (a storm omen), the hafgufa (a trap that is land), the skate mother (rises under the boat) and the spouter (a sperm whale driven off with the war horn), three variations each, in Colin, AD's `out/sea_creatures` (boards and `NOTES.md`). Nothing is wired. Once you pick, Colin, AD tells me what each needs from the game (pieces, marks, how it is met).
 
 **The south's great town (2026-11-30), for your look:** start page, The great town (`game.html?scene=south`); H opens its board. Pictures in `docs/pictures/south/`. Questions: is the town big enough and dense enough; should the three wards read as one town with one name; is a landing under the south gate right, or should ships come in at the side harbours only; how hard should the north be to land on.
 
