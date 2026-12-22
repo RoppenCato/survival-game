@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skargard's look over time</title>
+<meta name="claude:search" content="A picture timeline of the Viking survival game Skargard, from its first import on 4 October 2026 to 8 December 2026. Sixteen dated screenshots in order, each with its timestamp and what changed in the look. Step through with the arrows or the filmstrip. A dark page, a progress gallery or changelog in pictures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* One visual world, dark by choice: the pictures sit on the game's own brown-black ink, the accent is its lantern amber.
+   Layout: a large viewer, its stamp and words beside or under it, a filmstrip in true order with the days between steps. */
+:root {
+  color-scheme: dark;
+  --ink: #15120e;
+  --board: #211c15;
+  --edge: #3a3226;
+  --bone: #e9dfc8;
+  --dim: #a2957c;
+  --amber: #ffba68;
+  --display: "Alegreya", Georgia, "Times New Roman", serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--ink); color: var(--bone); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 22px 20px 34px; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.1; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--dim); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+.frame { position: relative; background: #000; border: 1px solid var(--edge); border-radius: 4px; overflow: hidden; aspect-ratio: 8 / 5; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.nav { position: absolute; top: 0; bottom: 0; width: 15%; min-width: 54px; border: 0; padding: 0; background: transparent; color: var(--bone); cursor: pointer; display: flex; align-items: center; }
+.nav span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(21, 18, 14, 0.72); border: 1px solid var(--edge); font-size: 22px; line-height: 1; transition: background 0.15s, color 0.15s; }
+.nav:hover span, .nav:focus-visible span { background: var(--amber); color: var(--ink); }
+.nav:focus-visible { outline: none; }
+.nav:disabled { opacity: 0.25; cursor: default; }
+.nav:disabled:hover span { background: rgba(21, 18, 14, 0.72); color: var(--bone); }
+#prev { left: 0; justify-content: flex-start; padding-left: 12px; }
+#next { right: 0; justify-content: flex-end; padding-right: 12px; }
+.words { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.count { color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.stamp { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--amber); }
+.stamp small { display: block; font-family: var(--body); font-weight: 500; font-size: 19px; color: var(--bone); margin-top: 4px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 25px; line-height: 1.15; margin: 4px 0 0; text-wrap: balance; }
+#what { margin: 0; max-width: 46ch; }
+.src { margin: 0; color: var(--dim); font-size: 15px; border-top: 1px solid var(--edge); padding-top: 10px; }
+.keys { margin: 0; color: var(--dim); font-size: 15px; }
+kbd { font-family: var(--body); font-size: 13px; border: 1px solid var(--edge); border-radius: 3px; padding: 1px 6px; background: var(--board); color: var(--bone); }
+.strip { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 12px; scrollbar-color: var(--edge) transparent; }
+.gap { flex: 0 0 auto; align-self: center; padding: 0 9px 26px; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
+.gap::before { content: ""; display: block; height: 1px; background: var(--edge); margin-bottom: 4px; min-width: 22px; }
+.thumb { flex: 0 0 auto; width: 152px; scroll-snap-align: center; background: none; border: 0; padding: 0; color: var(--dim); cursor: pointer; text-align: left; font-family: var(--body); }
+.thumb img { display: block; width: 152px; height: 95px; object-fit: cover; border-radius: 3px; border: 2px solid var(--edge); opacity: 0.62; transition: opacity 0.15s, border-color 0.15s; }
+.thumb b { display: block; margin-top: 5px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.thumb:hover img { opacity: 0.9; }
+.thumb:focus-visible { outline: none; }
+.thumb:focus-visible img { border-color: var(--bone); opacity: 1; }
+.thumb[aria-current="true"] img { border-color: var(--amber); opacity: 1; }
+.thumb[aria-current="true"] b { color: var(--amber); }
+@media (max-width: 980px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  #what { max-width: 65ch; }
+  .stamp { font-size: 28px; }
+}
+@media (max-width: 480px) {
+  .wrap { padding: 16px 16px 26px; }
+  h1 { font-size: 25px; }
+  .thumb, .thumb img { width: 124px; }
+  .thumb img { height: 78px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Skargard's look over time</h1>
+    <p>4 October to 8 December 2026, sixteen pictures in the order they happened</p>
+  </header>
+
+  <section class="stage" aria-label="The picture and its date">
+    <div class="frame">
+      <img id="pic" src="00a-2026-10-04-0934-before-the-vikings.jpg" alt="">
+      <button class="nav" id="prev" type="button" aria-label="Earlier picture"><span aria-hidden="true">&#8592;</span></button>
+      <button class="nav" id="next" type="button" aria-label="Later picture"><span aria-hidden="true">&#8594;</span></button>
+    </div>
+    <div class="words" aria-live="polite">
+      <div class="count" id="count">1 of 16 &middot; day 1</div>
+      <div class="stamp"><span id="date">4 October 2026</span><small id="time">09:34</small></div>
+      <h2 id="title">The first import</h2>
+      <p id="what">A dark factory hall with crates and cogs under a hanging lamp. This is the setting from before the Vikings.</p>
+      <p class="src" id="src">Captured from the build of that minute, run again from the project's history.</p>
+      <p class="keys"><kbd>&#8592;</kbd> <kbd>&#8594;</kbd> step through &middot; <kbd>Home</kbd> <kbd>End</kbd> first and last</p>
+    </div>
+  </section>
+
+  <nav class="strip" id="strip" aria-label="All sixteen pictures, with the days between them"></nav>
+</div>
+
+<script>
+var OLD = "Captured from the build of that minute, run again from the project's history.";
+var KEPT = "A picture saved at the time; the stamp is when it was saved.";
+var STEPS = [
+  { f: "00a-2026-10-04-0934-before-the-vikings.jpg", at: "2026-10-04T09:34", t: "The first import", w: "A dark factory hall with crates and cogs under a hanging lamp. This is the setting from before the Vikings.", s: OLD },
+  { f: "00b-2026-10-04-1812-viking-things-in-the-old-look.jpg", at: "2026-10-04T18:12", t: "Viking things arrive", w: "A fire, a bee skep, birches and mushrooms, still drawn in the dark painterly look. The ground meets in square steps and the path is cobbled.", s: OLD },
+  { f: "00c-2026-10-04-1930-converted-bright.jpg", at: "2026-10-04T19:30", t: "Converted to daylight", w: "The same scene 78 minutes later: bright and lush, with the kinds of ground meeting along smooth edges.", s: OLD },
+  { f: "01-2026-10-04-first-day.jpg", at: "2026-10-04T22:38", t: "The first Viking game page", w: "A camp on the shore with a tent, a drying rack, a dragon post and a boat. The first page that is a game and not an editor.", s: OLD },
+  { f: "02-2026-10-06-wreck-on-the-beach.jpg", at: "2026-10-06T23:39", t: "The wreck on the beach", w: "The hero now wakes at a wreck. The ground is softer, the beach is wide and the coast curves.", s: OLD },
+  { f: "03-2026-10-08-ink-and-light.jpg", at: "2026-10-08T23:03", t: "The ink and the light", w: "The day after the art direction was decided: a warm brown-black line, cooler shadows and a muted palette of earth and bone.", s: OLD },
+  { f: "04-2026-10-21-people-from-blender.jpg", at: "2026-10-21T16:38", t: "People from Blender", w: "Characters are modelled in Blender and rendered to sprite sheets. A village's folk stand together with their names over them.", s: KEPT },
+  { f: "05-2026-10-23-autumn.jpg", at: "2026-10-23T13:48", t: "The year: autumn", w: "The seasons come in. The leaves turn red and gold, the ground dries to brown, and a board announces the season.", s: KEPT },
+  { f: "06-2026-10-23-winter.jpg", at: "2026-10-23T15:07", t: "Winter at the steading", w: "Snow on the ground and on the roofs. Arnor stands by the fire at the broken steading.", s: KEPT },
+  { f: "07-2026-10-24-village.jpg", at: "2026-10-24T20:03", t: "A village in depth", w: "Walls have height, roofs sit over them, and every house throws a shadow to the lower right. A timber-framed house joins the log ones.", s: KEPT },
+  { f: "08-2026-11-10-hildsmark.jpg", at: "2026-11-10T16:04", t: "Villages with paths", w: "Hildsmark after the villages' look was reworked: trodden paths, fences in angled runs and a fire at the heart of the place.", s: KEPT },
+  { f: "09-2026-11-30-south-lower-market.jpg", at: "2026-11-30T10:52", t: "The great town's market", w: "Chapter 2's south: a paved market with stalls, carts and animals in the lower ward of the great town.", s: "The town as it stood that morning. This picture was captured again at full size on 8 December." },
+  { f: "10-2026-11-30-south-castle-gate.jpg", at: "2026-11-30T10:52", t: "The jarl's castle gate", w: "The top of the same town: stone walls, two round towers and the guard in the castle's own colours.", s: "The town as it stood that morning. This picture was captured again at full size on 8 December." },
+  { f: "11-2026-11-30-skuggaby-square.jpg", at: "2026-11-30T19:12", t: "Skuggaby, the square", w: "Chapter 2's north: a long blue dusk, amber lanterns, snow in the air, and the house trolls standing with the townsfolk by the fire.", s: KEPT },
+  { f: "12-2026-11-30-skuggaby-from-the-shore.jpg", at: "2026-11-30T19:14", t: "Skuggaby from the fjord", w: "The town seen from the water: tarred walls under snow roofs, a carved lane mouth and lanterns along the eaves.", s: KEPT },
+  { f: "13-2026-12-08-the-start-today.jpg", at: "2026-12-08T13:42", t: "The start today", w: "The hero wakes at the wreck on the starter island, as picture 5 did two months earlier. Painted ground, a deeper sea and the carved wooden interface.", s: "Captured on 8 December from the current build." }
+];
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function parts(at) { var m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(at); return { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] }; }
+function dayNo(p) { return Math.round((Date.UTC(p.y, p.mo - 1, p.d) - Date.UTC(2026, 9, 4)) / 864e5) + 1; }
+function mins(p) { return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) / 6e4; }
+function gapText(a, b) {
+  var m = mins(b) - mins(a), days = dayNo(b) - dayNo(a);
+  if (days >= 1) return "+" + days + (days === 1 ? " day" : " days");
+  if (m >= 60) { var h = Math.floor(m / 60), r = m % 60; return "+" + h + " h" + (r ? " " + r + " min" : ""); }
+  if (m > 0) return "+" + m + " min";
+  return "same hour";
+}
+function el(id) { return document.getElementById(id); }
+var strip = el("strip"), thumbs = [], cur = 0;
+STEPS.forEach(function (s, i) {
+  var p = parts(s.at);
+  if (i) { var g = document.createElement("span"); g.className = "gap"; g.textContent = gapText(parts(STEPS[i - 1].at), p); strip.appendChild(g); }
+  var b = document.createElement("button"); b.type = "button"; b.className = "thumb";
+  var im = document.createElement("img"); im.src = s.f; im.alt = s.t; im.loading = "eager"; im.width = 152; im.height = 95;
+  var lab = document.createElement("b"); lab.textContent = p.d + " " + MONTHS[p.mo - 1].slice(0, 3) + " " + String(p.h).padStart(2, "0") + ":" + String(p.mi).padStart(2, "0");
+  b.appendChild(im); b.appendChild(lab);
+  b.addEventListener("click", function () { show(i, true); });
+  strip.appendChild(b); thumbs.push(b);
+});
+function show(i, keepFocus) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  var s = STEPS[cur], p = parts(s.at);
+  el("pic").src = s.f; el("pic").alt = s.t + ": " + s.w;
+  el("count").textContent = (cur + 1) + " of " + STEPS.length + " \u00b7 day " + dayNo(p);
+  el("date").textContent = p.d + " " + MONTHS[p.mo - 1] + " " + p.y;
+  el("time").textContent = String(p.h).padStart(2, "0") + ":" + String(p.mi).padStart(2, "0");
+  el("title").textContent = s.t; el("what").textContent = s.w; el("src").textContent = s.s;
+  el("prev").disabled = cur === 0; el("next").disabled = cur === STEPS.length - 1;
+  thumbs.forEach(function (b, k) { b.setAttribute("aria-current", k === cur ? "true" : "false"); });
+  var t = thumbs[cur], left = t.offsetLeft - strip.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2;
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  strip.scrollTo({ left: left, behavior: calm ? "auto" : "smooth" });
+  if (window.claude && window.claude.hot) window.claude.hot.snapshot(function () { return { cur: cur }; });
+}
+el("prev").addEventListener("click", function () { show(cur - 1); });
+el("next").addEventListener("click", function () { show(cur + 1); });
+addEventListener("keydown", function (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowLeft") { show(cur - 1); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { show(cur + 1); e.preventDefault(); }
+  else if (e.key === "Home") { show(0); e.preventDefault(); }
+  else if (e.key === "End") { show(STEPS.length - 1); e.preventDefault(); }
+});
+addEventListener("claude:export", function (e) {
+  e.detail.setRows("#strip", STEPS.map(function (s) { return { When: s.at.replace("T", " "), Picture: s.t, "What changed": s.w, Source: s.s }; }));
+});
+function start(d) { show(d && d.cur ? d.cur | 0 : 0); }
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+</script>
+</body>
+</html>
