@@ -18,7 +18,7 @@ game's time in half a minute: `node tools/shot.js <folder> "g=at=80,3&yaw=-1.4&h
 
 ## Chapter 0, playable (Robin, 2026-12-26: "Dont stop until you feel the starter island (chapter 0) is fully playable and able to complete")
 The chain is the 2D game's own, in Arnor's words and the book's pages from the lore (`src/play.js`, `CHAIN`): wake at the wreck, tools by hand,
-Arnor, his house mended (four walls, six stretches of roof), a boar to the butcher's table and over the fire, the bow at the bench, a deer and its
+Arnor, his house mended (four walls, and the roof laid piece by piece), a boar to the butcher's table and over the fire, the bow at the bench, a deer and its
 roast, the night in his straw bed, his boat by morning, and the row east. There the 3D trial ends with a card, and he can go back to the island.
 - `play.js` the bag, making, quests, E, sleep, food, falling, the save (`localStorage`); `gather.js` picking up, felling, quarrying; `fight.js`
   blows, guard, bow, carrying, butchering; `beasts.js` boar and deer; `boat.js`; `ui.js`; `sound.js` (the game's own recorded sounds and music);
@@ -44,13 +44,20 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
 - The undergrowth, the shore's stones, the light of four hours, the ink line at a distance of up to 95 m.
 - The movement (`MOVE` in `src/hero.js`): run 6.1 m/s, sprint 8.4, a jump of 1.3 m and 0.8 s. The game's jog is 3.7 and its sprint 6.1.
 - **Building** (`src/build.js`, the pieces' looks `src/pieces.js` and `tools/sculpt/build.py`; Robin: "more valheim like", then "building feels easy, smooth and
-  snappy", "Pieces needs depth and variation"): B. Thirty-one pieces and the four brushes, on a side of two metres (`KIND`), most of them in two or three
+  snappy", "Pieces needs depth and variation"): B. Forty pieces and the four brushes, on a side of two metres (`KIND`), most of them in two or three
   variants picked by where they stand. **He looks, the piece finds its place** (`aim`): of every corner that would meet a corner, and every way it could be turned,
   the one nearest his line of sight wins, with a nudge for what makes sense (a wall wants a floor's edge under it, a roof a room, a ridge a roof, furniture
   its back to a wall). Left places; held, a row goes on the way it began, a fence bends after his look; the wheel turns; Q takes the same as what he looks at; Shift
   frees; Z undoes; middle takes away, all of it given back; 1 to 6 are the six pieces last used; right opens the board. He turns to the work with a mallet
   in hand. **What holds a piece:** 100 on the ground, less through each piece on the way (`loss`), the ghost shades toward red; at nought it comes
   down. Bushes and flowers give way under a floor (`cover` in `src/things.js`). Kept in the browser (`island3d.built2`).
+- **Roofs** (Robin, 2026-12-26: "In 3D you should build roof pieces (like valheim)"): nothing roofs itself; every roof is laid piece by piece. Thatch at 45 degrees and
+  low (one up for two along), turf at 45, each with an outer corner (a hip) and an inner one (a valley); ridges and gables for both slopes. A corner turns itself to meet the
+  roofs beside it (`meets`), and a roof does not run on down past the wall that bears it. A roof piece may be laid from 13 m off, other pieces from 10.
+  **Arnor's house is mended the same way**: E at a gap or under the rafters takes up the mallet with the right piece; boards go in the four gaps of his walls
+  (`mends` in `src/houses.js`), then 20 pieces of thatch or turf on his bare rafters and 5 of ridge (`FRAME`, `lacks`), about 28 wood and 25 fibre. The
+  next piece comes to hand by itself (`onward` in `src/main.js`). Until he has a bench of his own, boards and thatch go nowhere else, and the finished roof is Arnor's to keep. An older save
+  gets the pieces for the stretches it had. The numbers and the kinds are mine.
 - **Painted ground** (`src/paint.js`; Robin: "i liked the painting to make path feauture"): trodden earth, gravel, moss, and grass to take it back, drawn with
   the button held, the wheel for a wider brush; the grass goes, its edge is trampled, pebbles lie in it. Free. Kept in `island3d.ground`.
 - **The light** (Robin: "Make sure the lighting looks amazing in 3D"; `src/light.js`, `src/shade.js`): a room gets its daylight through its doors and windows, square by square,
@@ -60,6 +67,9 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   press made too early is kept 0.32 s and answered; the next blow, the guard or the dash cuts off the end of the last one; he steps in, to 2.7 m and a bit, and bends to what is
   low; the wooden sword goes in a chain of three, the third harder; held, a heavy one. The blade leaves a pale sweep and a mark where it strikes. A guard raised in the last quarter
   second is a parry and opens the boar for 1.9 s (half again the hurt). The boar (58 health) charges from afar, hooks with its tusks up close, then trots off for room.
+- **Chapter 0 played badly:** `tools/test_wrong.js` after `tools/bot.js` (`window.PART` 1 to 3): he falls at every step, with the mallet up, carrying, talking, swimming; a full bag; no
+  materials; everything in the wrong order; a night without sleep. `tools/test_save.js` (`FILES=1`): the game closed and opened at six points, an older save and a damaged one among them.
+  `tools/test_roof.js` lays Arnor's roof by looking and clicking (25 of 25), `tools/test_corners.js` an L-shaped house with hips and valleys (`window.LOW`, `window.TURF`).
 - **Tests of the feel:** `node tools/shot.js <folder> "bl=at=-24,42&hud=1&run=@tools/test_build.js"` builds a house by looking and clicking (22 of 22 pieces right at the first
   look); `test_build2.js` rows, fences, undo, copy, paint; `test_fight.js` times and reach; `test_fight2.js` parry, block, dash, bow; `test_fight3.js` six whole fights.
 

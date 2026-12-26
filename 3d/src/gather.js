@@ -15,7 +15,8 @@ export function settle() { for (const g of grow) { const e = S.gone[g.id]; if (g
 function set(g, off) { g.off = off; if (g.k === 'bush') { g.q.m.copy(g.m0); if (off) g.q.m.multiply(M.makeScale(0.72, 0.5, 0.72)); } else { hide(g.q, off); if (g.alt) hide(g.alt, !off); } if (!off) g.hp = g.max; if (g.cut) { scene.remove(g.cut); g.cut = null; } }
 const gone = g => { S.gone[g.id] = S.day.n; set(g, true); again(); };
 /* a night's growth: litter and grass and berries by morning, trees and stone only after some days */
-export function regrow() { for (const g of grow) { const e = S.gone[g.id]; if (e == null || g.k === 'wreck') continue; if (S.day.n - e >= (g.k === 'tree' ? 4 : g.k === 'rock' || g.k === 'crag' ? 5 : 1)) delete S.gone[g.id]; } settle(); }
+/* what has had its days comes back, but never while he stands by it */
+export function regrow(p) { for (const g of grow) { const e = S.gone[g.id]; if (e == null || g.k === 'wreck' || p && Math.hypot(g.x - p.x, g.z - p.z) < 14) continue; if (S.day.n - e >= (g.k === 'tree' ? 4 : g.k === 'rock' || g.k === 'crag' ? 5 : 1)) delete S.gone[g.id]; } settle(); }
 const R = { branch: ['Pick up', 'wood', 1, 'firewood'], loose: ['Pick up', 'stone', 1, 'looseStone'], grass: ['Pull the grass', 'fiber', 3, 'grassSheaf'], bush: ['Strip the bush', 'fiber', 3, 'grassSheaf'], berry: ['Pick the berries', 'berries', 3, null], drift: ['Gather the driftwood', 'wood', 2, 'firewood'], wreck: ['Pull a plank loose', 'wood', 3, 'firewood'] };
 const REACH = { wreck: 4.4, bush: 1.75, berry: 1.75, drift: 1.8, crag: 2.4 };
 /* the nearest thing for bare hands before him */

@@ -1,0 +1,22 @@
+(async()=>{const G=I3,B=G.B,P=G.Play,v=G.view,bd=G.bd,h=G.hero,out=[],T=[];G.clock(9);P.S.seen.bench=1;P.S.day.t=9;for(const k of ['wood','stone','fiber'])P.give(k,400);B.clear();while(B.warm());const A0=B.aim;let aT=0,aN=0,aM=0;
+let now='';const slowF=[];const X=window.HX??-24,Z=window.HZ??36,cv=G.R.domElement,f=n=>{for(let i=0;i<n;i++){const t=performance.now();G.frame(1/60);const q=performance.now()-t;T.push(q);if(q>14)slowF.push(q.toFixed(0)+' '+now);}};
+h.p.set(X,G.height(X,Z+6),Z+6);h.yaw=v.yaw=0;v.want=v.dist=v.got=5;f(10);G.building(true);
+// turn the camera until the middle of the screen looks at a place
+const look=(x,y,z)=>{for(let i=0;i<40;i++){f(1);const c=G.cam.position,d=G.cam.getWorldDirection(new c.constructor());const wy=Math.atan2(x-c.x,z-c.z),wp=Math.asin((y-c.y)/Math.hypot(x-c.x,y-c.y,z-c.z)),dy=wy-Math.atan2(d.x,d.z),dp=wp-Math.asin(d.y);v.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*.8;v.pitch-=dp*.8;if(Math.abs(dy)<.002&&Math.abs(dp)<.002)break;}f(2);};
+const click=(b=0)=>{cv.dispatchEvent(new MouseEvent('mousedown',{button:b,bubbles:true}));f(2);dispatchEvent(new MouseEvent('mouseup',{button:b}));f(12);};
+const want=(what,k,at,ex)=>{now=what;G.choose(k);f(1);look(...at);const g=bd.g,n=B.pieces.length;let ok=g&&g.h>0&&Math.hypot(g.x-ex[0],g.y-ex[1],g.z-ex[2])<.25&&(ex[3]==null||Math.abs(Math.sin((g.a-ex[3])/2))<.05||(ex[4]&&Math.abs(Math.sin(g.a-ex[3]))<.05));out.push((ok?'ok ':'!! ')+what+(ok?'':' got '+(g?[g.x-X,g.y-Y,g.z-Z,g.a,g.h].map(q=>q.toFixed(2)).join():'nothing')+' want '+ex.slice(0,4).map((q,i)=>q==null?'':(q-[X,Y,Z,0][i]).toFixed(2)).join()));click();if(B.pieces.length!==n+1)out.push('!! not laid: '+what);return B.pieces[B.pieces.length-1];};
+let Y=0;const H=Math.PI/2,W=2.8;
+{G.choose('floor');const y0=G.height(X,Z)+.7;const at=(x,y,z)=>[X+x*2,y0+y,Z+z*2];const put=(k,x,y,z,a)=>{const p=B.place(k,...at(x,y,z),a);if(!p)out.push('!! no '+k+' '+[x,y,z]);return p;};
+B.place('post',X-1,y0-2.6,Z+1,0);
+for(const [x,z] of [[0,0],[1,0],[0,-1],[1,-1],[0,-2],[1,-2],[0,-3],[1,-3],[2,-2],[3,-2],[2,-3],[3,-3]]){put('found',x,-.16+.16,z,0);}
+const w=(k,x,z,a)=>put(k,x,0,z,a);
+w('door',0,.5,0);w('daub',1,.5,0);for(const z of [0,-1,-2,-3])w(z===-1?'window':'daub',-.5,z,H);for(const z of [0,-1])w('daub',1.5,z,H);w('window',2,-1.5,0);w('daub',3,-1.5,0);w('daub',3.5,-2,H);w('daub',3.5,-3,H);for(const x of [0,1,2,3])w('daub',x,-3.5,0);
+const go=(x,z)=>{const q=at(x,0,z);h.p.set(q[0],G.height(q[0],q[2]),q[2]);h.v.set(0,0,0);f(4);};
+const LOW=window.LOW,T0=window.TURF,k=n=>T0?({roof:'roofT',roofO:'roofTO',roofI:'roofTI'})[n]||n:LOW?({roof:'roofL',roofO:'roofLO',roofI:'roofLI',ridge:'ridgeL',gable:'gableL'})[n]||n:n,R=LOW?1:2;Y=y0;
+f(5);go(-1.5,2.8);
+const lay=(n,x,z,a,fx,fz,two)=>{if(LOW&&z<=-2&&x>0){/* a low roof hides what lies behind it: from the floor within */h.p.set(...at(Math.min(x,2.6)-.4,.05,z+.2));h.drawn=h.p.y;h.v.set(0,0,0);v.want=v.dist=v.got=3;f(6);}else{v.want=5;go(fx,fz);}want(n+' '+x+','+z,k(n),at(x+(window.JX||0),W+R*.5,z),[...at(x,W,z),a,two]);};
+lay('roofO',0,0,-H,-2.5,2.5);lay('roofO',1,0,0,3.4,2.5);await SNAP('hip');lay('roof',0,-1,-H,-3.6,-1);lay('roof',1,-1,H,4,-.2);lay('roofI',1,-2,0,3.2,1);lay('roof',0,-2,-H,-3.6,-2);lay('roof',0,-3,-H,-3.6,-3);lay('roof',2,-2,0,2,1.6);lay('roofO',3,-2,0,6,.5);lay('roofI',1,-3,H,1,-7.2);lay('roof',2,-3,Math.PI,2,-7);lay('roofO',3,-3,H,6.4,-5.6);await SNAP("ell");
+for(const [x,z,a] of [[.5,-1,H],[.5,-2,H],[.5,-3,H],[2,-2.5,0]]){/* from the floor beneath, looking up */h.p.set(...at(x+(a?.35:0),.05,z+(a?0:.35)));h.drawn=h.p.y;h.v.set(0,0,0);v.want=v.dist=v.got=3;f(6);want('ridge '+x+','+z,k('ridge'),at(x,W+R,z),[...at(x,W+R,z),a,1]);}
+go(1,-7);want('gable','gable'===k('gable')?'gable':k('gable'),at(-.1,W+.4*R/2,-3.5),[...at(0,W,-3.5)]);want('gable 2',k('gable'),at(1.1,W+.4*R/2,-3.5),[...at(1,W,-3.5)]);
+G.building(false);go(4.6,3.2);v.want=v.dist=v.got=9;look(...at(1.2,2.6,-1.5));await SNAP('whole');go(-2.6,2.6);v.want=v.dist=v.got=9;look(...at(1,2.6,-1.5));await SNAP('left');h.p.set(...at(.6,.05,-1.4));h.drawn=h.p.y;v.y=null;v.want=v.dist=v.got=3;v.yaw=1.9;v.pitch=-.35;f(20);await SNAP('in');v.want=v.dist=v.got=5;}
+return JSON.stringify({out,held:[...new Set(B.pieces.map(p=>p.k+' '+Math.round(p.h)))].filter(s=>/roof|ridge/.test(s)),slow:slowF.slice(0,8)});})()
