@@ -11,17 +11,27 @@ it is one page of its own, `dist/island3d.html`, which opens from disk with a do
 ## What is the game's own
 - The coast, the painted ground, every tree, bush, rock, grave, wall, floor and thing: `data/world-raw.json`, a dump of the real game's
   world. The islands round it are the game's sea chart.
-- The set pieces are the studio's meshes, the ones the game's pictures were rendered from (`tools/export_props.py` runs each builder
-  and takes the mesh in place of the picture); the hero in his rags with his clips, Arnor's rig, the deer and the boar
-  (`tools/export_figure.py`). The music and `src/ambient.js` are the game's.
+- The clips' skeleton (the kit's rig), the deer's and the boar's rigs, the music and `src/ambient.js`.
 
 ## What is mine, to judge
+- **Every model** (`tools/sculpt/`, Blender in the background, distance fields into meshes with painted colour): the hero in his rags, Arnor after
+  his portrait, the deer, the boar, the trees, stones, plants, gear and house parts. Each was reviewed by an agent and reworked (Robin's order).
+  Build: `blender -b --factory-startup -P tools/sculpt/<x>.py -- <out>`; look: `node tools/look.js`.
 - Every height: the game is flat. Hills to about seven metres, a level shelf for the steading, a lookout knoll in the north-west.
 - The trees at twice their drawn size (10 to 13 m): at 5 to 6 m they are a hedge at eye height.
-- The houses, raised from the floor plan in code (`src/houses.js`), the roof's height among them; the undergrowth, the shore's stones.
-- The light of four hours, the colours a little warmer and quieter than the small pictures', the ink line at a distance of up to 95 m.
+- **The houses' scale** (Robin: "The houses will need to have a better scale"): drawn in across to 0.72 (`HS` in `src/land.js`), so 6.5 by 9 m with
+  walls of 2.15 m and a door a man fills; everything in and beside them moves with them (`sit`).
+- The undergrowth, the shore's stones, the light of four hours, the ink line at a distance of up to 95 m.
 - The movement (`MOVE` in `src/hero.js`): run 6.1 m/s, sprint 8.4, a jump of 1.3 m and 0.8 s. The game's jog is 3.7 and its sprint 6.1.
-- Arnor is the village folk's body with an apron and grey hair, a stand-in.
+- **Building** (`src/build.js`; Robin: "the building system should probably be more valheim like"): B. Twenty-four pieces on a side of two metres
+  (`KIND`), a ghost where he looks, corners that take hold of corners, turned by an eighth of a half turn, free with Shift. **What holds a piece:**
+  100 on the ground, less through each piece on the way (`loss`), the ghost's colour from green to red; at nought it comes down. Doors open (F),
+  floors, stairs and roofs carry him, walls stop him, no grass grows on a laid floor. Free of cost; kept in the browser (`island3d.built`).
+  `tools/demo_house.js` lays a small house for a picture.
+
+## How it draws fast enough
+Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. 5 to 7 ms a frame at
+3440 by 1440 on Robin's machine. The data is packed with gzip into the page.
 
 ## Not here
-Gathering, building, fighting, the bag, saving, weather, seasons, the boat. No swimming clip: he wades and treads water.
+Gathering, fighting, the bag, weather, seasons, the boat.

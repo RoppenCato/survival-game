@@ -20,6 +20,10 @@ const E1 = blur(Float32Array.from(E), J.n, J.n, 1), Ef = new Float32Array(N * N)
 for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = X0 + i * STEP, z = Z0 + j * STEP; Ef[j * N + i] = bil(E1, J.n, J.n, i * STEP / 1.5 - 0.5, j * STEP / 1.5 - 0.5) + (fbm(x / 7, z / 7, 5) - 0.5) * 130; }
 blur(Ef, N, N, 4);
 const FLAT = [{ x: -9, z: 17, a: 25, b: 46, h: 3.1 }];
+/* the houses' scale: the game's tiles make them half as wide again as houses were, so each keeps its length and is drawn in across it (Robin,
+   2026-12-26: "the houses will need to have a better scale"); what stands in them and along their walls moves with them */
+export const HS = 0.72, HW = 4.5 * HS, HALL = [12.75 - 5.25 * HS, 12.75 + 5.25 * HS];
+export function sit(x, z) { if (x > -24.7 && x < -8.4 && z > 6.9 && z < 18.6) return [x, 12.75 + (z - 12.75) * HS]; if (z > 7 && z < 29) { if (Math.abs(x) < 4.61) return [x * HS, z]; if (Math.abs(x) < 6.2) return [x - Math.sign(x) * (4.5 - HW), z]; } return [x, z]; }
 export const KNOLL = { x: -46, z: -44, r: 21, h: 11.5 };
 const Hm = new Float32Array(N * N);
 for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -41,4 +45,4 @@ export function coast(x, z) { return inNear(x, z) ? bil(Ef, N, N, (x - X0) / STE
 export function normal(x, z, out) { const d = 0.4, a = height(x + d, z) - height(x - d, z), b = height(x, z + d) - height(x, z - d); return out.set(-a, 2 * d, -b).normalize(); }
 /* the painted ground as weights, four to a tile: r earth, g gravel, b ash and soot, a the woods' moss */
 export const PG = J.G;
-export function splat() { const n = PG * PG, L = [0, 1, 2, 3].map(() => new Float32Array(n)), o = new Uint8Array(n * 4); for (let k = 0; k < n; k++) { const v = PAINT[k], gx = (k % PG) >> 2, gy = (k / PG | 0) >> 2, w = GRID[gy * J.n + gx]; if (v === 2) L[0][k] = 1; if (v === 1) L[1][k] = 1; if (v === 7 || v === 8) L[2][k] = v === 8 ? 1 : 0.85; if (v === 3) L[3][k] = 1; else if (w === 3) L[3][k] = 0.55; const x = X0 + (k % PG + 0.5) * SPAN / PG, z = Z0 + ((k / PG | 0) + 0.5) * SPAN / PG; if (x > -23.6 && x < -9.4 && z > 7.9 && z < 17.6) { L[0][k] = L[1][k] = L[3][k] = 0; L[2][k] = 0.9; } } L.forEach((A, i) => { blur(A, PG, PG, i === 3 ? 6 : 2); for (let k = 0; k < n; k++) o[k * 4 + i] = Math.round(A[k] * 255); }); return o; }
+export function splat() { const n = PG * PG, L = [0, 1, 2, 3].map(() => new Float32Array(n)), o = new Uint8Array(n * 4); for (let k = 0; k < n; k++) { const v = PAINT[k], gx = (k % PG) >> 2, gy = (k / PG | 0) >> 2, w = GRID[gy * J.n + gx]; if (v === 2) L[0][k] = 1; if (v === 1) L[1][k] = 1; if (v === 7 || v === 8) L[2][k] = v === 8 ? 1 : 0.85; if (v === 3) L[3][k] = 1; else if (w === 3) L[3][k] = 0.55; const x = X0 + (k % PG + 0.5) * SPAN / PG, z = Z0 + ((k / PG | 0) + 0.5) * SPAN / PG; if (x > -24.6 && x < -8.4 && z > 7 && z < 18.4) { const ash = x > -23.6 && x < -9.4 && z > HALL[0] + 0.4 && z < HALL[1] - 0.4; if (ash || z < HALL[0] || z > HALL[1]) L[0][k] = L[1][k] = L[3][k] = 0; L[2][k] = ash ? 0.9 : 0; } } L.forEach((A, i) => { blur(A, PG, PG, i === 3 ? 6 : 2); for (let k = 0; k < n; k++) o[k * 4 + i] = Math.round(A[k] * 255); }); return o; }
