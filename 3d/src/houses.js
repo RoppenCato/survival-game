@@ -35,7 +35,7 @@ function gables(h, Z, cx, hw, g, slope, ridge, ov, far = 0.80) { const x0 = cx -
       for (const s of [-1, 1]) { const y = x => g + ridge - Math.abs(x) * slope + 0.01, top = V(cx - s * 0.75, g + ridge + 0.75 * slope + 0.01, z + out * far), low = V(cx + s * (hw + ov + 0.10), y(hw + ov + 0.10), z + out * far); h.plank(top, low, 0.36, 0.075, V(0, 0, out), [0.72, 0.66, 0.60]); } } }
 export const walls = [];      /* what stops a man and the camera: a stretch from a to b, how thick, how high */
 export const rooms = [];      /* a roofed room: x0 x1 z0 z1, its ceiling */
-/* what the hero mends of Arnor's house: the four stretches of wall that are gone; the roof he lays piece by piece upon its bones (BONES; src/build.js). `old` is what stands there
+/* what the hero mends of Arnor's house: the five stretches of wall that are gone (as in the flat game: houseGaps); the roof he lays piece by piece upon its bones (BONES; src/build.js). `old` is what stands there
    until then, `neu` what he puts up; `x, y, z` the middle of it, `out` the way it faces, `w` what stops a man once it stands */
 export const mends = []; export function mended(i, on) { const m = mends[i]; if (m.on === on) return; m.on = on; m.neu.visible = on; if (m.old) m.old.visible = !on; if (on) walls.push(...m.w); else for (const q of m.w) { const k = walls.indexOf(q); if (k >= 0) walls.splice(k, 1); } }
 /* the roof whole: then it is a room */
@@ -44,13 +44,13 @@ export function roofed(on) { const k = rooms.indexOf(ARNORS); if (on && k < 0) r
 export let BONES = null;
 let ARNORS = null;
 export function build(mat) {
-  const main = new Heap(), R = main.R, New = Array.from({ length: 4 }, () => new Heap()), Old = Array.from({ length: 4 }, () => new Heap()); let h = main; const X = tx => (tx - CX) * 1.5, Z = ty => (ty - CY) * 1.5;
+  const main = new Heap(), R = main.R, New = Array.from({ length: 5 }, () => new Heap()), Old = Array.from({ length: 5 }, () => new Heap()); let h = main; const X = tx => (tx - CX) * 1.5, Z = ty => (ty - CY) * 1.5;
   const PT = (tx, ty) => { const [x, z] = sit(X(tx), Z(ty)); return V(x, 0, z); }, runs = [];
   const collect = (T, horiz) => { const keys = Object.keys(T).map(k => k.split(',').map(Number)).sort((a, b) => horiz ? a[1] - b[1] || a[0] - b[0] : a[0] - b[0] || a[1] - b[1]); let cur = null;
     for (const [x, y] of keys) { const o = T[x + ',' + y], plain = o.t === 'wall' && !o.breach && !o.dmg, key = o.t + o.m + (o.burnt ? 'b' : '') + (o.scorch ? 's' : ''), u = horiz ? x : y, w = horiz ? y : x; if (cur && plain && cur.plain && cur.key === key && cur.w === w && cur.u1 === u) cur.u1 = u + 1; else runs.push(cur = { plain, key, o, w, u0: u, u1: u + 1, horiz }); } };
   collect(J.H, true); collect(J.V, false);
-  /* Arnor's house: the four stretches that are gone, and the broken ones beside each, which are made whole with it */
-  const GAP = [[0, false, 1173, 1613], [1, false, 1179, 1613], [2, true, 1174, 1616], [3, true, 1175, 1616]], BY = { 'v1173,1611': 0, 'v1173,1614': 0, 'v1179,1614': 1, 'v1179,1615': 1, 'h1178,1616': 3 }, todo = [];
+  /* Arnor's house: the five stretches that are gone, and the broken ones beside each, which are made whole with it */
+  const GAP = [[0, false, 1173, 1613], [1, false, 1179, 1613], [2, true, 1174, 1616], [3, true, 1175, 1616], [4, false, 1173, 1610]], BY = { 'v1173,1611': 4, 'v1173,1614': 0, 'v1179,1614': 1, 'v1179,1615': 1, 'h1178,1616': 3 }, todo = [];
   for (const r of runs) { const k = BY[(r.horiz ? 'h' + r.u0 + ',' + r.w : 'v' + r.w + ',' + r.u0)]; if (k == null) { todo.push([r, main]); continue; } todo.push([r, Old[k]]); todo.push([{ ...r, o: { t: r.o.t, m: 1 }, again: true }, New[k]]); }
   for (const [k, horiz, x, y] of GAP) todo.push([{ o: { t: 'wall', m: 1 }, plain: true, horiz, w: horiz ? y : x, u0: horiz ? x : y, u1: (horiz ? x : y) + 1, gap: k }, New[k]]);
   /* how near the fire a log lay: black by the burnt stretches and toward the wall's top */

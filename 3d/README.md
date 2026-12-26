@@ -18,7 +18,7 @@ game's time in half a minute: `node tools/shot.js <folder> "g=at=80,3&yaw=-1.4&h
 
 ## Chapter 0, playable (Robin, 2026-12-26: "Dont stop until you feel the starter island (chapter 0) is fully playable and able to complete")
 The chain is the 2D game's own, in Arnor's words and the book's pages from the lore (`src/play.js`, `CHAIN`): wake at the wreck, tools by hand,
-Arnor, his house mended (four walls, and the roof laid piece by piece), a boar to the butcher's table and over the fire, the bow at the bench, a deer and its
+Arnor, his house mended (five walls, and the roof laid piece by piece), a boar to the butcher's table and over the fire, the bow at the bench, a deer and its
 roast, the night in his straw bed, his boat by morning, and the row east. There the 3D trial ends with a card, and he can go back to the island.
 - `play.js` the bag, making, quests, E, sleep, food, falling, the save (`localStorage`); `gather.js` picking up, felling, quarrying; `fight.js`
   blows, guard, bow, carrying, butchering; `beasts.js` boar and deer; `boat.js`; `ui.js`; `sound.js` (the game's own recorded sounds and music);
@@ -55,7 +55,7 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
 - **Roofs** (Robin, 2026-12-26: "In 3D you should build roof pieces (like valheim)"): nothing roofs itself; every roof is laid piece by piece. Thatch at 45 degrees and
   low (one up for two along), turf at 45, each with an outer corner (a hip) and an inner one (a valley); ridges and gables for both slopes. A corner turns itself to meet the
   roofs beside it (`meets`), and a roof does not run on down past the wall that bears it. A roof piece may be laid from 13 m off, other pieces from 10.
-  **Arnor's house is mended the same way**: E at a gap or under the rafters takes up the mallet with the right piece; boards go in the four gaps of his walls
+  **Arnor's house is mended the same way**: E at a gap or under the rafters takes up the mallet with the right piece; boards go in the five gaps of his walls
   (`mends` in `src/houses.js`), then 20 pieces of thatch or turf on his bare rafters and 5 of ridge (`FRAME`, `lacks`), about 28 wood and 25 fibre. The
   next piece comes to hand by itself (`onward` in `src/main.js`). Until he has a bench of his own, boards and thatch go nowhere else, and the finished roof is Arnor's to keep. An older save
   gets the pieces for the stretches it had. The numbers and the kinds are mine.
@@ -91,6 +91,20 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   through the pit and slow to follow. They never blink; they flare in the maw. It is only seen: no hurt, no fight, no steering of the ship, no
   sound of its own (a sound needs a reference Robin likes).
 - **Arnor's bench** by the wall of the house he mends, so that his hammer strikes something.
+
+### The physics (Robin, 2026-12-26: "Make sure all the physics feel good"; every number mine)
+
+- **The water** (`src/waves.js`): one sum of waves for the picture and for the game, so what he sees is what he and the boat lie in: four swells that die in the
+  shallows, and shore waves every 4.6 s that break, run up the sand and drain; the sand is wet where they reach. He wades, swims with the waves and goes under when he
+  falls in from a height. Footprints in the sand are washed out.
+- **The boat** (`src/boat.js`): floats on four points (heaves, pitches, rolls), has weight (1 m/s after 0.4 s, glides 7.5 m with the oars up), runs up on the sand and backs
+  off it. Rowing only: chapter 0 has no sail.
+- **Trees** (`src/gather.js`): fall as a weight on a hinge (about 2.4 s), shake what they brush, shove him aside without hurting him, hurt beasts; the trunk lies as three
+  lengths where it fell. Lengths roll, knock together, can be stood on, float and are washed ashore. On a hill steeper than 1 in 3 they may roll far.
+- **The fight**: a boar's charge takes him off his feet, and he drops what he carries; a boar that charges a tree shakes it and bounces back; beasts rock under a blow and slide
+  when they die. An arrow is stopped by trunks and walls all the way from his chest, shivers where it sticks, and splashes in water.
+- **Building**: a piece with nothing under it tips, falls, strikes, breaks, and its materials come back to him.
+- **Measured:** `tools/test_phys.js` (trees, trunks), `tools/test_water.js` (shore, swimmer, boat).
 
 ## How it draws fast enough
 Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. about 7.5 ms a frame (132 a second) at
