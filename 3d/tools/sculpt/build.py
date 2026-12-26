@@ -317,33 +317,32 @@ if want('rail'):
         else: L += [timber((x, 0, .12), (x, 0, .94), .05, .05, c=['#a57a48']) for x in (-.88, -.36, -.12, .12, .36, .88)] + knot((-.52, -.069, .965), (.52, -.069, .965), .075, (0, -1, 0), wave=.2)
         out('bRail_%d' % (v + 1), L, ground=None)
 def stone(c, r, moss=0.0, sides=9, rows=6, sq=4.5): return cobble(c, r, None, ROCK, sides, rows, sq, moss=moss)
+if want('found') or want('stoneW'): from logs import ashlar, rubble
 if want('found'):
     for v in range(3):
-        r = np.random.RandomState(440 + v); L = [board((-.88, 0, -.5), (.88, 0, -.5), 1.76, .86, (0, 0, 1), ['#3d3833'], None, 1, end='#3d3833')]
-        for s, turn in ((0, 0), (1, math.pi / 2), (2, math.pi), (3, -math.pi / 2)):
-            m = rot(0, 0, turn); z = -1.02
-            for row, h in enumerate((.36, .34, .32)):
-                for a, b in widths(-.99, .99, (3, 4, 3)[row] if (row + s + v) % 2 else (4, 3, 4)[row], 450 + v * 20 + s * 5 + row, .28): q = stone((0, 0, 0), ((b - a) / 2 * 1.06, .15, h / 2 * 1.07), .55 if row == 2 else .25); q.p = q.p + V((a + b) / 2, -.845 + r.uniform(-.012, .012), z + h / 2); q.p = q.p @ m.T; q.normals(); L.append(q)
-                z += h
-        for i, (a, b) in enumerate(widths(-.80, .80, 3, 470 + v, .2)):
-            for j, (c, d) in enumerate(widths(-.80, .80, 3, 475 + v * 3 + i, .25)): L.append(stone((0, 0, 0), ((b - a) / 2 * 1.06, (d - c) / 2 * 1.06, .09), .3)); L[-1].p = L[-1].p + V((a + b) / 2, (c + d) / 2, -.10)
+        r = np.random.RandomState(440 + v); L = [board((-.84, 0, -.52), (.84, 0, -.52), 1.68, .84, (0, 0, 1), ['#332e2a'], None, 1, end='#332e2a')]
+        for s in range(4):                 # each side takes one corner, so the corners are bonded
+            m = rot(0, 0, s * math.pi / 2)
+            for i, (a, b, c, d) in enumerate(rubble(-.985, .69, -1.02, -.005, 450 + v * 20 + s)):
+                q = ashlar((0, 0, 0), ((b - a) / 2 * 1.03, .155, (d - c) / 2 * 1.03), 4500 + v * 400 + s * 60 + i, ROCK, 4 if (b - a) * (d - c) > .062 else 3, .5 if d > -.05 else 0, 3, back=(0, 1, 0) if d < -.05 else None); q.p = (q.p + V((a + b) / 2, -.835 + r.uniform(-.014, .014), (c + d) / 2)) @ m.T; q.normals(); L.append(q)
+        for i, (a, b, c, d) in enumerate(rubble(-.70, .70, -.70, .70, 470 + v, .20, .07, .24)): L.append(ashlar(((a + b) / 2, (c + d) / 2, -.09), ((b - a) / 2 * 1.02, (d - c) / 2 * 1.02, .085), 7000 + v * 60 + i, ROCK, 3, .25, 3, back=(0, 0, -1)))
         q = join(L); q.p[:, 2] = np.where(q.p[:, 2] > -.045, -.045 + (q.p[:, 2] + .045) * .25, q.p[:, 2]); q.p[:, 2] = np.minimum(q.p[:, 2], -.022); q.normals(); out('bFound_%d' % (v + 1), q, .035, .8, None)
 if want('stoneW'):
     for v in range(3):
-        r = np.random.RandomState(480 + v); L = []; z = -.08; hs = (.27, .23, .22, .19)
-        for row, h in enumerate(hs):
-            for s in (-1, 1): L += [stone((x := (a + b) / 2, s * (.135 - row * .012), z + h / 2 + r.uniform(-.01, .01)), ((b - a) / 2 * 1.06, .135, h / 2 * 1.10), .5 if row == 3 else .2, 8, 5) for a, b in widths(-1.0, 1.0, 5 + (row + v + (s > 0)) % 2, 490 + v * 30 + row * 3 + s, .30)]
-            z += h * .97
-        L += [stone(((a + b) / 2, r.uniform(-.02, .02), z + .055), ((b - a) / 2 * 1.05, .22 + r.uniform(-.02, .03), .075), .5, 9, 6) for a, b in widths(-1.0, 1.0, 4 + v % 2, 530 + v, .3)]; out('bStoneW_%d' % (v + 1), L, .03, .8)
+        r = np.random.RandomState(480 + v); L = [board((-.97, 0, .34), (.97, 0, .34), .20, .72, (0, 0, 1), ['#332e2a'], None, 1, end='#332e2a')]
+        for s in (-1, 1): L += [ashlar(((a + b) / 2, s * (.130 - .035 * (c + d) / 2), (c + d) / 2), ((b - a) / 2 * 1.03, .135, (d - c) / 2 * 1.03), 8000 + v * 200 + (s > 0) * 70 + i, ROCK, 4 if (b - a) * (d - c) > .055 else 3, .35, 3, back=(0, -s, 0) if -.8 < a and b < .8 else None) for i, (a, b, c, d) in enumerate(rubble(-1.0, 1.0, -.08, .80, 490 + v * 9 + s, .10))]
+        L += [ashlar(((a + b) / 2, r.uniform(-.015, .015), .845 + r.uniform(-.008, .008)), ((b - a) / 2 * 1.02, .215 + r.uniform(-.02, .03), .068), 9000 + v * 20 + i, ROCK, 5, .6, 4) for i, (a, b) in enumerate(widths(-1.0, 1.0, 4 + v % 2, 530 + v, .35))]; out('bStoneW_%d' % (v + 1), L, .03, .8)
 if want('torch'):
     L = [timber((0, 0, -.30), (0, 0, 1.34), .085, .085, ch=.020)] + band(V(0, 0, 1.02), (0, 0, 1), .085, (0, -1, 0)) + [timber((0, 0, .02), (s * .20 * c, s * .20 * d, -.05), .06, .05, (0, 0, 1)) for s in (-1, 1) for c, d in ((1, 0), (0, 1))]
     L += [tube([V(math.cos(a) * .045, math.sin(a) * .045, 1.24), V(math.cos(a) * .06, math.sin(a) * .06, 1.36), V(math.cos(a) * .125, math.sin(a) * .125, 1.46), V(math.cos(a) * .145, math.sin(a) * .145, 1.60), V(math.cos(a) * .175, math.sin(a) * .175, 1.66)], [.012, .011, .009], 5, 9, hx(IR) * 1.1) for a in np.arange(6) / 6 * 6.283] + [lathe([(q, z - .012), (q + .010, z - .010), (q + .010, z + .010), (q, z + .012)], 16, IR) for q, z in ((.044, 1.27), (.128, 1.48), (.146, 1.60))]
     r = np.random.RandomState(7); L += [log((math.cos(a) * .09, math.sin(a) * .09, 1.44), (-math.cos(a) * .05, -math.sin(a) * .05, 1.63), .030, .026, CH, None, 7, 3, .1, end='#4a3a2e') for a in (0, 1.3, 2.5, 3.8, 5.1)] + [ball((0, 0, 1.47), (.10, .10, .05), 3, hx('#2b2320'), 9, 5)]; out('bTorch_1', L, .018)
 if want('seat'):
     for v in range(2): L = [timber((-.72, 0, .445), (.72, 0, .445), .33, .075, (0, 0, 1), PINE, .018, seg=8)] + [log((x * .50, y * .09, .43), (x * .60, y * .15, 0), .034, .028, OAK, None, 8, 3, .04, end=ENDW) for x in (-1, 1) for y in (-1, 1)] + [stud((x * .505, y * .094, .474), (0, 0, 1), .030, .0125, '#caa678') for x in (-1, 1) for y in (-1, 1)] + ([timber((-.52, 0, .20), (.52, 0, .20), .05, .04)] + [timber((s * .55, -.12, .20), (s * .55, .12, .20), .05, .04, seg=2) for s in (-1, 1)] if v else knot((-.6, -.166, .445), (.6, -.166, .445), .06, (0, -1, 0), wave=.2)); out('bSeat_%d' % (v + 1), L, .02)
-if want('mallet'):     # a carpenter's: gripped at nought like the stone axe, its block across the top, a face toward +x
-    c, s_ = '#cbb48c', '#a98d64'; b = timber((-.105, 0, .275), (.105, 0, .275), .098, .088, (0, 1, 0), [c], .012, 9001, 8, 1.2); d = np.abs(b.p[:, 0]) / .105; r = np.hypot(b.p[:, 1] / .05, (b.p[:, 2] - .275) / .05); b.c = lerp(b.c, hx('#a98a62') * (.85 + .35 * noise(b.p[:, 1] * 60, b.p[:, 2] * 60))[:, None], (ss(.96, 1, d) * .75)[:, None]); b.p[:, 2] = .275 + (b.p[:, 2] - .275) * (1 + .10 * d ** 2); b.p[:, 1] *= 1 + .08 * d ** 2
-    h = tube([V(0, 0, -.15), V(.002, 0, -.05), V(0, 0, .08), V(-.001, 0, .22), V(0, 0, .338)], [.0195, .0165, .0155, .0165, .017], 9, 14, lambda q, A, p: np.array([hx('#a98356')]) * (.82 + .30 * noise(np.cos(A) * 2, np.sin(A) * 2, q * 5) - .10 * ss(.55, .15, q))[:, None], lambda q, A: .05 * np.cos(2 * A), cap=True)
-    w = timber((-.013, 0, .3385), (.013, 0, .3385), .006, .010, (0, 0, 1), ['#6b4f33'], .001, 9002, 1, 0); ring = [tube([V(math.cos(a) * .0175, math.sin(a) * .0175, z) for a in np.linspace(0, 6.283, 11)], [.0032], 4, 10, hx('#7a5c3c')) for z in (-.045, -.036)]
-    out('mallet', [b, h, w] + ring, .008, .6, None)
+if want('mallet'):     # a carpenter's: gripped at nought like the stone axe, its block across the top, a face toward +x; beech, its faces bruised, a wedge in the haft's head
+    from logs import cells; nx, ns = 22, 28; X = np.concatenate([[-.108, -.1065], np.linspace(-.100, .100, nx), [.1065, .108]]); A = np.arange(ns) / ns * 6.2832; ca, sa = np.cos(A), np.sin(A); q = (np.abs(ca) ** 7 + np.abs(sa) ** 7) ** (-1 / 7); Y, Z = ca * q, sa * q; P, C = [], []
+    for i, x in enumerate(X): d = abs(x) / .108; e = .955 if i in (0, len(X) - 1) else 1; bump = .05 * ss(.78, 1, d) * noise(ca * 3 + x * 9, sa * 3, 2) + .012 * (noise(Y * 9, Z * 9, x * 12) - .5); hy, hz = (.043 + .0035 * d ** 2) * e, (.050 + .0050 * d ** 2) * e; P.append(np.stack([np.full(ns, x), Y * hy * (1 + bump), .275 + Z * hz * (1 + bump)], 1)); g = noise(Y * 7 + 1, Z * 22, x * 3.2); r = np.abs(((Z * 5 + 1.2 * noise(Y * 1.5, x * 7) + .4 * Y) % 1) - .5) * 2; c = lerp(hx('#c9a26c'), hx('#a87d4b'), (ss(.55, .95, r) * .8)[:, None]) * (.80 + .36 * g)[:, None]; c = lerp(c, hx('#7d5c38'), (ss(.86, 1.0, d) * (.35 + .5 * noise(ca * 5, sa * 5, x * 40)))[:, None]); c = lerp(c, hx('#6b4c2d'), (ss(.80, .86, noise(Y * 3 + 7, Z * 8, x * 14)) * .5)[:, None]); C.append(c)
+    from logs import face; b = loft(np.array(P), np.array(C), V(1, 0, 0), V(1, 0, 0), hx('#b48a58'), 3, caps=False); ends_ = []
+    for ring, D in ((P[0], V(-1, 0, 0)), (P[-1], V(1, 0, 0))): f = face(ring, D, '#c19764', 3, 0, 8); p = f.p; f.c = np.clip(hx('#c49b68') * (.70 + .42 * (np.abs(((np.hypot(p[:, 1] * 24 + 2.1, (p[:, 2] - .275) * 24 - 1.4) * 1.6) % 1) - .5) * 2))[:, None] * (.80 + .36 * noise(p[:, 1] * 90, p[:, 2] * 90))[:, None], 0, 1); f.c[:ns] *= .62; ends_.append(f)
+    h = tube([V(0, 0, -.15), V(.003, 0, -.10), V(.001, 0, .0), V(-.002, 0, .12), V(0, 0, .24), V(0, 0, .340)], [.0205, .0165, .0175, .0150, .0165, .0165], 12, 26, lambda q, A, p: lerp(hx('#a9824f'), hx('#7f5b38'), (ss(.4, .8, noise(np.cos(A) * 3, np.sin(A) * 3, q * 3)))[:, None]) * (.78 + .40 * noise(np.cos(A) * 7, np.sin(A) * 7, q * 7))[:, None] * (1 - .22 * ss(.60, .30, q))[:, None], lambda q, A: .06 * np.cos(2 * A), cap=True); w = timber((-.014, 0, .3395), (.014, 0, .3395), .0055, .010, (0, 0, 1), ['#4f3822'], .001, 9002, 1, 0)
+    out('mallet', [b, *ends_, h, w, cord([V(math.cos(a) * .0185, math.sin(a) * .0185, -.118 + a * .0009) for a in np.linspace(0, 12.566, 25)], .0030, '#5b3d28')], .008, .5, None)
 O.save()

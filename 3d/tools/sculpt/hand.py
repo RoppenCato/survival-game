@@ -2,7 +2,7 @@
 chapter 0's play): the grip at 0,0,0, the haft up z, the edge toward +x; the arrow's point up z; logs, stumps, meat, the spit, and
 Arnor's rowing boat (the bow toward -y, the water at z 0), whole and broken."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wood import *
+from logs import *
 O = Out(sys.argv[sys.argv.index('--') + 1]); ONLY = os.environ.get('ONLY'); Z_ = V(0, 0, 1); CORD = '#b89a68'
 def add(name, L, vox=None, k=.55, ground=None, far=None):
     s = join(L) if isinstance(L, list) else L; ao(s, vox, k, ground); O.add(name, s, *([far] if far is not None else []))
@@ -14,20 +14,23 @@ def knapped(f, seed, c='#8d9196', lt='#c2c8c8', n=1500, edge=None):    # struck 
     X, Y, Z = f.grid()[1:]; f.push(lambda X, Y, Z: .0045 * (np.abs((noise(X * 34 + seed, Y * 34, Z * 34) * 5) % 1 - .5) - .25)); m = f.mesh(n); m.normals(); p = m.p; k = .62 + .75 * np.floor(noise(p[:, 0] * 30 + seed, p[:, 1] * 30, p[:, 2] * 30) * 4) / 4; m.c = np.clip(hx(c) * k[:, None], 0, 1)
     if edge is not None: m.c = lerp(m.c, hx(lt), np.clip(edge(p), 0, 1)[:, None])
     return m
-def grip(a=-.10, b=.06, r=.0195): return lash((0, 0, a), Z_, r, int((b - a) / .0095), b - a, '#6b4a33')
+def grip(L0, L1, a=-.10, b=.06, r=.0195, bend=.012):    # a thong wound close about the haft, following its bend, its end tucked under
+    n = int((b - a) / .0085); q = lambda z: 4 * bend * (z - L0) * (L1 - z) / (L1 - L0) ** 2; P = [V(q(z) + math.cos(t / 9 * 6.283) * r * (1 + .03 * math.sin(t * .9)), math.sin(t / 9 * 6.283) * r, z) for t in range(n * 9 + 1) for z in [a + (b - a) * t / (n * 9)]]; return join([tube([V(q(z), 0, z) for z in np.linspace(a, b, 6)], [r * .98], 10, 5, lambda t, A, p: hx('#3f2a1d')), tube(P, [.0053], 5, n * 9, lambda t, A, p: hx('#7a553a') * (.72 + .42 * np.clip(np.sin(A), 0, 1) + .22 * noise(t * 60, A))[:, None]), cord([P[-1], P[-1] + V(.004, -.012, -.016), P[-1] + V(.003, -.020, -.042)], .0036, '#8a6242')])
 # --- tools
 f = Field((-.10, -.05, .33), (.17, .05, .55), .0042); f.box((.030, 0, .43), (.085, .022, .036), rd=.010); X, Y, Z = f.grid()[1:]; t = np.clip((X - .02) / .10, 0, 1); f.d = np.maximum(np.maximum(np.abs(Y) - lerp(.024, .002, t ** .8), np.abs(Z - .43 + .012 * t) - lerp(.030, .062, t ** 1.4)), np.maximum(X - .128 + 9 * (Z - .425) ** 2, -X - .062)).astype(F)
 hd = knapped(f, 3, edge=lambda p: ss(.085, .118, p[:, 0] + 6 * (p[:, 2] - .425) ** 2) * .8)
-add('stoneAxe', haft(-.17, .515, .0165, seed=4) + [hd, grip()] + [lash((0, 0, .392), (.10, .06, 1), .029, 3, .030), lash((-.004, 0, .444), (-.12, .05, 1), .029, 3, .032), cord([(-.03, -.026, .40), (.012, -.030, .43), (.040, -.026, .468)], .005, CORD), cord([(-.03, .026, .468), (.012, .030, .43), (.040, .026, .40)], .005, CORD)])
+add('stoneAxe', haft(-.17, .515, .0165, seed=4) + [hd, grip(-.17, .515)] + [lash((0, 0, .392), (.10, .06, 1), .029, 3, .030), lash((-.004, 0, .444), (-.12, .05, 1), .029, 3, .032), cord([(-.03, -.026, .40), (.012, -.030, .43), (.040, -.026, .468)], .005, CORD), cord([(-.03, .026, .468), (.012, .030, .43), (.040, .026, .40)], .005, CORD)])
 f = Field((-.21, -.05, .38), (.26, .05, .58), .0046); f.chain([(-.17, 0, .455), (-.08, 0, .478), (0, 0, .484), (.10, 0, .472), (.215, 0, .425)], [.009, .025, .031, .026, .006], .02, flat=.85, up=(0, 1, 0)); hd = knapped(f, 9, edge=lambda p: ss(.13, .21, np.abs(p[:, 0])) * .7)
-add('stonePick', haft(-.19, .55, .0170, seed=8) + [hd, grip()] + [lash((-.030 * s, 0, .462), (s * .55, .05, 1), .036, 3, .034) for s in (-1, 1)])
+add('stonePick', haft(-.19, .55, .0170, seed=8) + [hd, grip(-.19, .55)] + [lash((-.030 * s, 0, .462), (s * .55, .05, 1), .036, 3, .034) for s in (-1, 1)])
 def sword():
     n, L0, L1 = 26, .055, .80; T = np.linspace(0, 1, n); P, C = np.zeros((n, 8, 3)), np.zeros((n, 8, 3)); W = lerp(.031, .023, T) * np.where(T > .86, np.sqrt(np.clip(1 - ((T - .86) / .145) ** 2, .0, 1)), 1); H = lerp(.0095, .0065, T)
     for i in range(n):
         w, h = W[i], H[i]; P[i] = [(x * w, y * h, lerp(L0, L1, T[i])) for x, y in ((1, 0), (.55, .8), (0, 1), (-.55, .8), (-1, 0), (-.55, -.8), (0, -1), (.55, -.8))]; g = .78 + .45 * noise(np.arange(8) * 1.9, T[i] * 5); C[i] = hx('#b48d5e') * g[:, None] * np.array([1.18, 1, .92, 1, 1.18, 1, .92, 1])[:, None]; C[i] = lerp(C[i], hx('#8a7a55') * .8, .5 * (noise(T[i] * 9, 3.1) > .72))
     return loft(P, C, -Z_, Z_, hx(END))
 add('woodSword', [sword(), board((-.072, 0, .045), (.072, 0, .045), .030, .034, (0, 0, 1), '#8d6846', 5, 3, end='#a98358'), log((0, 0, -.075), (0, 0, .04), .0150, .0140, '#7c5a3c', 6, 9, 4, .02), grip(-.066, .030, .0165), ball((0, 0, -.092), (.026, .019, .022), 4, hx('#8d6846'), 10, 7, .10, 0)])
-add('torch', haft(-.20, .34, .0165, '#6f543c', 5, .008) + [ball((0, 0, .385), (.046, .046, .075), 3, hx('#3a2a1f'), 14, 10, .30, 0), lash((0, 0, .315), Z_, .044, 9, .115, '#57412e'), lash((0, 0, .30), Z_, .024, 3, .02, CORD)])
+r_ = lambda z: .0185 + .030 * math.sqrt(max(0, 1 - ((z - .375) / .098) ** 2)); lin = lambda S: lerp(hx('#8a6f4c') * (.70 + .5 * noise(S[..., 0] * 90, S[..., 1] * 90, S[..., 2] * 60))[..., None], hx('#1d1817'), ss(.325, .395, S[..., 2] + .02 * (noise(S[..., 0] * 40, S[..., 1] * 40, 3) - .5))[..., None])
+hd = ball((0, 0, .385), (.043, .043, .085), 3, hx('#2a201b'), 14, 10, .30, 0)       # linen wound this way and that over the head, black with pitch above
+add('torch', haft(-.20, .34, .0165, '#6f543c', 5, .008) + [hd, wrap((.285, .455), r_, .0045, .013, 4.2, 0, 1, lin), wrap((.300, .468), lambda z: r_(z) + .003, .0045, .012, 3.1, 2, 2, lin, -1.0), wrap((.33, .43), lambda z: r_(z) + .0055, .004, .012, 1.3, 4, 3, lin, 1.0), lock([V(.040, .010, .315), V(.052, .014, .290), V(.050, .020, .262)], [.012, .011, .005], [.0022, .002, .001], V(1, .2, 0), 4, 0, 5), lash((0, 0, .287), Z_, .023, 4, .022, '#b0935e')])
 # --- the bow: the string's side is -x; the page draws the string
 def stave():
     n = 41; T = np.linspace(-1, 1, n); P, C = np.zeros((n, 8, 3)), np.zeros((n, 8, 3)); A = np.arange(8) / 8 * 6.283 + .39
@@ -53,24 +56,39 @@ L += [board((-RD * .86, 0, .012), (RD * .86, 0, .012), .045, .020, (0, 0, 1), '#
 add('shield', L)
 # --- what lies about: a branch, a loose stone, a tuft of cut grass, split wood
 add('branch', [log((-.42, 0, .022), (.42, .05, .026), .021, .012, '#7a6146', 5, 7, 8, .14, bend=.03, knots=3), log((.05, .02, .03), (.30, .22, .07), .010, .005, '#7a6146', 6, 5, 4, .1), log((-.18, 0, .03), (-.02, -.17, .05), .009, .005, '#7a6146', 7, 5, 4, .1)], ground=0)
-add('looseStone', [cobble((0, 0, .055), (.095, .075, .062), 5, '#a29c92', 11, 8), cobble((.13, .04, .035), (.052, .045, .038), 9, '#928b84', 9, 6)], ground=0)
-add('firewood', [split((-.19, 0, 0), (.19, 0, 0), .062, 1.1, 1.5, 4)])
-g = []; R = np.random.RandomState(6); n = 60; a = R.uniform(0, 6.283, n); r = R.uniform(0, .022, n); g.append(straws(np.stack([np.full(n, -.20), np.cos(a) * r, np.sin(a) * r], 1), np.stack([np.ones(n), np.cos(a) * .10, np.sin(a) * .10], 1), np.stack([np.zeros(n), np.cos(a), np.sin(a)], 1), np.full(n, .42), .011, 3, ['#9aa957', '#b4b768', '#869a4c'])); g.append(lash((-.02, 0, 0), (1, 0, 0), .030, 3, .02, '#c9b06f')); add('grassSheaf', g)
+add('looseStone', [ashlar((0, 0, .052), (.100, .078, .066), 5, ['#a39d92'], 8, .35, 7, 3.2, .16), ashlar((.135, .045, .032), (.056, .048, .040), 9, ['#8f8982'], 6, 0, 6, 3.2, .16)], ground=0)
+add('firewood', [riven((-.19, 0, 0), (.19, 0, 0), .074, -1.15, 1.75, 'pine', 4)])
+g = []; R = np.random.RandomState(6); T5 = np.linspace(0, 1, 6)      # grass by the handful: cut ends at one side, a tie that bites, the blades bending out beyond it
+for i in range(44):
+    a = R.uniform(0, 6.283); q = math.sqrt(R.rand()); o = V(0, math.cos(a), math.sin(a)); w = .017 * q; L1 = R.uniform(.20, .30); L0 = R.uniform(.12, .16); fl = q * R.uniform(.05, .10); P = [o * (w + .026 * q) + V(-.03 - L0, 0, 0), o * (w + .010 * q) + V(-.03 - L0 * .5, 0, 0), o * w + V(-.03, 0, 0), o * (w + fl * .28) + V(-.03 + L1 * .45, 0, 0), o * (w + fl * .75) + V(-.03 + L1 * .80, 0, -.012 * q), o * (w + fl * 1.15) + V(-.03 + L1, 0, -.05 * q)]
+    c = hx(['#8e9e4e', '#a9ad5a', '#77893f', '#c3b56a'][R.randint(4)]) * R.uniform(.85, 1.12); s = lock(P, [.0055, .0065, .0055, .0085, .0065, .0008], [.0022, .0022, .0020, .0018, .0014, .0004], np.cross(o, V(1, 0, 0)), 7, 0, 4); x = s.p[:, 0]; s.c = np.clip(lerp(np.tile(c, (len(x), 1)), hx('#d9cc92'), (ss(-.09, -.17, x) * .8 + ss(.12, .24, x) * .35)[:, None]), 0, 1); g.append(s)
+g.append(tube([V(-.030 + .010 * (t / 36 - .5) * 2, math.cos(t / 12 * 6.283) * .0215, math.sin(t / 12 * 6.283) * .0215) for t in range(37)], [.0048], 5, 40, lambda t, A, p: hx('#c9ad6a') * (.72 + .45 * np.clip(np.sin(A + t * 60), 0, 1))[:, None])); g += [cord([V(-.026, .02, .010), V(-.02, .036, .016), V(-.002, .052, .002 - .02 * k)], .0034, '#c9ad6a') for k in (0, 1)]; add('grassSheaf', g)
 # --- meat, raw and roasted, on its stick; hide; the spit's forks
-def meat(c, lt, seed, dark=None):
-    f = Field((-.15, -.09, -.08), (.15, .09, .08), .006); f.ell((0, 0, 0), (.105, .060, .048)); f.ell((.045, .012, .012), (.062, .050, .044), .02); f.ell((-.06, -.01, .004), (.055, .046, .040), .02); f.push(lambda X, Y, Z: .006 * (noise(X * 22 + seed, Y * 22, Z * 22) - .5)); m = f.mesh(1400); m.normals(); p = m.p; st = noise(p[:, 0] * 9 + seed, p[:, 1] * 34, p[:, 2] * 34); m.c = lerp(hx(c) * (.75 + .5 * st)[:, None], hx(lt), (ss(.60, .72, noise(p[:, 0] * 14 + seed, p[:, 1] * 40, p[:, 2] * 18)) * .75)[:, None])
-    if dark: m.c = lerp(m.c, hx(dark), (ss(.45, .75, fbm(p[:, 0] * 16, p[:, 1] * 16, p[:, 2] * 16)) * .7)[:, None])
-    return m
-stick = log((-.62, 0, 0), (.62, 0, 0), .011, .009, '#8a6a48', 4, 7, 5, .06); add('meat', [meat('#a8433a', '#e8cdb8', 2)]); add('spitRaw', [stick, meat('#a8433a', '#e8cdb8', 2)]); add('spitDone', [stick, meat('#8a4a26', '#c98a4a', 2, '#3f2013')])
-add('spitFork', [log((0, 0, -.1), (0, 0, .52), .016, .013, '#7a6146', 4, 7, 5, .08), log((0, 0, .50), (0, .05, .62), .011, .007, '#7a6146', 5, 6, 3, .08), log((0, 0, .50), (0, -.05, .62), .011, .007, '#7a6146', 6, 6, 3, .08)], ground=0)
+def meat(done, shank=True):
+    """a haunch: the round of the thigh, the shank drawn in to the bone, a cap of fat over its back; roasted it is brown, darker on its ridges, crisp where the fat was"""
+    f = Field((-.17, -.10, -.09), (.17, .10, .10), .0048); f.ell((-.056, .004, .002), (.080, .074, .047)); f.ell((-.004, .020, -.004), (.078, .054, .043), .03); f.ell((-.045, -.034, .004), (.060, .036, .036), .02); f.chain([(.0, 0, 0), (.055, -.002, .004), (.108, 0, .006)], [.044, .030, .017], .03); g = lambda X, Y, Z: noise(X * 16 + 2, Y * 62 + 6 * Z, Z * 62) - .5; f.push(lambda X, Y, Z: .0050 * g(X, Y, Z) + (.0045 if done else .0016) * (noise(X * 46, Y * 46, Z * 46) - .5)); m = f.mesh(2300); m.normals(); p = m.p; st = g(p[:, 0], p[:, 1], p[:, 2]) + .5; n1 = fbm(p[:, 0] * 12 + 3, p[:, 1] * 12, p[:, 2] * 12); up = m.n[:, 2] + .4 * m.n[:, 1]; fat = ss(.80, .98, up + 1.5 * (n1 - .5)) * ss(.10, .05, p[:, 0]); vein = ss(.70, .78, noise(p[:, 0] * 9 + 5, p[:, 1] * 46, p[:, 2] * 46)) * .55
+    if done: m.c = lerp(hx('#5c3824'), hx('#875636'), n1[:, None]) * (.72 + .55 * st)[:, None]; m.c = lerp(m.c, hx('#ad7d4c') * (.8 + .4 * st)[:, None], (fat * .8)[:, None]); m.c = lerp(m.c, hx('#33190f'), (ss(.52, .72, fbm(p[:, 0] * 20 + 9, p[:, 1] * 20, p[:, 2] * 20)) * .75)[:, None])
+    else: m.c = lerp(hx('#5f1d21'), hx('#8f3a37'), st[:, None]) * (.82 + .30 * n1)[:, None]; m.c = lerp(m.c, hx('#c9968a'), (vein * .7)[:, None]); m.c = lerp(m.c, hx('#dcc7a8') * (.84 + .22 * st)[:, None], (fat * .95)[:, None])
+    b = hx('#d9c39c' if done else '#efe6d2'); bone = Field((.06, -.05, -.04), (.21, .05, .05), .0036); bone.chain([(.08, 0, .006), (.135, 0, .007), (.168, 0, .007)], [.0125, .0095, .0110], .01); bone.ell((.172, .002, .008), (.0135, .0165, .0150), .008); k = bone.mesh(420); k.normals(); k.c = b * (.80 + .28 * noise(k.p[:, 0] * 40, k.p[:, 1] * 40, k.p[:, 2] * 40))[:, None] * lerp(.55, 1, ss(.112, .135, k.p[:, 0]))[:, None]; return [m, k] if shank else [m]
+def rod(a, b, r, r2, seed, knots=2, na=9, nl=16, tip=0): # a cut stick in its bark, pale where it is pointed
+    R = np.random.RandomState(seed); K = R.uniform(.12, .88, knots); L = np.linalg.norm(V(*b) - V(*a)); return round_(a, b, lambda A, u: lerp(r, r2, u) * (1 + .10 * (noise(np.cos(A) * 2 + seed, np.sin(A) * 2, u * L * 9) - .5) + .22 * sum(np.exp(-((u - k) * L / .012) ** 2) * (1 + np.cos(A - k * 20)) / 2 for k in K)) * (1 - .82 * ss(1 - tip / L, 1, u) if tip else 1), lambda A, u: lerp(hx('#75583f') * (.70 + .55 * noise(np.cos(A) * 3 + seed, np.sin(A) * 3, u * L * 22))[..., None], hx('#dcc08e'), (ss(1 - tip / L, 1 - tip / L + .02, u) * .95 if tip else u * 0)[..., None]), na, nl, seed=seed)
+def big(L): # the piece on the spit is a whole haunch, the stick through the middle of it
+    for s in L: s.p = s.p * 1.45 + V(.04, 0, 0); s.normals()
+    return L
+stick = rod((-.62, 0, 0), (.62, 0, 0), .0115, .0095, 4, 3, 9, 26, .07); turned = lambda L: [s.move(rot(0, 0, 0)) for s in L]; add('meat', meat(False)); add('spitRaw', [stick] + big(meat(False, False))); add('spitDone', [stick] + big(meat(True, False)))
+add('spitFork', [rod((0, 0, -.12), (.004, 0, .50), .0185, .0145, 5, 2, 10, 16), rod((.004, 0, .47), (.002, .062, .625), .0125, .0095, 6, 1, 8, 7), rod((.004, 0, .47), (0, -.058, .610), .0130, .0095, 7, 1, 8, 7), rod((0, 0, .22), (.030, .022, .262), .0085, .0075, 8, 0, 7, 3)], ground=0)
 # --- the trunk in lengths, and what is left of the tree
-TR = {'pine': ('#7b5a42', '#d9b27c'), 'birch': ('#dcd8cd', '#d8c199'), 'oak': ('#6a5c4c', '#b98f62')}
-def birchy(s):
-    p = s.p; b = noise(p[:, 0] * 3.2, p[:, 1] * 22, p[:, 2] * 22); k = ss(.66, .72, b) * (np.abs(p[:, 0]) < .72); s.c = lerp(s.c, hx('#2f2a27'), (k * .85)[:, None]); return s
-for k, (bk, en) in TR.items():
-    a = log((-.75, 0, .165), (.75, 0, .165), .172, .160, bk, 21, 16, 14, .10, en, 2, up=(0, 0, 1)); a = birchy(a) if k == 'birch' else a; add('trunk_' + k, [a, disc((.752, 0, .165), (1, 0, 0), .150, 3, en), disc((-.752, 0, .165), (-1, 0, 0), .160, 5, en)], ground=0)
-    st = [log((0, 0, -.12), (0, 0, .30), .215, .180, bk, 23, 16, 7, .12, en)] + [log((0, 0, .12), (math.cos(q) * .42, math.sin(q) * .42, -.06), .085, .035, bk, 30 + i, 8, 5, .12) for i, q in enumerate((.4, 1.9, 3.3, 4.9))]; S = join(st + [disc((0, 0, .302), (0, 0, 1), .170, 7, en)]); q_ = S.p[:, 2] > .24; S.p[:, 2] += np.where(q_, (S.p[:, 0] * .16 + .02 * noise(S.p[:, 0] * 30, S.p[:, 1] * 30)), 0); add('stump_' + k, [S], ground=0)
-f = Field((-.10, -.18, -.14), (.10, .18, .14), .0065); f.ell((0, 0, 0), (.040, .125, .070)); m = f.mesh(420); m.normals(); m.c = np.clip(hx('#e2c08c') * (.72 + .5 * noise(m.p[:, 1] * 40, m.p[:, 2] * 16, m.p[:, 0] * 30))[:, None], 0, 1); O.add('notch', m)
+for k, sd in (('pine', 21), ('birch', 22), ('oak', 24)):
+    add('trunk_' + k, trunk(k, (-.75, 0, .165), (.75, 0, .165), .170, .158, sd), ground=0); add('stump_' + k, stump(k, .185 if k != 'birch' else .165, .30, sd + 2), ground=0)
+# the cut in a standing tree: its upper face falls away into the dark, its lower one catches the light, chips stand along the lips (x is out of the tree; the light is painted in, for the tree is not opened)
+n, w = 15, .125; t = np.linspace(-1, 1, n); R = np.random.RandomState(8); lip = np.sqrt(np.clip(1 - t ** 2, 0, 1)); P, C, N = [], [], []
+for s, k in ((1.0, 0), (.90, 1), (.5, 2), (.04, 3), (-.04, 4), (-.42, 5), (-.90, 6), (-1.0, 7)):
+    j = (R.rand(n) - .5) * (.012 if k in (1, 6) else 0); y = t * w; z = s * lip * (.060 if s > 0 else .050) + j * lip; x = .014 - 2.3 * y ** 2 - .009 * (1 - abs(s)) * lip + (.004 if k in (1, 6) else 0); P.append(np.stack([x, y, z], 1)); g = (.80 + .40 * noise(t * 14, s * 2 + 3))[:, None]; C.append((hx('#4a3426') if k in (0, 7) else hx('#a9865c') if k == 1 else hx('#8a6a48') if k == 2 else hx('#4f3828') if k in (3, 4) else hx('#ecc78c')) * g); N.append(np.tile(unit((.9, 0, -.45) if 0 < k < 4 else (.9, 0, .30) if k < 7 and k else (1, 0, 0)), (n, 1)))
+m = 8; f = [q for i in range(m - 1) for j in range(n - 1) for q in ((i * n + j, i * n + j + 1, i * n + n + j + 1), (i * n + j, i * n + n + j + 1, i * n + n + j))]; s = Skin(np.concatenate(P), f); g = np.cross(s.p[s.f[:, 1]] - s.p[s.f[:, 0]], s.p[s.f[:, 2]] - s.p[s.f[:, 0]]).sum(0)
+if g[0] < 0: s.f = s.f[:, ::-1]
+s.c, s.n = np.clip(np.concatenate(C), 0, 1), np.concatenate(N); L = [s]
+for i in range(5): y = R.uniform(-.7, .7) * w; q = -1; z = q * .052 * math.sqrt(1 - (y / w) ** 2); L.append(lock([V(.012 - 2.3 * y * y, y, z), V(.026 - 2.3 * y * y, y + .004, z + q * .006), V(.032 - 2.3 * y * y, y + .007, z + q * R.uniform(.0, .02))], [.016, .013, .006], [.004, .003, .001], V(0, 0, 1), 3, 0, 4)); L[-1].c = np.tile(hx('#e6c48e') * R.uniform(.8, 1.05), (len(L[-1].p), 1)); L[-1].normals()
+O.add('notch', join(L))
 # --- Arnor's boat, a faering of 4.6 m: four strakes a side, ribs, thwarts, two pairs of tholes
 RB = np.random.RandomState(17); LN = 2.35; TAR = '#4a3729'
 def bw(t): return .72 * np.clip(1 - np.abs(t) ** 2.6, 0, 1) ** .74 + .016

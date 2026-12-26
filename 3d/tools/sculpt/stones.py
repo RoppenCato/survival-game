@@ -5,7 +5,7 @@ from out import *
 O = Out(sys.argv[sys.argv.index('--') + 1])
 def unit(v): v = np.array(v, float); return v / np.linalg.norm(v)
 def smax(a, b, k): return -smin(-a, -b, k)
-GREY, DEEP, PALE, LICH, OCHRE, MOSS = hx('#8b8c88'), hx('#56606c'), hx('#b5ae9e'), hx('#c3c6a6'), hx('#b98f3f'), hx('#66772f')
+GREY, DEEP, PALE, LICH, OCHRE, MOSS = hx('#8b8c88'), hx('#56606c'), hx('#b5ae9e'), hx('#c3c6a6'), hx('#b98f3f'), hx('#56602f')
 def cracks(seed, S, n):
     """n long cracks through a stone: planes that wander, each only part of the way"""
     R = np.random.RandomState(seed * 3 + 5); K = [(unit(R.normal(size=3) * V(1, 1, .5)), R.uniform(-.35, .35), R.uniform(0, 9), unit(R.normal(size=3))) for _ in range(n)]
@@ -23,7 +23,7 @@ def paint(k, f, seed, scale, moss=.5, lichen=1.0, wet=0.0, crack=None, vox=.05):
     for i in range(int(7 * lichen)):      # a cluster of small spots, one in five of them orange
         q = k.p[R.randint(m)]; o = i % 5 == 0
         for j in range(4 if o else 9): u = q + R.normal(size=3) * (.05 if o else .09) * max(.6, scale); d = np.linalg.norm(k.p - u, axis=1) / max(R.uniform(.02, .05) * (1.2 if o else 1.6) * max(.7, scale), vox * .8); c = lerp(c, OCHRE if o else LICH, (ss(1.0, .72, d) * .72)[:, None])
-    if moss: mm = ss(.62, .70, n[:, 2] + .55 * (fbm(p[:, 0] * 2.4 + seed + 9, p[:, 1] * 2.4, p[:, 2] * 2.4) - .5) + .16 * (noise(p[:, 0] * 11, p[:, 1] * 11, p[:, 2] * 11) - .5)) * min(1, moss * 1.5); c = lerp(c, MOSS * (.78 + .5 * b)[:, None], np.clip(mm, 0, 1)[:, None])
+    if moss: mm = ss(.62, .70, n[:, 2] + .55 * (fbm(p[:, 0] * 2.4 + seed + 9, p[:, 1] * 2.4, p[:, 2] * 2.4) - .5) + .26 * (noise(p[:, 0] * 11, p[:, 1] * 11, p[:, 2] * 11) - .5)) * min(1, moss * 1.5); c = lerp(c, MOSS * (.78 + .5 * b)[:, None], np.clip(mm, 0, .82)[:, None])
     z = k.p[:, 2]; z = (z - z.min()) / (np.ptp(z) + 1e-9); c = lerp(c, DEEP * .8, (ss(.22, .0, z) * .55)[:, None]); k.c = np.clip(c, 0, 1); return k.shade(f, .10 * scale, (.52, .50, .54), .10)
 def rock(name, seed, r, planes=12, cut=(.55, .95), k=.03, rough=.045, vox=.05, c=(0, 0, 0), strata=0.0, up=.35, moss=.5, lichen=1.0, extra=None, R0=None, fis=0, far=3.4):
     r = np.array(r, float); S = float(r.max()); out = []

@@ -1,0 +1,16 @@
+/* how quick building answers: ms for the mode, the board, the ghost, a first piece of every kind and the frame it is laid in, alone and beside 180 pieces
+   node tools/shot.js <out> "b=at=-24,42&hud=1&clock=11&run=@tools/test_snap.js"  (W=1600 H=800 T=110) */
+(async()=>{ try { const G=I3,h=G.hero,v=G.view,B=G.B,P=G.Play,S=P.S,cv=G.R.domElement,gl=G.R.getContext(),dt=1/60,pt=()=>performance.now();
+ for(const b of G.beasts){b.wait=1e9;b.x=300;b.z=300;} S.q='east';S.seen.freeBuild=1;S.seen.bench=1; ['wood','stone','fiber','wood','stone','fiber'].forEach((it,i)=>S.slots[i]={it,n:9999}); } catch(e){}
+ try { const G=I3,h=G.hero,v=G.view,B=G.B,P=G.Play,S=P.S,gl=G.R.getContext(),dt=1/60,pt=()=>performance.now(),px=new Uint8Array(4);
+ const fr=()=>{const t=pt();G.frame(dt);const j=pt();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return [j-t,pt()-t];};
+ const stat=a=>{a=[...a].sort((x,y)=>x-y);return 'med '+a[a.length>>1].toFixed(1)+' p95 '+a[a.length*.95|0].toFixed(1)+' max '+a[a.length-1].toFixed(1);};
+ const X=window.PX||-24,Z=window.PZ||42; h.p.set(X,G.height(X,Z),Z); v.yaw=h.yaw=Math.PI; v.pitch=.35; for(let i=0;i<1100;i++)G.frame(dt); const out=[]; let a=[];for(let i=0;i<60;i++)a.push(fr()[1]); out.push('plain '+stat(a));
+ const t0=pt(); G.building(true); out.push('open mode '+(pt()-t0).toFixed(1)+' next '+fr()[1].toFixed(1)); let t=pt(); G.openBoard(); out.push('board '+(pt()-t).toFixed(1)+' next '+fr()[1].toFixed(1)); t=pt(); G.closeBoard(); out.push('close '+(pt()-t).toFixed(1));
+ a=[];const aj=[];for(let i=0;i<60;i++){v.yaw+=.01;const q=fr();a.push(q[1]);aj.push(q[0]);} out.push('ghost turning '+stat(a)+' js '+stat(aj));
+ const kinds=Object.keys(B.KIND).filter(k=>P.mayBuild(k)&&B.KIND[k].c); const ch=[],la=[],nx=[],bad=[]; 
+ for(const k of kinds){ t=pt(); G.choose(k); const c=pt()-t; const f1=fr()[1]; fr();fr(); ch.push(c+f1); if(c+f1>25)bad.push(k+' choose '+c.toFixed(0)+'+'+f1.toFixed(0)); v.yaw+=.35; for(let i=0;i<4;i++)fr(); const n=B.pieces.length; t=pt(); G.lay(); const l=pt()-t; const f2=fr()[1],f3=fr()[1]; if(B.pieces.length>n){ la.push(l); nx.push(Math.max(f2,f3)); if(l+f2>25)bad.push(k+' lay '+l.toFixed(0)+'+'+f2.toFixed(0)+'+'+f3.toFixed(0)); } else bad.push(k+' not laid h='+(G.bd.g&&G.bd.g.h)+' can='+P.can(B.KIND[k].c)); for(let i=0;i<12;i++)fr(); }
+ out.push('choose '+stat(ch),'lay js '+stat(la),'frame after '+stat(nx)); 
+ /* a big house round him: 150 pieces */ 
+ for(let i=0;i<12;i++)for(let j=0;j<12;j++) B.place('floor',X+i*2-12,G.height(X,Z)+.1,Z-j*2,0); for(let i=0;i<14;i++){B.place('wall',X-12+i*2,G.height(X,Z)+.1,Z-24,0);} for(let i=0;i<90;i++)fr(); out.push('pieces '+B.pieces.length);
+ G.choose('wall');a=[];aj.length=0;for(let i=0;i<90;i++){v.yaw+=.012;const q=fr();a.push(q[1]);aj.push(q[0]);} out.push('ghost big '+stat(a)+' js '+stat(aj)); la.length=nx.length=0; for(let i=0;i<14;i++){v.yaw+=.4;for(let q=0;q<4;q++)fr();const n=B.pieces.length;t=pt();G.lay();const l=pt()-t;const f=fr()[1],g=fr()[1];if(B.pieces.length>n){la.push(l);nx.push(Math.max(f,g));}for(let q=0;q<10;q++)fr();} if(la.length)out.push('lay big '+la.length+' '+stat(la)+' frame '+stat(nx)); t=pt();P.save();out.push('save '+(pt()-t).toFixed(1)); return out.concat(bad); } catch(e){return String(e.stack);} })()

@@ -14,7 +14,9 @@ fs.writeFileSync(path.join(D, 'island.json'), JSON.stringify({ offs, n, G, x0: r
   props: raw.props.map(p => [p.name, X(p.x), Z(p.y), p.v || 0, p.s]), items: raw.items.map(p => [p.name, X(p.x), Z(p.y), p.cold ? 1 : 0]), H: raw.H, V: raw.V, floors: raw.floors, posts: raw.posts, lore }));
 const WANT = { trees: /./, plants: /./, rocks: /./, gear: /./, frame: /./, kraken: /./, ship: /./, hand: /./, build: /./ };
 const out = {}, blobs = []; let at = 0;
-for (const f in WANT) { const J = JSON.parse(fs.readFileSync(path.join(D, f + '.json'))), B = fs.readFileSync(path.join(D, f + '.bin'));
+/* TRY = a folder with some models made anew: they take the place of their like, to be looked at before the whole set is made */
+const TRY = process.env.TRY, SETS = Object.keys(WANT).map(f => [D, f]).concat(TRY ? Object.keys(WANT).filter(f => fs.existsSync(path.join(TRY, f + '.json'))).map(f => [TRY, f]) : []), isNew = {}; if (TRY) for (const [d, f] of SETS) if (d === TRY) for (const k in JSON.parse(fs.readFileSync(path.join(d, f + '.json')))) isNew[k] = 1;
+for (const [d, f] of SETS) { const J = JSON.parse(fs.readFileSync(path.join(d, f + '.json'))), B = fs.readFileSync(path.join(d, f + '.bin')); if (d === D) for (const k in J) if (isNew[k]) delete J[k];
   for (const k in J) { if (!WANT[f].test(k)) continue; const P = J[k], L = P.lods[0].t === (P.lods[1] || {}).t ? P.lods.slice(0, 1) : P.lods;
     out[k] = { box: P.box, lods: L.map(l => { const v = B.subarray(l.vo, l.vo + l.v * 16), ix = new Uint32Array(l.t * 3); for (let i = 0; i < ix.length; i++) ix[i] = B.readUInt32LE(l.io + i * 4); const ib = l.v < 65536 ? Buffer.from(Uint16Array.from(ix).buffer) : Buffer.from(ix.buffer);
       const r = { v: l.v, t: l.t, q: l.q, vo: at, io: at + v.length, w: l.v < 65536 ? 2 : 4 }; const pad = (4 - (v.length + ib.length) % 4) % 4; blobs.push(v, ib, Buffer.alloc(pad)); at += v.length + ib.length + pad; return r; }) }; } }

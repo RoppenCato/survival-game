@@ -36,7 +36,8 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
 ## What is mine, to judge
 - **Every model** (`tools/sculpt/`, Blender in the background, distance fields into meshes with painted colour): the hero in his rags, Arnor after
   his portrait, the deer, the boar, the trees, stones, plants, gear and house parts. Each was reviewed by an agent and reworked (Robin's order).
-  Build: `blender -b --factory-startup -P tools/sculpt/<x>.py -- <out>`; look: `node tools/look.js`.
+  Build: `blender -b --factory-startup -P tools/sculpt/<x>.py -- <out>`; look: `node tools/look.js`. `each=1` in its options gives every piece a picture of its own size;
+  `TRY=<folder> node tools/bake.js` packs trials over the made set. `tools/sculpt/logs.py`: bark of each tree, stumps, riven and burnt wood, stone laid dry (`ashlar`, `rubble`).
 - Every height: the game is flat. Hills to about seven metres, a level shelf for the steading, a lookout knoll in the north-west.
 - The trees at twice their drawn size (10 to 13 m): at 5 to 6 m they are a hedge at eye height.
 - **The houses' scale** (Robin: "The houses will need to have a better scale", then "Doesnt the house look to small to be in? Normally walls are much
@@ -67,6 +68,13 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   press made too early is kept 0.32 s and answered; the next blow, the guard or the dash cuts off the end of the last one; he steps in, to 2.7 m and a bit, and bends to what is
   low; the wooden sword goes in a chain of three, the third harder; held, a heavy one. The blade leaves a pale sweep and a mark where it strikes. A guard raised in the last quarter
   second is a parry and opens the boar for 1.9 s (half again the hurt). The boar (58 health) charges from afar, hooks with its tusks up close, then trots off for room.
+- **How he moves** (Robin, 2026-12-26: "go through all the hero animations. Make sure it looks right"; `src/hero.js`, `src/fight.js`, the poses mine): the clips play from clean bones
+  each frame, and the hands are led on top of them: a fist guard and straight punches, a guard for the sword and one for the shield, the bow upright while he aims, held things carried
+  steady at a walk and a run. The axe and the pick bite and are pulled loose. Bushes are picked standing. `tools/anims.js` draws strips of every action as the game plays it
+  (`window.ANIM = /run|bow/` for some of them): look through them after any change to a clip or a pose.
+- **How fast building answers** (Robin: "Make sure the building feels snappy"; `tools/test_snap.js`): the first press of B 1 ms (it was 107), the frame a first piece is laid in at most 9 ms
+  (it was 47), beside 180 pieces 7 ms a frame (it was 18). The board and every shape are made ahead a little at a time (`warm`); grass and plants are cleared a few frames after a piece
+  is laid, one job a frame (`GROUND`); a press made just before the ghost finds its place is kept 0.22 s (`bd.keep`); a press where nothing can stand shakes the ghost.
 - **Chapter 0 played badly:** `tools/test_wrong.js` after `tools/bot.js` (`window.PART` 1 to 3): he falls at every step, with the mallet up, carrying, talking, swimming; a full bag; no
   materials; everything in the wrong order; a night without sleep. `tools/test_save.js` (`FILES=1`): the game closed and opened at six points, an older save and a damaged one among them.
   `tools/test_roof.js` lays Arnor's roof by looking and clicking (25 of 25), `tools/test_corners.js` an L-shaped house with hips and valleys (`window.LOW`, `window.TURF`).
