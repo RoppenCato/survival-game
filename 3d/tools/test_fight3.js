@@ -1,0 +1,10 @@
+(async()=>{const G=I3,h=G.hero,v=G.view,F=G.Fight,P=G.Play,out=[];const cv=document.querySelector('canvas');
+const dt=1/60,f=n=>{for(let i=0;i<n;i++)G.frame(dt)};P.S.slots[0]={it:'woodSword',n:1};P.S.hand=0;P.wear();
+const boar=G.beasts.find(b=>b.k==='boar'),deer=G.beasts.filter(b=>b!==boar);for(const b of deer)b.wait=1e9;
+const X=-24,Z=42;const md=(b=0)=>cv.dispatchEvent(new MouseEvent('mousedown',{button:b,bubbles:true})),mu=(b=0)=>dispatchEvent(new MouseEvent('mouseup',{button:b}));
+const reset=(d=1.6,st='rest',t=99)=>{mu();mu(2);h.one=null;h.dash=null;h.shove=null;P.S.hp=99;P.S.st=P.S.stamina=100;h.p.set(X,G.height(X,Z),Z);h.v.set(0,0,0);v.yaw=h.yaw=Math.PI;v.pitch=.15;boar.wait=0;boar.hp=9999;boar.x=X;boar.z=Z-d;boar.hx=X;boar.hz=Z;boar.y=null;boar.st=st;boar.t=t;boar.vx=boar.vz=0;boar.yaw=0;boar.one=null;boar.flash=0;f(2);if(st==='rest'){boar.st='rest';boar.t=99;}f(30);boar.hp=9999;};
+const hits=n=>{const L=[];let hp=boar.hp;for(let i=0;i<n;i++){f(1);if(boar.hp<hp-.5){L.push(Math.round((i+1)*dt*1000));hp=boar.hp;}boar.st='rest';boar.t=99;}return L;};
+
+let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;const res=[];let shots=0;
+for(let g=0;g<6;g++){P.S.slots[0]={it:'woodSword',n:1};P.S.hand=0;P.wear();reset(7,'turn',.1);boar.hp=58;P.S.hp=100;let T=0,blows=0,click=0;const skill=[.0,.45,.8,1,.6,.3][g];let dodge=null;for(;T<60&&boar.alive&&P.S.hp>0;T+=dt){const a=Math.atan2(boar.x-h.p.x,boar.z-h.p.z);let dy=a-v.yaw;v.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*.12;click-=dt;G.I.k.w=boar.d>1.9&&boar.st!=='charge'?1:0;if(boar.st==='charge'&&dodge!==boar&&boar.d<3.4){dodge=boar;if(rnd()<skill){G.I.k.d=1;F.dash();}}if(boar.st!=='charge')dodge=null;if(boar.st==='gore'&&boar.t<.12&&boar.t>.09&&rnd()<skill){md(2);setTimeout(()=>0);click=.35;}if(boar.st!=='gore'){mu(2);}if(boar.d<2.4&&click<0&&boar.st!=='charge'){md();mu();blows++;click=.18+rnd()*.12;}f(1);G.I.k.d=0;if(g===1&&shots<4&&boar.flash>.05){shots++;await SNAP('p'+shots);}}G.I.k.w=0;mu(2);res.push('skill '+skill+': '+(boar.alive?'!! boar lives':'won')+' in '+T.toFixed(1)+' s, '+blows+' presses, lost '+(100-P.S.hp).toFixed(0));}
+return JSON.stringify(res)})()

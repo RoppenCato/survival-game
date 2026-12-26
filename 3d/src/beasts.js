@@ -8,7 +8,7 @@ import * as Bits from './bits.js';
 import { show, twin } from './hero.js';
 import { say } from './sound.js';
 const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; }, ease = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), _n = new THREE.Vector3();
-export const KIND = { boar: { n: 'Boar', hp: 42, dmg: 14, see: 9.5, run: 9.4, r: 0.55, len: 0.75, tall: 0.95, scale: 1.0, pace: [0.59, 3.8], keep: 6 }, deer: { n: 'Deer', hp: 30, see: 0, run: 9.8, r: 0.5, len: 0.8, tall: 1.45, scale: 1.0, pace: [0.79, 6.8], keep: 6 } };
+export const KIND = { boar: { n: 'Boar', hp: 58, dmg: 14, see: 9.5, run: 9.4, r: 0.55, len: 0.75, tall: 0.95, scale: 1.0, pace: [0.59, 3.8], keep: 6 }, deer: { n: 'Deer', hp: 30, see: 0, run: 9.8, r: 0.5, len: 0.8, tall: 1.45, scale: 1.0, pace: [0.79, 6.8], keep: 6 } };
 /* no beast comes nearer the steading's middle than this (less five) */ const YARD = 30;
 export const HEAR = { still: 4, sneak: 5, walk: 9, run: 16, sprint: 20 };
 export const list = []; let src = {}, scene, R = rng(41), G;

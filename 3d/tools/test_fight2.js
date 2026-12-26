@@ -1,0 +1,17 @@
+(async()=>{const G=I3,h=G.hero,v=G.view,F=G.Fight,P=G.Play,out=[];const cv=document.querySelector('canvas');
+const dt=1/60,f=n=>{for(let i=0;i<n;i++)G.frame(dt)};P.S.slots[0]={it:'woodSword',n:1};P.S.hand=0;P.wear();
+const boar=G.beasts.find(b=>b.k==='boar'),deer=G.beasts.filter(b=>b!==boar);for(const b of deer)b.wait=1e9;
+const X=-24,Z=42;const md=(b=0)=>cv.dispatchEvent(new MouseEvent('mousedown',{button:b,bubbles:true})),mu=(b=0)=>dispatchEvent(new MouseEvent('mouseup',{button:b}));
+const reset=(d=1.6,st='rest',t=99)=>{mu();mu(2);h.one=null;h.dash=null;h.shove=null;P.S.hp=99;P.S.st=P.S.stamina=100;h.p.set(X,G.height(X,Z),Z);h.v.set(0,0,0);v.yaw=h.yaw=Math.PI;v.pitch=.15;boar.wait=0;boar.hp=9999;boar.x=X;boar.z=Z-d;boar.hx=X;boar.hz=Z;boar.y=null;boar.st=st;boar.t=t;boar.vx=boar.vz=0;boar.yaw=0;boar.one=null;boar.flash=0;f(2);if(st==='rest'){boar.st='rest';boar.t=99;}f(30);boar.hp=9999;};
+const hits=n=>{const L=[];let hp=boar.hp;for(let i=0;i<n;i++){f(1);if(boar.hp<hp-.5){L.push(Math.round((i+1)*dt*1000));hp=boar.hp;}boar.st='rest';boar.t=99;}return L;};
+
+const F0=G.Fight;const strk=F0.struck;
+// parry the hook, block the hook, eat it
+const hook=async(lead,name)=>{reset(1.5);boar.st='gore';boar.t=.46;boar.one=null;boar.wt=.46;boar.did=false;boar.hooked=true;const hp=P.S.hp;let went=null;for(let i=0;i<60;i++){if(i===Math.round((.46-lead)*60))md(2);f(1);if(name&&boar.st==='rest'&&went==null){await SNAP(name);}if(boar.st==='rest'&&went==null)went=i;}mu(2);const r=[lead,'lost '+(hp-P.S.hp).toFixed(1),'boar '+boar.st+' '+boar.t.toFixed(1)+' open '+(boar.open||0).toFixed(1)];boar.open=0;return r.join(' ');};
+for(const [l,n] of [[.05,'parry'],[.12],[.2],[.35,'block'],[-9]])out.push('guard '+await hook(l,n));
+{let miss=0;for(const d of [.1,.2,.3]){reset(6);boar.st='charge';boar.t=1.15;boar.did=false;boar.yaw=0;const hp=P.S.hp;let gone=false;for(let i=0;i<80;i++){if(!gone&&boar.d<9.4*d+1.2){G.I.k.d=1;F.dash();gone=true;}f(1);G.I.k.d=0;}if(P.S.hp>=hp)miss++;}out.push('dash aside of a charge at 0.1, 0.2, 0.3 s before: '+miss+' of 3 clean');}
+{reset(2);md();f(28);const hp=boar.hp;let n=0;for(;n<40;n++){boar.st='rest';boar.t=99;f(1);}const h1=boar.hp;mu();let k=0;for(;k<40&&boar.hp===h1;k++){boar.st='rest';boar.t=99;f(1);if(k===0)await SNAP('held');}out.push('held blow: lands '+Math.round(k*dt*1000)+' ms after letting go, takes '+(h1-boar.hp).toFixed(1));await SNAP('heavy');}
+for(const it of ['stoneAxe','stonePick',null]){P.S.slots[0]=it?{it,n:1}:null;P.S.hand=0;P.wear();reset(1.8);const hp=boar.hp;md();mu();const H=hits(50);out.push((it||'fists')+': hit '+H+' takes '+(hp-boar.hp).toFixed(1));}
+P.S.slots[0]={it:'bow',n:1};P.S.hand=0;P.S.gear.quiver='quiver';P.S.arrows=30;P.wear();
+{let n=0,D=[];for(const [d,hold] of [[8,30],[8,95],[18,95],[28,95],[38,95]]){reset(d);boar.hp=9999;const c=G.cam;const aim=()=>{const p=c.position,q=c.getWorldDirection(p.clone());const ty=boar.y+.6,wy=Math.atan2(boar.x-p.x,boar.z-p.z),wp=Math.asin((ty-p.y)/Math.hypot(boar.x-p.x,ty-p.y,boar.z-p.z));let dy=wy-Math.atan2(q.x,q.z);v.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*.5;v.pitch-=(wp-Math.asin(q.y))*.5;};md(2);for(let i=0;i<hold;i++){aim();boar.st='rest';boar.t=99;f(1);}if(d===18)await SNAP('bow');const hp=boar.hp;md();mu();for(let i=0;i<90;i++){boar.st='rest';boar.t=99;f(1);}mu(2);D.push(d+'m/'+(hold/60).toFixed(1)+'s '+(hp-boar.hp).toFixed(0));}out.push('bow: '+D.join(', '));}
+return JSON.stringify(out)})()

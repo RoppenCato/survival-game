@@ -25,7 +25,7 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   `bits.js` chips, dust, sparks.
 - **Keys:** WASD, Shift sprint, Space jump, Q dodge, C sneak, E use, left mouse strike (held for a heavy blow; looses the arrow), right mouse guard
   or draw, 1 to 6 in hand (again: away), T torch, X walk, Tab bag, B build, M map, L book, Esc menu. "Turn with A and D" in the menu gives the other steering.
-- **Mine, all the numbers:** health 100, a boar five or six blows with the wooden sword, a deer one full-drawn arrow, a day of play (`DAYLONG` in
+- **Mine, all the numbers:** health 100, a boar six or seven blows with the wooden sword, a deer one full-drawn arrow, a day of play (`DAYLONG` in
   `src/main.js`), what each thing costs (`RECIPES`, `COST` in `build.js`), what a fall costs (he wakes at his bed or the wreck with 60 of 100, and keeps
   what he has), a boar that goes for him by itself only while he hunts one for Arnor, no beast within 30 m of the steading, the camera that steps
   aside when a boar is near, a brand on the wall of the mended house in the evening.
@@ -43,11 +43,25 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   taller than the person?"): the walls are 2.9 m, the hero 1.8, the doors and the pieces he builds after them (`src/land.js`, `src/houses.js`).
 - The undergrowth, the shore's stones, the light of four hours, the ink line at a distance of up to 95 m.
 - The movement (`MOVE` in `src/hero.js`): run 6.1 m/s, sprint 8.4, a jump of 1.3 m and 0.8 s. The game's jog is 3.7 and its sprint 6.1.
-- **Building** (`src/build.js`; Robin: "the building system should probably be more valheim like"): B. Twenty-four pieces on a side of two metres
-  (`KIND`), a ghost where he looks, corners that take hold of corners, turned by an eighth of a half turn, free with Shift. **What holds a piece:**
-  100 on the ground, less through each piece on the way (`loss`), the ghost's colour from green to red; at nought it comes down. Doors open (F),
-  floors, stairs and roofs carry him, walls stop him, no grass grows on a laid floor. Kept in the browser beside the save (`island3d.built2`).
-  `tools/demo_house.js` lays a small house for a picture.
+- **Building** (`src/build.js`, the pieces' looks `src/pieces.js` and `tools/sculpt/build.py`; Robin: "more valheim like", then "building feels easy, smooth and
+  snappy", "Pieces needs depth and variation"): B. Thirty-one pieces and the four brushes, on a side of two metres (`KIND`), most of them in two or three
+  variants picked by where they stand. **He looks, the piece finds its place** (`aim`): of every corner that would meet a corner, and every way it could be turned,
+  the one nearest his line of sight wins, with a nudge for what makes sense (a wall wants a floor's edge under it, a roof a room, a ridge a roof, furniture
+  its back to a wall). Left places; held, a row goes on the way it began, a fence bends after his look; the wheel turns; Q takes the same as what he looks at; Shift
+  frees; Z undoes; middle takes away, all of it given back; 1 to 6 are the six pieces last used; right opens the board. He turns to the work with a mallet
+  in hand. **What holds a piece:** 100 on the ground, less through each piece on the way (`loss`), the ghost shades toward red; at nought it comes
+  down. Bushes and flowers give way under a floor (`cover` in `src/things.js`). Kept in the browser (`island3d.built2`).
+- **Painted ground** (`src/paint.js`; Robin: "i liked the painting to make path feauture"): trodden earth, gravel, moss, and grass to take it back, drawn with
+  the button held, the wheel for a wider brush; the grass goes, its edge is trampled, pebbles lie in it. Free. Kept in `island3d.ground`.
+- **The light** (Robin: "Make sure the lighting looks amazing in 3D"; `src/light.js`, `src/shade.js`): a room gets its daylight through its doors and windows, square by square,
+  stopped by the walls; warm light thrown back up from sunlit ground; the sun through leaves and along the edges of people and beasts; sun shafts;
+  soft shade where things meet. The four hours' colours are `HOURS` in `src/main.js`.
+- **The fight** (Robin: "It should feel smooth and snappy in 3D"; `src/fight.js`, `src/edge.js`, `src/beasts.js`): a blow lands 150 ms after the press (it was 200); a
+  press made too early is kept 0.32 s and answered; the next blow, the guard or the dash cuts off the end of the last one; he steps in, to 2.7 m and a bit, and bends to what is
+  low; the wooden sword goes in a chain of three, the third harder; held, a heavy one. The blade leaves a pale sweep and a mark where it strikes. A guard raised in the last quarter
+  second is a parry and opens the boar for 1.9 s (half again the hurt). The boar (58 health) charges from afar, hooks with its tusks up close, then trots off for room.
+- **Tests of the feel:** `node tools/shot.js <folder> "bl=at=-24,42&hud=1&run=@tools/test_build.js"` builds a house by looking and clicking (22 of 22 pieces right at the first
+  look); `test_build2.js` rows, fences, undo, copy, paint; `test_fight.js` times and reach; `test_fight2.js` parry, block, dash, bow; `test_fight3.js` six whole fights.
 
 - **The kraken** (Robin: "do the big kraken in 3D and show me what that would look like"; `src/kraken.js`, `tools/sculpt/kraken.py` to `data/kraken`, `ship.py` to `data/ship`):
   "Out to the kraken" in the Esc menu takes him to a longship out at open sea and home again (`#kraken` in the address opens there). After Colin, AD's kraken and Robin's words
@@ -61,8 +75,8 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
 - **Arnor's bench** by the wall of the house he mends, so that his hammer strikes something.
 
 ## How it draws fast enough
-Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. 5 to 7 ms a frame at
-3440 by 1440 on Robin's machine. The data is packed with gzip into the page.
+Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. about 7.5 ms a frame (132 a second) at
+3440 by 1440 on Robin's machine, measured without a window. The data is packed with gzip into the page.
 
 ## Not here
 The big island, seasons, runes, wind and rain (weather only in the kraken's storm), Thorgunna's graves as more than a line of Arnor's.
