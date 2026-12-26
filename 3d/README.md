@@ -54,9 +54,9 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   of 2026-10-21: arms spread round the sea with the ship between them, then a big round uneven head with hollow eyes. Mine: the storm (an hour
   of its own, not among N's), the swell (one sum of waves made alike for the water's shader and for the ship that rides it), nine arms of 34 to
   49 m on 36 bones each, the head 29 m across, and when things come: arms from 2 s, the crown at about 12, the eyes and the whole head by 22,
-  the maw at 27 and every 27 s after; two arms beat the sea and rock the ship. **The eyes** (Robin: "more powerful, haunting, glowing, dead, mystical"; `EYE`, `EYEF`): black wet globes deep under heavy slanted lids, a torn ring of cold light behind the
-  glass, a black slit with a few lights adrift far down, a dead cloud over it, and a film that slides across from the nose; they burn under the water, come up shut, open at 22.8 s
-  with a flare, turn slowly after him, close to the maw. Their light falls on the skin, the sea, the deck and the rain. It is only seen: no hurt, no fight, no steering of the ship, no
+  the maw at 27 and every 27 s after; two arms beat the sea and rock the ship. **The eyes** (Robin: "more powerful, haunting, glowing, dead, mystical", then of eyes with an iris: "too lively ... more hollow ... It should be terrifying"; `EYE`, `EYEF`): no eye
+  at all, two black pits under heavy lids. They come up empty; at 22.8 s one small cold light comes to at the bottom of the one, a breath later in the other, on the line from him
+  through the pit and slow to follow. They never blink; they flare in the maw. It is only seen: no hurt, no fight, no steering of the ship, no
   sound of its own (a sound needs a reference Robin likes).
 - **Arnor's bench** by the wall of the house he mends, so that his hammer strikes something.
 
