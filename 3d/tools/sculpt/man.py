@@ -16,13 +16,15 @@ def head(hair=('#a24a22', '#6d2c12', '#d07a3c'), eyes='#5c6664', beard=True, sty
     f.ell((0, -8.5, 2.2), (2.7, 1.9, 1.9), 1.6); f.ell((0, -8.2, 6.2), (3.7, 2.4, 3.0), 2.0)
     for s in (-1, 1): f.ell((s * 3.65, -10.4, 13.0), (2.45, 2.0, 1.45), 1.1, rot(0, 0, s * .22), cut=True)
     f.ell((0, -8.9, 11.6), (1.6, 1.8, 3.2), .8)
-    f.chain([(0, -9.4, 15.0), (0, -10.6, 12.6), (0, -12.0, 10.2)], [.95, .98, 1.12], .9); f.ell((0, -12.25, 9.75), (1.22, 1.2, 1.02), .6)
-    for s in (-1, 1): f.ell((s * 1.35, -10.95, 9.35), (.86, 1.15, .80), .9); f.ell((s * .60, -11.75, 8.52), (.32, .50, .22), .25, cut=True)
+    nb_ = 1.24 if style == 'smith' else 1.0; f.chain([(0, -9.4, 15.0), (0, -10.6, 12.6), (0, -12.0, 10.2)], [.95 * nb_, .98 * nb_, 1.12 * nb_], .9); f.ell((0, -12.25, 9.75), (1.22, 1.2, 1.02), .6)
+    for s in (-1, 1): f.ell((s * 1.35 * nb_, -10.95, 9.35), (.86 * nb_, 1.15, .80 * nb_), .9); f.ell((s * .60, -11.75, 8.52), (.32, .50, .22), .25, cut=True)
     f.chain([(-2.5, -9.5, 6.35), (-.7, -10.55, 6.72), (0, -10.6, 6.6), (.7, -10.55, 6.72), (2.5, -9.5, 6.35)], [.25, .48, .46, .48, .25], .35); f.chain([(-2.1, -9.6, 5.75), (0, -10.6, 5.35), (2.1, -9.6, 5.75)], [.3, .66, .3], .35)
     f.chain([(-2.8, -9.8, 6.15), (0, -11.35, 6.02), (2.8, -9.8, 6.15)], [.10, .16, .10], .12, cut=True); f.limb((0, -9.7, 3.9), (0, -9.7, 3.9), .8, .8, .8, cut=True)
     for s in (-1, 1):   # the ears, the lids round the eye
         T = np.arange(5, 12, .05); ex = T[np.nonzero(f.at(np.stack([T * s, T * 0 + 1.6, T * 0 + 12.4], 1)) > 0)[0][0]]; R = rot(.18, 0, s * .42); f.ell((s * (ex + .45), 1.9, 12.5), (.62, 1.95, 3.0), .45, R); f.ell((s * (ex + .95), 1.55, 12.9), (.55, 1.15, 1.95), .3, R, cut=True); f.ell((s * (ex + .3), .9, 9.9), (.5, .85, .85), .4); f.ell((s * (ex + .35), .35, 12.1), (.4, .45, .7), .3)
-        f.ell((s * 3.6, -7.55, 13.05), (2.18, 2.18, 2.0), .45); f.ell((s * 3.68, -9.9, 12.84), (1.66, 1.7, .56), .18, rot(0, s * -.12, 0), cut=True)
+        f.ell((s * 3.6, -7.55, 13.05), (2.18, 2.18, 2.0), .45); f.ell((s * 3.68, -9.9, 12.84), (1.66, 1.7, .56 if style != 'smith' else .45), .18, rot(0, s * (-.12 if style != 'smith' else .06), 0), cut=True)
+        if style == 'smith':     # an older man's eyes: bags under them, lines at their corners
+            f.chain([(s * 2.3, -9.35, 11.75), (s * 3.7, -9.75, 11.35), (s * 5.2, -8.85, 11.75)], [.22, .36, .20], .35); [f.limb((s * 5.95, -8.05, 12.9 + dz * .25), (s * 7.35, -6.55, 12.9 + dz), .10, .05, .12, cut=True) for dz in (.85, .05, -.75)]
     f.chain([(0, 2.9, -8.5), (0, 2.2, 0), (0, 1.4, 6)], [6.4, 6.0, 5.8], 1.6)
     for s in (-1, 1): f.chain([(s * 1.6, -3.6, -8.3), (s * 4.0, -1.0, -1.5), (s * 6.2, 2.2, 6.2)], [1.5, 1.7, 1.3], 1.0)
     f.ell((0, -3.9, -1.4), (.95, .9, 1.3), 1.0)
@@ -53,7 +55,7 @@ def head(hair=('#a24a22', '#6d2c12', '#d07a3c'), eyes='#5c6664', beard=True, sty
     def on(th, ph, lift=1.0): d = V(math.sin(th) * math.sin(ph), -math.cos(th) * math.sin(ph), math.cos(ph)); r = 1 / np.linalg.norm(d / SR); return snap(C0 + d * r, lift)
     # brows
     for s in (-1, 1):
-        for i in range(3): t = i / 2; B = [snap(V(s * x0, -9.4 + .062 * x0 * x0, 14.75 + .95 * math.sin(min(1, (x0 - .9) / 5.6) * 2.35) + dz), .16) for x0, dz in ((lerp(.95, 2.2, t), -.22 + .16 * i), (lerp(2.4, 3.6, t), .06 * i), (lerp(4.0, 5.0, t), .04 * i), (lerp(5.6, 6.7, t), -.12 + .05 * i))]; L.append(strand(B, [.16, .40, .34, .05], [.10, .20, .17, .03], (s * .2, -1, .25), 8))
+        for i in range(3): t = i / 2; B = [snap(V(s * x0, -9.4 + .062 * x0 * x0, 14.75 + (.42 if style == 'smith' else .95) * math.sin(min(1, (x0 - .9) / 5.6) * 2.35) + dz), .16) for x0, dz in ((lerp(.95, 2.2, t), -.22 + .16 * i), (lerp(2.4, 3.6, t), .06 * i), (lerp(4.0, 5.0, t), .04 * i), (lerp(5.6, 6.7, t), -.12 + .05 * i))]; L.append(strand(B, [.16, .40, .34, .05], [.10, .20, .17, .03], (s * .2, -1, .25), 8))
     if style:
         SM = style == 'smith'; knot = V(0, 12.9, 15.5) if SM else V(0, 12.4, 20.0); kd = (knot - C0) / SR; kd /= np.linalg.norm(kd); ku = np.cross(kd, V(1, 0, 0)); ku /= np.linalg.norm(ku); kw = np.cross(kd, ku)
         cap = Field((-12, -12.5, 5), (12, 15.5, 30.5), .20); cap.ell(C0 + V(0, .2, .1), SR + 1.1); CX = np.stack(np.broadcast_arrays(*cap.grid()[1:]), -1).astype(float); hd = f.at(CX.reshape(-1, 3)).reshape(CX.shape[:3]); cap.d = np.where(CX[..., 2] > 9, np.minimum(cap.d + .35, hd - 1.15 + .9 * ss(4, 0, CX[..., 1] + 9)), cap.d).astype(F)      # one combed mass: every furrow runs from the brow to the knot

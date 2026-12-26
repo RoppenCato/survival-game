@@ -29,9 +29,18 @@ it is one page of its own, `dist/island3d.html`, which opens from disk with a do
   floors, stairs and roofs carry him, walls stop him, no grass grows on a laid floor. Free of cost; kept in the browser (`island3d.built`).
   `tools/demo_house.js` lays a small house for a picture.
 
+- **The kraken** (Robin: "do the big kraken in 3D and show me what that would look like"; `src/kraken.js`, `tools/sculpt/kraken.py`, `ship.py`):
+  **K** takes him to a longship out at open sea and home again (`#kraken` in the address opens there). After Colin, AD's kraken and Robin's words
+  of 2026-10-21: arms spread round the sea with the ship between them, then a big round uneven head with hollow eyes. Mine: the storm (an hour
+  of its own, not among N's), the swell (one sum of waves made alike for the water's shader and for the ship that rides it), nine arms of 34 to
+  49 m on 36 bones each, the head 29 m across, and when things come: arms from 2 s, the crown at about 12, the eyes and the whole head by 22,
+  the maw at 27 and every 27 s after; two arms beat the sea and rock the ship. It is only seen: no hurt, no fight, no steering of the ship, no
+  sound of its own (a sound needs a reference Robin likes).
+- **Arnor's bench** by the wall of the house he mends, so that his hammer strikes something.
+
 ## How it draws fast enough
 Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. 5 to 7 ms a frame at
 3440 by 1440 on Robin's machine. The data is packed with gzip into the page.
 
 ## Not here
-Gathering, fighting, the bag, weather, seasons, the boat.
+Gathering, fighting, the bag, seasons, sailing; weather only in the kraken's storm.

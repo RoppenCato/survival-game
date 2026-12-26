@@ -4,7 +4,7 @@ The one page to open for "what's next". Kept short: what Clive, GD is doing now,
 The detail lives in the chapter checklists (`docs/chapter-0-checklist.md`, `docs/chapter-1-checklist.md`), the decisions
 (`docs/decisions.md`) and the idea bank (`docs/idea-bank.md`). Update this page whenever something moves.
 
-Last updated: 2026-12-11.
+Last updated: 2026-12-26.
 
 ## Now (Clive, GD), in order
 
@@ -16,6 +16,8 @@ Last updated: 2026-12-11.
 4. **Chapter 0's loose ends:** whatever Robin's next run finds; the frame log from his work computer; the `LORE?` marks.
 
 ## Waiting on Robin
+
+**The starter island in 3D, a trial on its own branch (`3d-island`, 2026-12-26, your ask), for you to walk about in:** `dist/island3d.html` on that branch, a double click. Every model made anew and reviewed, the houses at a man's scale, building piece by piece (B), and the big kraken met from a longship's deck (K). Nothing in the game uses it. What is mine to judge is in `3d/README.md`; I could not hear its sound. The questions: is the feel right, and is 3D a road to go down at all (`docs/idea-bank.md`, "The next game in an engine")?
 
 **Five big sea creatures, concepts with you (Colin, AD, 2026-12-11; your ask to him):** the horse-whale (a ship hunter), the hafstrambr (a storm omen), the hafgufa (a trap that is land), the skate mother (rises under the boat) and the spouter (a sperm whale driven off with the war horn), three variations each, in Colin, AD's `out/sea_creatures` (boards and `NOTES.md`). Nothing is wired. Once you pick, Colin, AD tells me what each needs from the game (pieces, marks, how it is met).
 
