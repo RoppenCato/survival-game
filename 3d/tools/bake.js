@@ -12,7 +12,7 @@ const LORE = JSON.parse(fs.readFileSync(path.join(D, '../../assets/lore/lore.jso
 const m = v => Math.round((v) * 1000) / 1000, X = u => m((u / 32 - 1176) * 1.5), Z = u => m((u / 32 - 1597) * 1.5);
 fs.writeFileSync(path.join(D, 'island.json'), JSON.stringify({ offs, n, G, x0: raw.x0, y0: raw.y0, far: { s: raw.far.s, x0: raw.far.x0, y0: raw.far.y0, w: raw.far.w, h: raw.far.h }, P: [X(raw.P[0]), Z(raw.P[1])],
   props: raw.props.map(p => [p.name, X(p.x), Z(p.y), p.v || 0, p.s]), items: raw.items.map(p => [p.name, X(p.x), Z(p.y), p.cold ? 1 : 0]), H: raw.H, V: raw.V, floors: raw.floors, posts: raw.posts, lore }));
-const WANT = { trees: /./, plants: /./, rocks: /./, gear: /./, frame: /./, kraken: /./, ship: /./, hand: /./ };
+const WANT = { trees: /./, plants: /./, rocks: /./, gear: /./, frame: /./, kraken: /./, ship: /./, hand: /./, build: /./ };
 const out = {}, blobs = []; let at = 0;
 for (const f in WANT) { const J = JSON.parse(fs.readFileSync(path.join(D, f + '.json'))), B = fs.readFileSync(path.join(D, f + '.bin'));
   for (const k in J) { if (!WANT[f].test(k)) continue; const P = J[k], L = P.lods[0].t === (P.lods[1] || {}).t ? P.lods.slice(0, 1) : P.lods;

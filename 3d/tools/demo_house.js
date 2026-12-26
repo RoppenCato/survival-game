@@ -5,7 +5,7 @@ for (const x of [-1, 1]) for (const z of [-2, 0, 2]) P('floor', x, 0, z);
 P('door', -1, 0, 3); P('window', 1, 0, 3); P('daub', -1, 0, -3); P('daub', 1, 0, -3);
 for (const s of [-1, 1]) [-2, 0, 2].forEach((z, i) => P(i === 1 && s === 1 ? 'window' : 'daub', 2 * s, 0, z, H));
 for (const z of [-3, 3]) { P('gable', 1, W, z, 0); P('gable', -1, W, z, Math.PI); }
-P('post', 0, 0, -1); P('post', 0, W, -1); for (const z of [-2, 0, 2]) P('beam', 0, W + 2, z, H);
+P('post', 0, 0, -1); P('postS', 0, W, -1); for (const z of [-2, 0, 2]) P('beam', 0, W + 2, z, H);
 for (const z of [-2, 0, 2]) { P('roof', 1, W, z, H); P('roof', -1, W, z, -H); P('ridge', 0, W + 2, z, H); }
 P('bed', 1.3, 0, -1.9, 0); P('table', 1.1, 0, 1.6, H); P('chest', -1.4, 0, -2.4, 0); P('barrel', -1.5, 0, -0.6, 0); P('hearth', 1.5, -0.12, 6, 0);
 for (let i = 0; i < 3; i++) P('fence', -3 + i * 2, -0.16, 9, 0); 
