@@ -49,12 +49,14 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
   floors, stairs and roofs carry him, walls stop him, no grass grows on a laid floor. Kept in the browser beside the save (`island3d.built2`).
   `tools/demo_house.js` lays a small house for a picture.
 
-- **The kraken** (Robin: "do the big kraken in 3D and show me what that would look like"; `src/kraken.js`, `tools/sculpt/kraken.py`, `ship.py`):
+- **The kraken** (Robin: "do the big kraken in 3D and show me what that would look like"; `src/kraken.js`, `tools/sculpt/kraken.py` to `data/kraken`, `ship.py` to `data/ship`):
   "Out to the kraken" in the Esc menu takes him to a longship out at open sea and home again (`#kraken` in the address opens there). After Colin, AD's kraken and Robin's words
   of 2026-10-21: arms spread round the sea with the ship between them, then a big round uneven head with hollow eyes. Mine: the storm (an hour
   of its own, not among N's), the swell (one sum of waves made alike for the water's shader and for the ship that rides it), nine arms of 34 to
   49 m on 36 bones each, the head 29 m across, and when things come: arms from 2 s, the crown at about 12, the eyes and the whole head by 22,
-  the maw at 27 and every 27 s after; two arms beat the sea and rock the ship. It is only seen: no hurt, no fight, no steering of the ship, no
+  the maw at 27 and every 27 s after; two arms beat the sea and rock the ship. **The eyes** (Robin: "more powerful, haunting, glowing, dead, mystical"; `EYE`, `EYEF`): black wet globes deep under heavy slanted lids, a torn ring of cold light behind the
+  glass, a black slit with a few lights adrift far down, a dead cloud over it, and a film that slides across from the nose; they burn under the water, come up shut, open at 22.8 s
+  with a flare, turn slowly after him, close to the maw. Their light falls on the skin, the sea, the deck and the rain. It is only seen: no hurt, no fight, no steering of the ship, no
   sound of its own (a sound needs a reference Robin likes).
 - **Arnor's bench** by the wall of the house he mends, so that his hammer strikes something.
 

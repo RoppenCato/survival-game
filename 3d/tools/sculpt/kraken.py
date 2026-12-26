@@ -28,6 +28,14 @@ if 'head' in what:
         Fh.chain([e + V(-s * 2.7, .5, -1.9), e + V(-s * .3, .35, -2.8), e + V(s * 2.4, 1.4, -2.2)], [.55, .60, .55], 1.3)
     Fh.push(lambda X, Y, Z: (fbm(X * .30 + 3, Y * .30, Z * .30, 3) - .5) * 1.5 + (noise(X * 1.1, Y * 1.1, Z * 1.1 + 7) - .5) * .34)
     for i, e in enumerate(EY): c = C0 + e * SZ * RR; Fh.ell(c + e * .45 - V(0, 0, .35), (2.25, 2.35, 1.65), .7, cut=True); Fh.ell(c - e * 1.1, (2.5, 2.0, 2.2), .6, cut=True)     # the hollows
+    # the lids (Robin: "the krakena eyes needs to look more powerful, haunting, glowing, dead, mystical"): heavy flesh drawn over a globe that lies deep, low at the nose
+    # and high at the temple, so that the ball's roundness is never seen. The globe itself, its light and its film are the page's (src/kraken.js, `EYE`)
+    ER, DEEPIN = 2.5, 2.75; EQ = [C0 + e * (SZ * RR - DEEPIN) for e in EY]; AZ = np.radians([-74, -50, -26, -2, 22, 46, 66]); UP_ = np.array([-24, -13, 0, 9, 14, 14, 4.]); LOW_ = np.array([-26, -34, -39, -39, -33, -20, -2.])
+    def onlid(i, az, el, rad): e = EY[i]; s = (-1, 1)[i]; U = unit(V(0, 0, 1) - e * e[2]); S = np.cross(e, U); S = S * np.sign(S[0]) * s; return EQ[i] + (e * math.cos(el) * math.cos(az) + S * math.sin(az) * math.cos(el) + U * math.sin(el)) * rad
+    for i in (0, 1):
+        Fh.ell(EQ[i], (ER + .06,) * 3, .2, cut=True)
+        for E_, sg, rows in ((UP_, 1, ((9, .40, .26), (23, .52, .38), (38, .66, .52), (54, .80, .62))), (LOW_, -1, ((8, .32, .20), (20, .42, .26), (34, .55, .34)))):
+            for off, rr, lift in rows: Fh.chain([onlid(i, a, math.radians(el + sg * off * (1 if abs(a) < 1.3 else .55) + 2.5 * math.sin(k * 2.3 + off + i * 2)), ER + lift) for k, (a, el) in enumerate(zip(AZ, E_))], [rr * .75, rr * .95, rr, rr * 1.05, rr, rr * .95, rr * .75], .30)
     def folds(X, Y, Z):     # creases round the eyes, furrows down the crown
         o = 0
         for e in EY: c = C0 + e * SZ * RR; d = np.sqrt((X - c[0]) ** 2 + (Y - c[1]) ** 2 * .6 + (Z - c[2]) ** 2 * 1.1) + (noise(X * .5, Y * .5, Z * .5) - .5) * 1.2; o = o - .20 * np.exp(-((np.mod(d, 1.05) - .5) / .16) ** 2) * ss(2.6, 3.1, d) * (1 - ss(4.2, 6.2, d))
@@ -54,7 +62,8 @@ if 'head' in what:
     h = Fh.mesh(95000, keep=lambda p: np.exp(-np.min([np.linalg.norm(p - (C0 + e * SZ * RR), axis=1) for e in EY], 0) / 4) + .6 * np.exp(-np.linalg.norm(p - mc, axis=1) / 6)); h.normals(); p, n = h.p, h.n; ip = (p - mc) @ MR; inm = np.sqrt((ip[:, 0] / GX) ** 2 + (ip[:, 2] / GY) ** 2)
     c = lerp(np.repeat(SKIN[None], len(p), 0), LIT, spots(p, .35, .40, .72) * .55); c = lerp(c, DEEP, spots(p, .22, .52, .78, 5) * .75); c = lerp(c, DEEP * 1.15, spots(p, 1.4, .58, .72, 9) * .55); c = lerp(c, LIT * 1.15, spots(p, 2.6, .64, .74, 2) * .45); c = lerp(c, SKIN * .62 + UNDER * .25, (1 - ss(-6, 1.5, p[:, 2]))[:, None] * .8)
     for q in SC: d = np.min([np.linalg.norm(p - m, axis=1) for m in np.array([spline(q, u) for u in np.linspace(0, 1, 30)])], 0); c = lerp(c, SCARC, ((1 - ss(.16, .42, d)) * .75)[:, None]) if q is not SC[-1] and q is not SC[-2] and q is not SC[-3] else lerp(c, hx('#8fa5b3'), ((1 - ss(.24, .62, d)) * .92)[:, None]); c = lerp(c, DEEP, (ss(.30, .45, d) * (1 - ss(.45, .8, d)) * .35)[:, None])
-    for e in EY: d = np.linalg.norm(p - (C0 + e * SZ * RR), axis=1); c = lerp(c, hx('#060a12'), ((1 - ss(2.3, 3.6, d)) * .985)[:, None])
+    for e in EY: d = np.linalg.norm(p - (C0 + e * SZ * RR), axis=1); c = lerp(c, hx('#0a1220'), ((1 - ss(2.0, 4.6, d)) * .72)[:, None])
+    for i, q in enumerate(EQ): d = np.linalg.norm(p - q, axis=1); c = lerp(c, hx('#04070c'), ((1 - ss(ER + .02, ER + .30, d)) * .95)[:, None]); c = lerp(c, hx('#5a6f80'), (np.exp(-((d - ER - .52) / .16) ** 2) * ((p - q) @ EY[i] > .4) * .42 * noise(p[:, 0] * 2.2, p[:, 1] * 2.2, p[:, 2] * 2.2))[:, None])
     fl = ((1 - ss(.92, 1.16, inm)) * (1 - ss(1.2, 2.2, ip[:, 1])) * (ip[:, 1] > -16))[:, None] * (n @ MOUTH > -.6)[:, None]; gum = lerp(hx('#7c5a62'), hx('#a88a86'), spots(p, .9, .35, .65)); gum = lerp(gum, hx('#4d3f38'), spots(p, 1.7, .55, .7, 4) * .7); gum = lerp(gum, hx('#120a0e'), ss(-1.4, -5.2, ip[:, 1])[:, None]); gum = lerp(gum, hx('#070506'), ss(-4.0, -7.5, ip[:, 1])[:, None]); rot_ = ((ss(.86, .98, inm) * (1 - ss(1.25, 1.55, inm)) * (ip[:, 1] > -4))[:, None] * spots(p, .42, .42, .60, 6)); c = lerp(c, lerp(hx('#6b7a6c'), hx('#46524a'), spots(p, 1.3, .4, .7, 3)), rot_ * .85); c = lerp(c, gum, fl); h.paint(c); h.shade(Fh, .9, (.36, .40, .52), .12)
     L = [h]; hn = lambda q: unit(np.array([float(Fh.at((q + V(*(np.eye(3)[i] * .3)))[None])[0] - Fh.at((q - V(*(np.eye(3)[i] * .3)))[None])[0]) for i in range(3)]))
     def seat(q): q = np.array(q, float); [q.__iadd__(-hn(q) * float(Fh.at(q[None])[0])) for _ in range(3)]; return q
@@ -78,10 +87,6 @@ if 'head' in what:
         o = ux * math.cos(a) * GX * .82 + uy * math.sin(a) * GY * .82; t = unit(-ux * math.sin(a) + uy * math.cos(a) + MOUTH * tilt); q = mc + o + MOUTH * .7; b = lock([q - t * ln * .5, q + MOUTH * .12, q + t * ln * .5], [.24, .26, .20], [.06, .06, .05], unit(o + MOUTH * .4), 6, 0, 4); b.c = np.clip(hx('#6b4a2c') * (.55 + .8 * noise(b.p[:, 0] * 1.2, b.p[:, 1] * 6, b.p[:, 2] * 6))[:, None], 0, 1); L.append(b)
     for k in range(13): a = R.uniform(0, 6.283); q = seat(mc + (ux * math.cos(a) * GX + uy * math.sin(a) * GY) * R.uniform(.95, 1.2)); L += [weed(q + R.normal(size=3) * .2, hn(q), R.uniform(1.6, 4.0), R.uniform(.12, .26), 8000 + k * 5 + j) for j in range(R.randint(1, 4))]      # kelp on its lip
     far = h.p; O.add('kHead', join(L)); B = join(L)
-    E = []
-    for e in EY:          # the eyes: blank, pale, dull, a little clouded
-        q = C0 + e * SZ * RR - e * 2.15 + V(0, 0, -.05); f = Field(q - 2.7, q + 2.7, .11); f.ell(q, (2.15, 2.1, 1.95)); m = f.mesh(2600); m.normals(); u = m.n @ unit(e + V(0, -.12, -.05)); k = lerp(hx('#22302f'), hx('#5f7468'), ss(.15, .62, u)[:, None]); k = lerp(k, hx('#c3d2c6'), ss(.62, 1.0, u + (noise(m.p[:, 0] * 1.4, m.p[:, 1] * 1.4, m.p[:, 2] * 1.4) - .5) * .5)[:, None]); k = lerp(k, hx('#5d7472'), (spots(m.p, 1.9, .55, .78) * .35)); k = lerp(k, hx('#d8ddc8'), (ss(.93, .99, u) * .35)[:, None]); m.paint(k); E.append(m)
-    O.add('kEye', join(E))
 if 'arm' in what:
     """an arm laid straight along +z, 36 long, two metres thick at the root, the suckers toward -y; the page bends it"""
     LEN, R0, SEG, N = 36.0, 1.95, 30, 150; T = np.linspace(0, 1, N); rad = R0 * (1 - .955 * T ** 1.02) ** 1.12 + .035; A = np.arange(SEG) / SEG * 2 * math.pi; P, C = np.zeros((N, SEG, 3)), np.zeros((N, SEG, 3))
