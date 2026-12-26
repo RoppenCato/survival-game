@@ -5,6 +5,7 @@ import MB from '../data/models.bin';
 import { J, height, coast, sit, normal, rng, KNOLL, noise, splat, PG, X0, Z0, SPAN, ss, HW } from './land.js';
 import { toon } from './shade.js';
 const buf = MB.buffer.slice(MB.byteOffset, MB.byteOffset + MB.byteLength), LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }), geos = {};
+export const has = name => !!MI[name];
 export function geo(name, lod = 0) { const L = MI[name].lods, l = L[Math.min(lod, L.length - 1)], key = name + Math.min(lod, L.length - 1); if (geos[key]) return geos[key]; const s = new Int16Array(buf, l.vo, l.v * 8), n8 = new Int8Array(buf, l.vo, l.v * 16), u8 = new Uint8Array(buf, l.vo, l.v * 16), p = new Float32Array(l.v * 3), n = new Float32Array(l.v * 3), c = new Float32Array(l.v * 3), w = new Float32Array(l.v);
   for (let i = 0; i < l.v; i++) { p[i * 3] = s[i * 8] * l.q; p[i * 3 + 1] = s[i * 8 + 2] * l.q; p[i * 3 + 2] = -s[i * 8 + 1] * l.q; const b = i * 16; n[i * 3] = n8[b + 8] / 127; n[i * 3 + 1] = n8[b + 10] / 127; n[i * 3 + 2] = -n8[b + 9] / 127; for (let k = 0; k < 3; k++) c[i * 3 + k] = LIN[u8[b + 12 + k]]; w[i] = u8[b + 15] / 255 * Math.min(1, Math.max(0, p[i * 3 + 1])); }
   const ix = l.w === 2 ? new Uint16Array(buf, l.io, l.t * 3) : new Uint32Array(buf, l.io, l.t * 3);

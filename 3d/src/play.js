@@ -102,7 +102,7 @@ let spentAt = -9, winded = false; export function tire(n) { if (S.st < 4) return
 export function save() { if (!G || G.shot) return; const h = G.hero; if (h.down) return; S.p = S.aboard || h.fixed ? S.p : [+h.p.x.toFixed(2), +h.p.y.toFixed(2), +h.p.z.toFixed(2), +h.yaw.toFixed(2)]; S.fog = UI.fog(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 export const has = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
 export function start(ctx) { G = ctx; let j = null; if (!ctx.shot) try { j = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } if (j && j.v === 1) { S = Object.assign(fresh(), j); S.aboard = 0; S.away = false; } else S.book.push({ id: 'quest.shore' }); for (const i of S.mend) mended(i, true); Gather.settle(); Boat.start(); if (S.p) { const h = G.hero; h.p.set(S.p[0], S.p[1], S.p[2]); h.drawn = h.p.y; h.yaw = G.view.yaw = S.p[3]; } wear(); placeArnor(true); return !!S.p; }
-export function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem('island3d.built2'); } catch (e) { } G = null; location.reload(); }
+export function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem('island3d.built2'); localStorage.removeItem('island3d.ground'); } catch (e) { } G = null; location.reload(); }
 /* a piece's price, and what may be built: before he has a bench of his own only what makes a place to sit (the flat game's list) */
 export const EARLY = ['bench', 'hearth', 'chest', 'table', 'bed'], mayBuild = k => S.seen.bench || EARLY.includes(k);
 export const bill = c => Object.keys(c).map(k => c[k] + ' ' + ITEM[k].n.toLowerCase()).join(', ');

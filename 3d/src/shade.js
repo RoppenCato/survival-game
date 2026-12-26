@@ -11,11 +11,15 @@ export const LAND = 'uniform sampler2D uH,uS,uA,uN; const vec4 NB=vec4(-132.,-13
   g=mix(g,vec3(.096,.176,.062),smoothstep(.25,.62,s.a+j*.4)*.75);
   vec3 earth=mix(vec3(.268,.168,.090),vec3(.372,.250,.142),smoothstep(.4,.65,c*.5+d*.5)), grav=mix(vec3(.300,.272,.232),vec3(.455,.420,.360),step(.55,nz(p*.62))), ash=mix(vec3(.050,.042,.040),vec3(.135,.122,.115),smoothstep(.35,.7,c*.6+b*.4));
   float we=smoothstep(.42,.56,s.r+j*.42), wg=smoothstep(.42,.56,s.g+j*.42), wa=smoothstep(.34,.6,s.b+j*.42);
+  /* where feet go beside a path the grass is trampled: short, paler, yellower; and a trodden path is worn lighter along its middle, with small stones pressed in it */
+  float tr=max(smoothstep(.10,.42,s.r+j*.30),smoothstep(.10,.42,s.g+j*.30)); g=mix(g,vec3(.330,.330,.150)*(.86+.3*c),tr*.62);
+  float mid=smoothstep(.72,1.,s.r+j*.25), pb=nz(p*1.31+.2); earth=mix(earth,vec3(.445,.318,.196),mid*.45*(.6+.8*d)); earth*=1.-.16*(1.-smoothstep(.42,.80,s.r+j*.42)); earth=mix(earth,vec3(.44,.40,.35),smoothstep(.69,.72,pb)*.8); earth*=1.-.22*smoothstep(.655,.69,pb)*(1.-smoothstep(.69,.72,pb));
+  float p1=nz(p*.83+.5), p2=nz(p*1.9); grav*=.86+.30*smoothstep(.40,.62,p1*.5+p2*.5); grav=mix(grav,vec3(.56,.53,.47),smoothstep(.60,.64,p2)*.7); grav*=1.-.30*smoothstep(.53,.60,p2)*(1.-smoothstep(.60,.64,p2)); grav*=1.-.14*(1.-smoothstep(.45,.85,s.g+j*.42));
   vec3 col=mix(g,earth,we); col=mix(col,grav,wg); col=mix(col,ash,wa);
   float sandE=coast/1.5+(b-.5)*3.2+(c-.5)*1.6; float sand=1.-smoothstep(3.7,4.25,sandE);
   vec3 sc=mix(vec3(.640,.480,.290),vec3(.770,.610,.390),smoothstep(.35,.65,d*.5+c*.5)); sc=mix(vec3(.330,.240,.150),sc,smoothstep(.02,.34,h+(c-.5)*.16)); sc=mix(sc,vec3(.86,.72,.50),(1.-smoothstep(.0,.05,abs(h-.52-(b-.5)*.3)))*.35);
-  col=mix(col,sc,sand); float rock=smoothstep(.30,.42,(1.-up)+(c-.5)*.16)*(1.-sand*.6); vec3 rc=mix(vec3(.205,.205,.212),vec3(.365,.350,.325),smoothstep(.38,.62,nz(vec2(p.x*.12,h*.22+p.y*.05)))); rc=mix(rc,vec3(.19,.24,.08),smoothstep(.55,.7,b)*.6); col=mix(col,rc,rock);
-  col=mix(col,col*vec3(.44,.50,.66),aoAt(p)*.8); grass=(1.-we)*(1.-wg)*(1.-wa)*(1.-sand)*(1.-rock); return col; }
+  col=mix(col,sc,sand*(1.-max(we*smoothstep(.60,.95,s.r),wg*smoothstep(.60,.95,s.g))*.92)); float rock=smoothstep(.30,.42,(1.-up)+(c-.5)*.16)*(1.-sand*.6); vec3 rc=mix(vec3(.205,.205,.212),vec3(.365,.350,.325),smoothstep(.38,.62,nz(vec2(p.x*.12,h*.22+p.y*.05)))); rc=mix(rc,vec3(.19,.24,.08),smoothstep(.55,.7,b)*.6); col=mix(col,rc,rock);
+  col=mix(col,col*vec3(.44,.50,.66),aoAt(p)*.8); grass=(1.-we)*(1.-wg)*(1.-.55*tr)*(1.-wa)*(1.-sand)*(1.-rock); return col; }
 `;
 THREE.ShaderChunk.fog_fragment = '#ifdef USE_FOG\n float fogFactor = (1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth))*.86+.14*(1.-exp(-vFogDepth*.0009));\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);\n#endif';
 let GRAD = null;
