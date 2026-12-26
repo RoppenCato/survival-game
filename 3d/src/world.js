@@ -55,7 +55,7 @@ const WATER = `uniform sampler2D uN; uniform float uTime,uNight; uniform vec3 uS
     /* Arnor's boat: no water inside her (the hull's own breadth at the waterline, measured from the model), a wet line and a little white along her, a wake behind */
     float hugs=0., wake=0.; if(uBoatV.x>.5){ vec3 l=(uBoat*vec4(vW,1.)).xyz; float az=abs(l.z)/2.25; if(az<3.4&&abs(l.x)<4.){ float hb=clamp(.585+(l.y<0.?1.25:.85)*l.y,.30,.76)*max(0.,1.-pow(min(az,1.),2.5)); float e=abs(l.x)-hb; if(az<1.&&e<-.022) discard; e=az<1.?e:length(vec2(l.x,(az-1.)*2.25)); float q=nz(p*.55+t*.05), v=clamp(uBoatV.y*.42,0.,1.); hugs=(1.-smoothstep(.03,.10+.05*q,e))*step(.44,q+.12)*.55+(1.-smoothstep(.0,.05,e))*.35; /* the bow's own wave */ if(l.z>.4) hugs=max(hugs,v*(1.-smoothstep(.02,.10+.16*v,e))*smoothstep(.35,.6,q+.18));
       float bk=-l.z-1.3, wd=.30+bk*.26; if(bk>0.) wake=v*(1.-smoothstep(2.2,6.2,bk))*max((1.-smoothstep(.05,.30,abs(abs(l.x)-wd))),(1.-smoothstep(.1,.5+.1*bk,abs(l.x)))*.5)*smoothstep(.46,.60,q*.5+nz(p*1.3-t*.08)*.5-bk*.012); } }
-    float w1=nz(p*.021+t*vec2(.006,.003)), w2=nz(p*.057-t*vec2(.008,-.006)), w3=nz(p*.19+t*vec2(.016,.012)), w4=nz(p*.41-t*vec2(.021,.015));
+    float w1=nz(p*.021+t*vec2(.006,.003)), w2=nz(p*.057-t*vec2(.008,-.006)), w3=nz(p*.19+t*vec2(.016,.012)), w4=nz(p*.41-t*vec2(.021,.015)); /* far off the small ripples would show how they repeat: larger ones take over */ { float fw=smoothstep(45.,130.,dist); if(fw>0.){ w3=mix(w3,nz(p*.083+t*vec2(.010,-.007)),fw); w4=mix(w4,nz(p.yx*.131-t*vec2(.012,.010)),fw); } }
     vec2 g0=landc(p); float q=g0.y, lv=level(p,-g0.x,q,t)*vF, dp0=lv-g0.x, depth=mix(dp0,lv-landc(p+(vec2(w2,w3)-.5)*.7).x,smoothstep(.02,.6,dp0));
     if(depth<-.01) discard; depth=max(depth,0.);
     float e=.22+dist*.012; vec2 sl=vec2(lvl(p+vec2(e,0.),t),lvl(p+vec2(0.,e),t))*vF-lv; sl/=e;
@@ -65,9 +65,9 @@ const WATER = `uniform sampler2D uN; uniform float uTime,uNight; uniform vec3 uS
     vec3 r=reflect(-V,n); float sp=max(dot(r,uSun),0.); col+=uSunC*(smoothstep(.990,.995,sp)*.80+pow(sp,60.)*.20)*(1.-uNight*.55);
     /* a wave near the shore: it whitens along its front, falls over, and leaves a net of foam that thins out behind it */
     float u=surfU(p,q,t), E=surfE(p,t), near=smoothstep(8.,3.2,q)*smoothstep(.30,.78,E), tx=w4*.6+nz(p*.93+t*vec2(.03,-.02))*.4;
-    float front=smoothstep(.09,.20,u)*(1.-smoothstep(.27,.44,u)); float brk=smoothstep(.46,.60,front*near*.62+(tx-.5)*.75+.10*near)*step(.02,front*near);
+    float front=smoothstep(.09,.20,u)*(1.-smoothstep(.27,.44,u)); float brk=smoothstep(.46,.60,front*near*.62*smoothstep(.02,.13,depth)+(tx-.5)*.75+.10*near)*step(.02,front*near);
     float net=(1.-smoothstep(.012,.050,abs(tx-.5)))*smoothstep(.24,.36,u)*(1.-smoothstep(.40,.98,u))*smoothstep(6.5,2.5,q)*smoothstep(.2,.7,E)*.75;
-    float up=smoothstep(0.,.09,u)*(1.-smoothstep(.24,.42,u)); float edge=(1.-smoothstep(.018+.030*up,.040+.050*up,depth+(w4-.5)*.05))*smoothstep(3.4,1.2,q)*mix(.55*smoothstep(.40,.56,tx),1.,up);
+    float up=smoothstep(0.,.09,u)*(1.-smoothstep(.24,.42,u)); float edge=0.; if(q<3.4&&depth<.2){ /* as wide as it is on the ground, not as deep: a thin sheet over flat sand has a white rim, it is not white all over */ vec2 gs=(vec2(lvl(p+vec2(.25,0.),t)-landc(p+vec2(.25,0.)).x,lvl(p+vec2(0.,.25),t)-landc(p+vec2(0.,.25)).x)-dp0)*4.; float far=depth/clamp(length(gs),.035,.3)+(w4-.5)*.45; edge=(1.-smoothstep(.12+.14*up,.24+.34*up,far))*smoothstep(3.4,1.2,q)*mix(.55*smoothstep(.40,.56,tx),1.,up); }
     float cap=smoothstep(.24,.34,lv+(tx-.5)*.30)*smoothstep(2.5,4.,depth)*step(.52,w3)*.5*(1.-smoothstep(60.,170.,dist));
     float f=max(max(max(brk,net),max(edge,cap)),max(hugs,wake*.8));
     col=mix(col,vec3(.93,.95,.90)*light*mix(vec3(1.),uSunC,.35),f*.92); float a=mix(.22,.97,smoothstep(.0,2.1,sqrt(depth*.55)*1.7)); a=mix(a,1.,smoothstep(3.,5.5,depth)); a=max(a,fr*.7*smoothstep(0.,.12,depth)); a=max(a,f*.92);

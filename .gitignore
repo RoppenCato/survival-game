@@ -17,3 +17,6 @@ framelog*.txt
 
 # the profile build (tools/prof.js)
 dist/game-prof.html
+
+# the trailer (3d/trailer/ makes it): too big for the repo
+/trailer/

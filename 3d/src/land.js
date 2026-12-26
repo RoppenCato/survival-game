@@ -34,6 +34,10 @@ for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     for (const f of FLAT) h = mix(f.h + (fbm(x / 8, z / 8, 61) - 0.5) * 0.05, h, ss(f.a, f.b, Math.hypot(x - f.x, z - f.z))); }
   Hm[j * N + i] = h; }
 blur(Hm, N, N, 1);
+/* no hollow in the beach lies lower than its own way down to the sea: the waves welled up in one behind the dry sand. Lowest ground first, inwards from the water; what was a hollow is filled a little over its rim */
+{ const top = 0.45, B = 90, q = Array.from({ length: B + 1 }, () => []), lv = new Float32Array(N * N).fill(9), put = (k, v) => { if (v < lv[k]) { lv[k] = v; q[Math.min(B, Math.floor(v / top * B))].push(k); } }; for (let k = 0; k < N * N; k++) if (Hm[k] <= 0) put(k, 0);
+  for (let b = 0; b < B; b++) for (let n = 0; n < q[b].length; n++) { const k = q[b][n], v = lv[k], i = k % N, j = k / N | 0; if (Math.min(B, Math.floor(v / top * B)) !== b) continue; if (i > 0) put(k - 1, Math.max(v, Hm[k - 1])); if (i < N - 1) put(k + 1, Math.max(v, Hm[k + 1])); if (j > 0) put(k - N, Math.max(v, Hm[k - N])); if (j < N - 1) put(k + N, Math.max(v, Hm[k + N])); }
+  const up = new Float32Array(N * N); for (let k = 0; k < N * N; k++) if (Hm[k] > 0 && lv[k] < 1 && lv[k] - Hm[k] > 0.004) up[k] = lv[k] - Hm[k] + 0.07 * Math.min(1, (lv[k] - Hm[k]) / 0.04); blur(up, N, N, 1); for (let k = 0; k < N * N; k++) Hm[k] += up[k]; }
 /* the sea and the islands round it, four tiles a step */
 const F = J.far, FX0 = (F.x0 - CX) * 1.5, FZ0 = (F.y0 - CY) * 1.5, FS = F.s * 1.5, FE1 = blur(Float32Array.from(FE), F.w, F.h, 1), Fh = new Float32Array(F.w * F.h);
 for (let j = 0; j < F.h; j++) for (let i = 0; i < F.w; i++) { const k = j * F.w + i, x = FX0 + i * FS, z = FZ0 + j * FS, s = FE1[k] / 100 * 1.5, m = FM[k] / 60; let h; if (s <= 0) h = s * 0.1 - 0.016 * s * s - 0.3; else h = Math.min(s, 9) * 0.16 + ss(6, 45, s) * (3 + Math.pow(fbm(x / 120, z / 120, 71), 1.4) * 30) + (m > 0 ? Math.pow(m, 1.1) * 19 + Math.min(1.2, m) * ((1 - Math.abs(noise(x / 52, z / 52, 81) * 2 - 1)) * 30 + (1 - Math.abs(noise(x / 19, z / 19, 83) * 2 - 1)) * 11 - 6) : 0); Fh[k] = h; }

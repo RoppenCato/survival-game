@@ -9,6 +9,10 @@ it is one page of its own, `dist/island3d.html`, which opens from disk with a do
 game's time in half a minute: `node tools/shot.js <folder> "g=at=80,3&yaw=-1.4&hud=1&clock=8&run=@<the two files joined>"` with `T=400`; a line with
 `!!` is a fault. `node tools/live.js <folder>` opens the page as Robin does (3440 by 1440, real time), plays, saves, reloads.
 **Pictures:** `node tools/shot.js <folder> "name=at=x,z&yaw=..&pitch=..&dist=..&t=Evening"` (a Chrome of its own, from disk).
+**The trailer (Robin, 2026-12-26: "Make like a video trailer of the features of the starter island"):** `trailer/scenes.js` holds its 17 shots, `trailer/film.js`
+steps the real page frame by frame and films it (`W=2560 H=1440 RATE=70 T=570 node trailer/film.js <folder> [scene ...]`; without the settings a quick look),
+`trailer/cut.js <folder> <out.mp4>` lays words, the day's music, the game's own sounds and wind under and cuts it (the order and the lengths are its `CUT`). The
+films land in `trailer/` at the repo's root and are not committed.
 **The movement, measured:** the text of `tools/move.js` (without its first line) after `run=` in a shot.
 
 ## What is the game's own
