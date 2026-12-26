@@ -13,8 +13,8 @@ export const LAND = 'uniform sampler2D uH,uS,uA,uN; const vec4 NB=vec4(-132.,-13
   float we=smoothstep(.42,.56,s.r+j*.42), wg=smoothstep(.42,.56,s.g+j*.42), wa=smoothstep(.34,.6,s.b+j*.42);
   /* where feet go beside a path the grass is trampled: short, paler, yellower; and a trodden path is worn lighter along its middle, with small stones pressed in it */
   float tr=max(smoothstep(.10,.42,s.r+j*.30),smoothstep(.10,.42,s.g+j*.30)); g=mix(g,vec3(.330,.330,.150)*(.86+.3*c),tr*.62);
-  float mid=smoothstep(.72,1.,s.r+j*.25), pb=nz(p*1.31+.2); earth=mix(earth,vec3(.445,.318,.196),mid*.45*(.6+.8*d)); earth*=1.-.16*(1.-smoothstep(.42,.80,s.r+j*.42)); earth=mix(earth,vec3(.44,.40,.35),smoothstep(.69,.72,pb)*.8); earth*=1.-.22*smoothstep(.655,.69,pb)*(1.-smoothstep(.69,.72,pb));
-  float p1=nz(p*.83+.5), p2=nz(p*1.9); grav*=.86+.30*smoothstep(.40,.62,p1*.5+p2*.5); grav=mix(grav,vec3(.56,.53,.47),smoothstep(.60,.64,p2)*.7); grav*=1.-.30*smoothstep(.53,.60,p2)*(1.-smoothstep(.60,.64,p2)); grav*=1.-.14*(1.-smoothstep(.45,.85,s.g+j*.42));
+  float mid=smoothstep(.72,1.,s.r+j*.25); earth=mix(earth,vec3(.445,.318,.196),mid*.45*(.6+.8*d)); earth*=1.-.20*(1.-smoothstep(.42,.80,s.r+j*.42));
+  float p1=nz(p*.83+.5), p2=nz(p.yx*1.37+.13); grav*=.84+.34*smoothstep(.35,.65,p1*.5+p2*.5); grav*=1.-.18*(1.-smoothstep(.45,.85,s.g+j*.42));
   vec3 col=mix(g,earth,we); col=mix(col,grav,wg); col=mix(col,ash,wa);
   float sandE=coast/1.5+(b-.5)*3.2+(c-.5)*1.6; float sand=1.-smoothstep(3.7,4.25,sandE);
   vec3 sc=mix(vec3(.640,.480,.290),vec3(.770,.610,.390),smoothstep(.35,.65,d*.5+c*.5)); sc=mix(vec3(.330,.240,.150),sc,smoothstep(.02,.34,h+(c-.5)*.16)); sc=mix(sc,vec3(.86,.72,.50),(1.-smoothstep(.0,.05,abs(h-.52-(b-.5)*.3)))*.35);
