@@ -4,3 +4,6 @@ models/*.log
 # made by tools/bake.js from the rest of data/
 data/models.*
 data/island.*
+data/viewer.out.*
+models/*2.glb
+data/old/

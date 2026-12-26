@@ -1,7 +1,7 @@
 /* Pictures of the built page, taken by a Chrome of its own from disk (file://, as Robin opens it): node tools/shot.js <out dir> name="at=0,0&yaw=1&..." ...
    Options in the text: at=x,z yaw pitch dist face t=Morning|Noon|Evening|Night torch noink keys=w sneak jump n=<frames> talk; run=<js> prints what it gives */
 const { spawn } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
-const CH = 'C:/Program Files/Google/Chrome/Application/chrome.exe', out = path.resolve(process.argv[2]), page = 'file:///' + path.resolve(__dirname, '../../dist/island3d.html').replace(/\\/g, '/').replace(/ /g, '%20');
+const CH = 'C:/Program Files/Google/Chrome/Application/chrome.exe', out = path.resolve(process.argv[2]), page = 'file:///' + (process.env.PAGE || path.resolve(__dirname, '../../dist/island3d.html')).replace(/\\/g, '/').replace(/ /g, '%20');
 fs.mkdirSync(out, { recursive: true }); const jobs = process.argv.slice(3), W = +(process.env.W || 1600), H = +(process.env.H || 900), wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'i3shot-')), p = spawn(CH, ['--headless=new', '--no-first-run', '--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--user-data-dir=' + prof, '--window-size=' + W + ',' + H, '--hide-scrollbars', '--remote-debugging-port=0', 'about:blank']); let e = ''; p.stderr.on('data', d => e += d); let m; for (let i = 0; i < 100 && !(m = /ws:\/\/[^:]+:(\d+)/.exec(e)); i++) await wait(100);
   const stop = setTimeout(() => { console.log('!! out of time'); p.kill(); process.exit(1); }, 100000);
