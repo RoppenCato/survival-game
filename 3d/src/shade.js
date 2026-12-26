@@ -38,7 +38,7 @@ export function toon(o = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRoom; uniform vec3 uRoomAt,uBounce; uniform float uNightK;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  { vec3 wn=inverseTransformDirection(normal,viewMatrix); vec2 rq=(vW.xz+wn.xz*.34-uRoomAt.xy)/uRoomAt.z; float sk=1.; if(rq.x>.005&&rq.y>.005&&rq.x<.995&&rq.y<.995){ vec4 rm=texture2D(uRoom,rq); sk=vW.y<rm.g+.06?rm.r:1.; }
    float up=wn.y*.5+.5; reflectedLight.indirectDiffuse+=uBounce*BRDF_Lambert(diffuseColor.rgb)*(1.-up)*sk;
-   reflectedLight.indirectDiffuse*=mix(mix(vec3(.40,.315,.245),vec3(.62,.60,.62),uNightK),vec3(1.),smoothstep(0.,.9,sk));
+   reflectedLight.indirectDiffuse*=mix(mix(vec3(.70,.575,.455),vec3(.62,.60,.62),uNightK),vec3(1.),smoothstep(0.,.65,sk));
 #if NUM_DIR_LIGHTS > 0
    float bk=max(dot(-normalize(vViewPosition),directLight.direction),0.);
    ${o.leaf ? 'reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(diffuseColor.rgb)*vec3(1.15,1.12,.42)*(.10+.75*bk*bk*bk);' : ''}${o.fig ? 'float rf=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.); reflectedLight.directDiffuse+=directLight.color*(diffuseColor.rgb*.5+.10)*RECIPROCAL_PI*smoothstep(.50,.78,rf)*smoothstep(.10,.8,bk)*1.1;' : ''}
