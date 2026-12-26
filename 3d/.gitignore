@@ -1,0 +1,6 @@
+node_modules/
+data/*.log
+models/*.log
+# made by tools/bake.js from the rest of data/
+data/models.*
+data/island.*

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The starter island in 3D</title><meta name="viewport" content="width=device-width">
+<style>
+html,body{margin:0;height:100%;background:#9fc3cf;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#2a1d14;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#start{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;cursor:pointer;background:linear-gradient(to top,rgba(24,18,13,.62),rgba(24,18,13,0) 62%);transition:opacity .5s}
+#start.off{opacity:0;pointer-events:none}
+#card{padding:0 0 6vh 6vw;color:#f3e7cf;max-width:46rem}
+h1{font-weight:400;font-size:clamp(34px,5vw,64px);margin:0 0 .15em;letter-spacing:.01em}
+#card p{margin:.2em 0 1.1em;font-size:18px;line-height:1.45;max-width:34rem}
+#keys{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+b{display:inline-block;min-width:1.1em;text-align:center;font:600 13px/1 ui-sans-serif,'Segoe UI',sans-serif;padding:5px 7px;margin-right:7px;border:1px solid rgba(243,231,207,.55);border-radius:4px}
+#go{margin-top:1.5em;font-size:19px;font-style:italic}
+#hint,#say,#when{position:fixed;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .35s;pointer-events:none;color:#f6ecd8;text-shadow:0 1px 3px rgba(20,12,6,.9),0 0 12px rgba(20,12,6,.55)}
+#hint{bottom:23vh;font-size:18px}#when{top:7vh;font-size:26px;letter-spacing:.03em}
+#say{bottom:9vh;max-width:min(40rem,86vw);padding:16px 24px;background:rgba(38,27,19,.86);border:1px solid rgba(214,186,140,.45);border-radius:6px;text-shadow:none;font-size:20px;line-height:1.4}
+#say i{display:block;font-style:normal;color:#d9b77c;font-size:15px;margin-bottom:4px}
+.on{opacity:1!important}#fps{position:fixed;right:10px;top:8px;font:12px ui-monospace,Consolas,monospace;color:#fff;text-shadow:0 1px 2px #000;display:none;white-space:pre}
+#err{position:fixed;inset:auto 0 0 0;padding:14px 20px;background:#5b1f16;color:#fff;font:14px/1.4 'Segoe UI',sans-serif;display:none}
+</style></head><body>
+<div id="start"><div id="card"><h1 id="ttl">The starter island, in 3D</h1><p>A trial of how it could look and feel to walk it. Nothing to gather and nobody to fight yet.</p>
+<div id="keys"><span><b>W S</b>run, step back</span><span><b>A D</b>turn</span><span><b>Q E</b>sidestep</span><span><b>Right mouse</b>steer him</span><span><b>Left mouse</b>look around</span><span><b>Both</b>run</span><span><b>Space</b>jump</span><span><b>Shift</b>sprint</span><span><b>Wheel</b>nearer, farther</span><span><b>R</b>keep running</span><span><b>V</b>mouse always steers</span><span><b>C</b>sneak</span><span><b>X</b>walk</span><span><b>F</b>talk</span><span><b>N</b>time of day</span><span><b>T</b>torch</span><span><b>O</b>ink lines</span><span><b>M</b>sound</span></div><div id="go">Raising the island</div></div></div>
+<div id="when"></div><div id="hint"></div><div id="say"></div><div id="fps"></div><div id="err"></div>
+<script>/*APP*/</script></body></html>
