@@ -100,3 +100,19 @@ def feet_in(arm, name, deg):
         K.append((f, r))
     for f, r in K:
         for d in r: pb = arm.pose.bones['mixamorig:' + d + 'UpLeg']; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = r[d]; pb.keyframe_insert('rotation_quaternion', frame=f)
+def work(arm):
+    """what his days ask of him, made here: a beast across his shoulders, the oars, his night's rest (laid flat by the page)"""
+    S = Poser(arm); S.last = {}; new_clip(arm, 'carry'); N = 40
+    for i in range(N):
+        b = math.sin(6.283 * i / N); G = {}; torso(G, 0, 0, 5, 0, 13 + b, 4)
+        for d in ('Left', 'Right'): armpose(G, d, 46 + b, 62, 128, -6); leg(G, d, 8, 14, 6, 8, 0, 4)
+        P, g = S.fk(G, V(0, 0, 0)); S.set(G, V(0, 0, .088 - min(P['LeftFoot'][2], P['RightFoot'][2])), i)
+    S = Poser(arm); S.last = {}; new_clip(arm, 'row'); N = 54; K = {k: per(v) for k, v in dict(l=[(0, 27), (.12, 24), (.42, -14), (.54, -15), (.70, 4), (.88, 25)], sw=[(0, 78), (.14, 76), (.42, 44), (.54, 42), (.70, 60), (.88, 80)], el=[(0, 8), (.18, 14), (.44, 88), (.54, 84), (.70, 40), (.88, 10)], kn=[(0, 88), (.42, 62), (.54, 62), (.88, 86)]).items()}
+    for i in range(N):
+        t = i / N; G = {}; l = K['l'](t); torso(G, 0, 0, l * .35, 0, l, -l * .5)
+        for d in ('Left', 'Right'): armpose(G, d, K['sw'](t) - l * .4, 80, K['el'](t), 6); leg(G, d, 62 + K['kn'](t) * .18, K['kn'](t), 4, 7, 0, 6)
+        S.set(G, V(0, 0, -S.head['Hips'][2] + .10), i)
+    S = Poser(arm); S.last = {}; new_clip(arm, 'lie'); N = 100
+    for i in range(N):
+        b = math.sin(6.283 * i / N); G = {}; torso(G, 0, 0, 0, 0, -1 + b * 1.4, 12, 0); armpose(G, 'Left', 6 + b, 74, 78, 52); armpose(G, 'Right', 2 + b, 66, 40, 20); leg(G, 'Left', 4, 6, -26, 8, 0, 3); leg(G, 'Right', 16, 34, -20, 16, 0, 6); S.set(G, V(0, 0, 0), i)
+    arm.animation_data.action = None

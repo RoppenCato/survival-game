@@ -22,7 +22,7 @@ blur(Ef, N, N, 4);
 const FLAT = [{ x: -9, z: 17, a: 25, b: 46, h: 3.1 }];
 /* the houses' scale: the game's tiles make them half as wide again as houses were, so each keeps its length and is drawn in across it (Robin,
    2026-12-26: "the houses will need to have a better scale"); what stands in them and along their walls moves with them */
-export const HS = 0.72, HW = 4.5 * HS, HALL = [12.75 - 5.25 * HS, 12.75 + 5.25 * HS];
+export const HS = 0.80, HW = 4.5 * HS, HALL = [12.75 - 5.25 * HS, 12.75 + 5.25 * HS];
 export function sit(x, z) { if (x > -24.7 && x < -8.4 && z > 6.9 && z < 18.6) return [x, 12.75 + (z - 12.75) * HS]; if (z > 7 && z < 29) { if (Math.abs(x) < 4.61) return [x * HS, z]; if (Math.abs(x) < 6.2) return [x - Math.sign(x) * (4.5 - HW), z]; } return [x, z]; }
 export const KNOLL = { x: -46, z: -44, r: 21, h: 11.5 };
 const Hm = new Float32Array(N * N);

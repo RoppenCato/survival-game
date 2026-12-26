@@ -4,7 +4,7 @@ import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.inse
 from man import *
 from out import tube, ball
 import man
-SRC = 'C:/dev/SG/Art Director/work/rags/source/kit_fish_rags.blend'; OUT = sys.argv[sys.argv.index('--') + 1]; CLIPS = ['idle']
+SRC = 'C:/dev/SG/Art Director/work/rags/source/kit_fish_rags.blend'; OUT = sys.argv[sys.argv.index('--') + 1]; CLIPS = ['idle', 'sit']; ONCE = ['sit']
 arm, old = rig(SRC, CLIPS)
 H = head(hair=('#5b4431', '#36271c', '#9a8f82'), eyes='#4a3f33', style='smith', age=1.0, seed=8); TAG = {'head': 'Head', 'hair': hang('hairA', 'hairB', 1.70, 1.60, 1.50), 'braid': hang('braidA', 'braidB', 1.70, 1.60, 1.48)}; parts = [(q, TAG[q.tag]) for q in H[1:]]; parts.insert(0, (H[0], ('Head', 'Neck', 'Spine2')))
 GREY = hx('#8d877c'); BD = [q for q in H[1:] if q.tag == 'head' and len(q.p) == 54 and q.p[:, 2].mean() < 1.655]; RG = np.random.RandomState(4)      # grey in some locks of the beard, and at the temples

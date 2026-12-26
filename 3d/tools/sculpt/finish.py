@@ -12,8 +12,8 @@ def finish(arm, objs, clips, out, old, more=None):
                 for k in c.keyframe_points: k.co.y *= ratio; k.handle_left.y *= ratio; k.handle_right.y *= ratio
             elif c.data_path.endswith('location') or 'mixamorig' not in c.data_path: bag.fcurves.remove(c)
         play(arm, a); H = arm.pose.bones['mixamorig:Hips']; D = []; up = (arm.matrix_world.to_3x3() @ arm.data.bones['mixamorig:Hips'].matrix_local.to_3x3()).inverted() @ Vector((0, 0, 1)); mn = min(L)
-        for i, f in enumerate(range(f0, f1 + 1)): sc.frame_set(f); D.append((L[i] - mn) * ratio * (1 if a.name in ('run', 'jog', 'leap') else .4) - lowest(arm))
-        D = np.array(D); K = np.convolve(np.concatenate([D[-2:], D, D[:2]]) if a.name not in ('leap', 'sit', 'interact') else np.pad(D, 2, 'edge'), [.1, .2, .4, .2, .1], 'valid'); loc = []
+        for i, f in enumerate(range(f0, f1 + 1)): sc.frame_set(f); D.append((L[i] - mn) * ratio * (1 if a.name in ('run', 'jog', 'leap', 'death', 'standup') else .4) - lowest(arm))
+        D = np.array(D); K = np.convolve(np.concatenate([D[-2:], D, D[:2]]) if a.name not in globals().get('ONCE', ('leap', 'sit', 'interact')) else np.pad(D, 2, 'edge'), [.1, .2, .4, .2, .1], 'valid'); loc = []
         for i, f in enumerate(range(f0, f1 + 1)): sc.frame_set(f); loc.append(H.location.copy() + up * float(K[i]))
         fc, bag = fcurves(a)
         for c in fc:

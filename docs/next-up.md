@@ -17,7 +17,7 @@ Last updated: 2026-12-26.
 
 ## Waiting on Robin
 
-**The starter island in 3D, a trial on its own branch (`3d-island`, 2026-12-26, your ask), for you to walk about in:** `dist/island3d.html` on that branch, a double click. Every model made anew and reviewed, the houses at a man's scale, building piece by piece (B), and the big kraken met from a longship's deck (K). Nothing in the game uses it. What is mine to judge is in `3d/README.md`; I could not hear its sound. The questions: is the feel right, and is 3D a road to go down at all (`docs/idea-bank.md`, "The next game in an engine")?
+**The starter island in 3D, chapter 0 playable from the wreck to the row east (`3d-island`, 2026-12-26, your ask):** `dist/island3d.html` on that branch, a double click. The houses are taller (walls 2.9 m), and it has gathering, felling, making, mending Arnor's house, boar and deer, the bow, butchering, roasting, sleep, his boat, the map, the book, a save and the game's own sounds. A scripted player finishes it; nobody has played it by hand. Nothing in the 2D game uses it. What is mine to judge is in `3d/README.md`. The questions: is the feel right (the fight, the bow, the mouse), and is 3D a road to go down at all (`docs/idea-bank.md`, "The next game in an engine")?
 
 **Five big sea creatures, concepts with you (Colin, AD, 2026-12-11; your ask to him):** the horse-whale (a ship hunter), the hafstrambr (a storm omen), the hafgufa (a trap that is land), the skate mother (rises under the boat) and the spouter (a sperm whale driven off with the war horn), three variations each, in Colin, AD's `out/sea_creatures` (boards and `NOTES.md`). Nothing is wired. Once you pick, Colin, AD tells me what each needs from the game (pieces, marks, how it is met).
 

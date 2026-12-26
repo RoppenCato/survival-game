@@ -7,15 +7,22 @@ for (const k in raw.ground) { const [x, y] = k.split(',').map(Number), i = x - r
 const grid = Uint8Array.from(raw.g), fe = Int16Array.from(raw.far.e), fm = Uint8Array.from(raw.far.mt, v => Math.round(v * 60));
 const parts = [e, fe, grid, g, fm], offs = []; let o = 0; const bufs = parts.map(p => { const b = Buffer.from(p.buffer, p.byteOffset, p.byteLength); offs.push([o, p.length]); o += b.length; const pad = (4 - o % 4) % 4; o += pad; return Buffer.concat([b, Buffer.alloc(pad)]); });
 fs.writeFileSync(path.join(D, 'island.bin'), Buffer.concat(bufs));
-let arnor = []; (function f(q) { if (q && typeof q === 'object') { if (q.id === 'line.arnor.meet' && q.lines) arnor = q.lines; for (const k in q) f(q[k]); } })(JSON.parse(fs.readFileSync(path.join(D, '../../assets/lore/lore.json'))));
+/* Arnor's words and the quests' pages, by the lore's own ids */
+const LORE = JSON.parse(fs.readFileSync(path.join(D, '../../assets/lore/lore.json'))), lore = {}; for (const e of LORE.entries) if (/^line\.arnor\.(meet|deer|supper|teach|taught|shore|graves|evening|wait\.(meat|deer|no-walls))$|^quest\.(shore|sail-east|arnor\.(house|meat|deer|boat))$/.test(e.id)) lore[e.id] = e.lines ? e.lines : { title: e.title, book: e.book, more: e.book_more };
 const m = v => Math.round((v) * 1000) / 1000, X = u => m((u / 32 - 1176) * 1.5), Z = u => m((u / 32 - 1597) * 1.5);
 fs.writeFileSync(path.join(D, 'island.json'), JSON.stringify({ offs, n, G, x0: raw.x0, y0: raw.y0, far: { s: raw.far.s, x0: raw.far.x0, y0: raw.far.y0, w: raw.far.w, h: raw.far.h }, P: [X(raw.P[0]), Z(raw.P[1])],
-  props: raw.props.map(p => [p.name, X(p.x), Z(p.y), p.v || 0, p.s]), items: raw.items.map(p => [p.name, X(p.x), Z(p.y), p.cold ? 1 : 0]), H: raw.H, V: raw.V, floors: raw.floors, posts: raw.posts, arnor }));
-const WANT = { trees: /./, plants: /./, rocks: /./, gear: /./, frame: /./, kraken: /./ };
+  props: raw.props.map(p => [p.name, X(p.x), Z(p.y), p.v || 0, p.s]), items: raw.items.map(p => [p.name, X(p.x), Z(p.y), p.cold ? 1 : 0]), H: raw.H, V: raw.V, floors: raw.floors, posts: raw.posts, lore }));
+const WANT = { trees: /./, plants: /./, rocks: /./, gear: /./, frame: /./, kraken: /./, hand: /./ };
 const out = {}, blobs = []; let at = 0;
 for (const f in WANT) { const J = JSON.parse(fs.readFileSync(path.join(D, f + '.json'))), B = fs.readFileSync(path.join(D, f + '.bin'));
   for (const k in J) { if (!WANT[f].test(k)) continue; const P = J[k], L = P.lods[0].t === (P.lods[1] || {}).t ? P.lods.slice(0, 1) : P.lods;
     out[k] = { box: P.box, lods: L.map(l => { const v = B.subarray(l.vo, l.vo + l.v * 16), ix = new Uint32Array(l.t * 3); for (let i = 0; i < ix.length; i++) ix[i] = B.readUInt32LE(l.io + i * 4); const ib = l.v < 65536 ? Buffer.from(Uint16Array.from(ix).buffer) : Buffer.from(ix.buffer);
       const r = { v: l.v, t: l.t, q: l.q, vo: at, io: at + v.length, w: l.v < 65536 ? 2 : 4 }; const pad = (4 - (v.length + ib.length) % 4) % 4; blobs.push(v, ib, Buffer.alloc(pad)); at += v.length + ib.length + pad; return r; }) }; } }
 fs.writeFileSync(path.join(D, 'models.bin'), Buffer.concat(blobs)); fs.writeFileSync(path.join(D, 'models.json'), JSON.stringify(out));
-console.log('pieces', Object.keys(out).length, 'models', (at / 1e6).toFixed(2), 'MB; arnor', arnor.length, 'lines');
+console.log('pieces', Object.keys(out).length, 'models', (at / 1e6).toFixed(2), 'MB; lore', Object.keys(lore).length);
+
+/* the pictures and letters of the screens, as text the page can use at once */
+const A = path.join(D, '../../assets'), uri = (f, m) => 'data:' + m + ';base64,' + fs.readFileSync(path.join(A, f)).toString('base64'), ui = { ico: {}, hud: {}, font: {} };
+for (const k of ['wood', 'stone', 'fiber', 'berries', 'leather', 'sinew', 'antler', 'boarMeat', 'venison', 'roastBoar', 'roastVenison']) ui.ico[k] = uri('sprites/icons/' + k + '.png', 'image/png');
+for (const k of ['plaque', 'slot_square', 'slot_square_chosen', 'vellum_tile', 'wood_tile', 'map_rim', 'map_hero', 'button', 'button_hover', 'sketch_chest', 'sketch_legs', 'sketch_feet', 'sketch_shield', 'sketch_quiver', 'stat_heart']) ui.hud[k] = uri('hud/' + k + '.png', 'image/png');
+ui.font.n = uri('fonts/alegreya-latin.woff2', 'font/woff2'); ui.font.i = uri('fonts/alegreya-italic-latin.woff2', 'font/woff2'); fs.writeFileSync(path.join(D, 'ui.json'), JSON.stringify(ui));

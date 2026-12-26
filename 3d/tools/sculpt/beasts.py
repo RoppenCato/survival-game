@@ -88,7 +88,7 @@ for q, _ in parts:
     if q.n is None: q.normals()
 o = dress(arm, parts)
 for a in list(bpy.data.actions):
-    if a.name not in ('idle', 'walk', 'run'): bpy.data.actions.remove(a)
+    if a.name not in ('idle', 'walk', 'run', 'attack', 'windup', 'hit', 'death'): bpy.data.actions.remove(a)
 for q in list(bpy.data.objects):
     if q not in (o, arm, arm.parent): bpy.data.objects.remove(q, do_unlink=True)
 for q in bpy.data.objects: q.hide_set(False); q.hide_viewport = False; q.hide_render = False; q.select_set(True)
