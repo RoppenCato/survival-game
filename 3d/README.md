@@ -192,7 +192,7 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
 - **To hear and judge:** the wings use the game's own flap; nobody has heard it. A bush brushed past and the waders' call have no sound yet.
 
 ## How it draws fast enough
-Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. about 7.5 ms a frame (132 a second) at
+**Measured 2026-12-27 at 3440 by 1440, waiting for the graphics card to finish each frame** (`gl.readPixels` after it; without that the numbers come out far too low): wood 14.5 ms, shore 7.7, village 9.9, the mountain's foot 9.7; before the ground, the small life and the new movement 14.6, 7.2, 9.4, 9.3. A `flat` value in a shader is dear in Chrome on Windows unless the first corner is made the one that counts (`WEBGL_provoking_vertex`, `src/main.js`). Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. about 7.5 ms a frame (132 a second) at
 3440 by 1440 on Robin's machine, measured without a window. The data is packed with gzip into the page.
 
 ## Not here
