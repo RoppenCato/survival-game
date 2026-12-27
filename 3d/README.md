@@ -198,3 +198,7 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
 ## Not here
 Winter and spring as seasons of the game (their weather can be looked at from the menu), later runes than the first and the Old Man's, anything past home water.
 **Not tried by anybody yet:** the mouse as the browser grabs it (a headless Chrome refuses it), the sounds by ear, how it feels in the hand.
+
+## When the game hardly moves
+
+A browser can lose the graphics card and draw with the processor instead (Robin, 2026-12-27: his Chrome, open for 16 days, drew with Windows' own Basic Render Driver: a picture every few seconds). The start screen then says so (`#nocard`, by the name WebGL gives the card in `src/main.js`). The cure is to close every window of the browser, or `chrome://restart`; `chrome://gpu` tells what it uses. To see it here: Chrome with `--use-angle=d3d11-warp`. In a plain window at 3440 by 1305 on the RTX 5070 Ti Chrome gives 113 to 141 pictures a second and Edge 101 to 116 from the wreck's shore.
