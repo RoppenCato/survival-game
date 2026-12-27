@@ -119,10 +119,13 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
   press made too early is kept 0.32 s and answered; the next blow, the guard or the dash cuts off the end of the last one; he steps in, to 2.7 m and a bit, and bends to what is
   low; the wooden sword goes in a chain of three, the third harder; held, a heavy one. The blade leaves a pale sweep and a mark where it strikes. A guard raised in the last quarter
   second is a parry and opens the boar for 1.9 s (half again the hurt). The boar (58 health) charges from afar, hooks with its tusks up close, then trots off for room.
-- **How he moves** (Robin, 2026-12-26: "go through all the hero animations. Make sure it looks right"; `src/hero.js`, `src/fight.js`, the poses mine): the clips play from clean bones
-  each frame, and the hands are led on top of them: a fist guard and straight punches, a guard for the sword and one for the shield, the bow upright while he aims, held things carried
-  steady at a walk and a run. The axe and the pick bite and are pulled loose. Bushes are picked standing. `tools/anims.js` draws strips of every action as the game plays it
-  (`window.ANIM = /run|bow/` for some of them): look through them after any change to a clip or a pose. `tools/turn.js` shows
+- **How he moves** (Robin, 2026-12-27: "Fix all the hero things"; the list is `docs/hero-review-3d.md`, the poses and numbers mine): the clips play from clean bones each frame, and
+  `src/body.js` lays a pose over them. A pose is 41 numbers in metres and degrees in his own measure (+x his left, y up, z the way he faces): hips, chest, head, where each hand is and how the thing in it
+  points, the feet. Every number goes to its new value on a spring, so nothing is swapped in one frame. The chest and the hands stand by where he **aims**, the legs by where he **walks**; standing, his feet
+  are planted, step when he turns or is shoved, and tilt with the slope. `src/strokes.js` holds the poses (`POSE`: wall, blade, fists, spear, ready) and the strokes as keys in time (`TRACK`: the three cuts, the
+  heavy one, club, chop, mine, knock, eat, draw, pick, pull, flinch); `fight.js` says when, `hero.js` picks one a frame (`clips`). A new stroke is a new line of keys. He looks at a foe within 14 m and at
+  Arnor within 4; what he puts away hangs on him (`wear` in `play.js`); a cape hangs on three chains of bones (`cloak`); he blinks and frowns (`look1`). Walk, jog and run share one clock of steps (`gait`).
+  `tools/anims.js` draws strips of every action as the game plays it (`window.ANIM = /run|bow/` for some of them): look through them after any change to a clip or a pose. `tools/turn.js` shows
   the model from all round in each outfit, `tools/played.js` plays him with the real keys from the player's camera, `tools/skies.js` shows the sky at every hour and in every weather.
 - **How fast building answers** (Robin: "Make sure the building feels snappy"; `tools/test_snap.js`): the first press of B 1 ms (it was 107), the frame a first piece is laid in at most 9 ms
   (it was 47), beside 180 pieces 7 ms a frame (it was 18). The board and every shape are made ahead a little at a time (`warm`); grass and plants are cleared a few frames after a piece
