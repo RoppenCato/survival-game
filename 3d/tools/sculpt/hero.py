@@ -31,7 +31,7 @@ def sliced(q, h):
 def sleeve_under(q, lo, hi): return inset(sliced(sliced(q, lo), hi), .0022, lambda p: np.ones(len(p)))       # a cuff of the same skin just below the surface, under a joint between two parts
 def inset(q, d, f_): q.p = q.p - (q.n if q.n is not None else q.normals()) * d * f_(q.p)[:, None]; q.n = None; return q
 sk = limbs_skin(); parts.append((sk[4], None)); hand = lambda q: fewer(sliced(q, lambda p: np.abs(p[:, 0]) - .645), 3000, lambda p: np.where(np.abs(p[:, 0]) < .712, 1.0, .15 + .85 * ss(.72, .77, np.abs(p[:, 0]))), 2.0)
-for nm, fi in (('arm', 0.0), ('loose', .52), ('fist', 1.0)): h_ = sk if fi == 0 else limbs_skin(False, fi); OBJ[nm + 'L'], OBJ[nm + 'R'] = ([(hand(q), None)] for q in h_[:2])
+for nm, fi in (('arm', 0.0), ('loose', .26), ('fist', 1.0)): h_ = sk if fi == 0 else limbs_skin(False, fi); OBJ[nm + 'L'], OBJ[nm + 'R'] = ([(hand(q), None)] for q in h_[:2])
 OBJ['bare'] = [(inset(fewer(sliced(q, lambda p: .645 - np.abs(p[:, 0])), 2600, lambda p: np.where(np.abs(p[:, 0]) > .655, 1.0, .1 + .7 * ss(.36, .42, np.abs(p[:, 0]))), 2.0), 1, lambda p: .006 * ss(.40, .34, np.abs(p[:, 0]))), None) for q in sk[:2]] + [(sleeve_under(q, lambda p: np.abs(p[:, 0]) - .625, lambda p: .665 - np.abs(p[:, 0])), None) for q in sk[:2]]
 OBJ['legs'] = [(inset(fewer(sliced(q, lambda p: p[:, 2] - .118), 3200, lambda p: np.where(p[:, 2] < .136, 1.0, .2 + .6 * ss(.56, .50, p[:, 2])), 2.0), 1, lambda p: .007 * ss(.47, .54, p[:, 2])), None) for q in sk[2:4]] + [(sleeve_under(q, lambda p: p[:, 2] - .096, lambda p: .146 - p[:, 2]), None) for q in sk[2:4]]; OBJ['feet'] = [(sliced(q, lambda p: .118 - p[:, 2]), None) for q in sk[2:4]]; n0 = len(parts)
 LINEN, LD, LL, DIRT = hx('#d5c7a6'), hx('#8f7d60'), hx('#e9dfc6'), hx('#75604a')
