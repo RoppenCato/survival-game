@@ -108,4 +108,4 @@ export function build(mat) {
     ARNORS = { x0, x1, z0, z1, ceil: x => g + WH + hw - Math.abs(x - cx) }; BONES = { x: cx, y: g + WH, z0, z1, hw }; const E = [z0]; E.north = true; gables(h, E, cx, hw, g, 1, WH + hw + 0.24, 0.5, 0.58); gables(h, [z1], cx, hw, g, 1, WH + hw + 0.24, 0.5, 0.58); }
   const G = new THREE.Group(); G.add(main.mesh(mat)); mends.forEach((m, i) => { m.i = i; m.neu = New[i].mesh(mat); m.neu.visible = false; G.add(m.neu); if (Old[i]) { m.old = Old[i].mesh(mat); G.add(m.old); } m.on = false; }); return G; }
 /* how far up the camera may go under a roof, and whether a point lies inside one */
-export function roofOver(x, z) { for (const r of rooms) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return r.ceil(x); return Infinity; }
+export function roofOver(x, z) { for (const r of rooms) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return r.ceil(x, z); return Infinity; }
