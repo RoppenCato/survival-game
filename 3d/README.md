@@ -178,6 +178,19 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
 - **Building**: a piece with nothing under it tips, falls, strikes, breaks, and its materials come back to him.
 - **Measured:** `tools/test_phys.js` (trees, trunks), `tools/test_water.js` (shore, swimmer, boat).
 
+### The others: how they move and how they fall (Robin, 2026-12-27: "move as well as the hero"; "good physics/animation when people/animals die also. So it doesnt look stiff"; every number mine)
+
+- **Men** (`src/man.js`): the hero's layers over the clips: feet that stay where they are set, a lean into the pace, eyes and shoulders on the one they fight, a body that gives under a blow, drawn-back blows. Villagers (`src/folk.js`) by the same.
+- **Beasts** (`src/paws.js`): each paw stands where it is put and steps after when it is left behind; the back follows the slope, the head follows what it watches.
+- **The fall** (`src/fall.js`): no two alike. The body is joints with weight, held together by their bones: for half a second the muscles still pull toward the clip of dying, then let go. The blow and the pace decide where it goes; it lies on the slope, against a tree or a stone, and what a man held falls out of his hands. Beasts lie down on the side the blow drives them to. The grass under a fallen body lies flat, and rises about six seconds after it is gone (`press` in `src/beasts.js`). Trolls turn to stone, as before.
+- **To look at them:** `tools/moves.js`, `tools/folkmoves.js` (contact sheets).
+
+### The walk through the wood and along the shore (Robin, 2026-12-27: "walking around in the forest/on the beach should feel immersive and beautiful"; what there is of it and every number mine)
+
+- **`src/wild.js`**: finches and tits that come down from the crowns to feed and go up when he is near; oystercatchers and dunlins that run along the wash and fly on along the shore; butterflies over the meadow, midges in the evening, a leaf now and then from a real crown (more in autumn), dust in the light against the sun. At most two flocks at once.
+- Bushes, ferns and low branches give way where he walks. A leaf right before the eye is there or it is not, each by itself, so the hero is always seen.
+- **To hear and judge:** the wings use the game's own flap; nobody has heard it. A bush brushed past and the waders' call have no sound yet.
+
 ## How it draws fast enough
 Every model has a near and a far mesh; only what is in view is drawn (`sort` in `src/things.js`), the shadows by the far ones. about 7.5 ms a frame (132 a second) at
 3440 by 1440 on Robin's machine, measured without a window. The data is packed with gzip into the page.

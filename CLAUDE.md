@@ -14,6 +14,8 @@ Search it for a function, a file, a name or a date before reworking something, t
 file to what is true now, Robin's decisions and the rules for working: the story of a change goes in its commit message,
 long write-ups in `docs/`, and when something here changes, change it here (do not append a dated paragraph below it).
 
+**A 3D version stands beside the 2D one** (Robin, 2026-12-27: "For now we keep both 2D and 3D, but leave the 2D where it was."): chapters 0 and 1 in 3D on the branch `3d-island`, in `3d/` (read `3d/README.md` first), built to `dist/island3d.html`. The 2D game is left as it is until Robin returns to it; everything below is about the 2D game unless it says 3D.
+
 ## Working with Robin
 
 - **Robin's decisions are marked as Robin's; choices I made are marked "mine"** so Robin can judge them. Robin has played
