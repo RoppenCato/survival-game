@@ -52,8 +52,20 @@ the karve on her slip in three stages, and the sail out past the last island, wh
   fall and a bridge of living rock, and the oak's hall where Hogni sits. Walking into the mouth goes in, walking out goes out, E at the oak climbs out. The light: real sun only through the holes,
   dappled, with beams in the air; the baked day, blue far in and warm near the holes; the torch with shadows that dance and a glow; ripples of light over the pool; wet rock; the eye takes three seconds
   to get used to the dark. The layout, the wolves' places and all numbers are mine. Hogni's scratched letters are mine too (`LORE?`).
-- **Tested by scripts:** `PAGE=<page> node tools/play1/run.js <folder> [village cave blot home ship isles old gather night arena]`, two at a time. They place him at each part and
+- **The villages (gone over 2026-12-27, Robin: "Make sure that the villagea look good in 3D. That it makes sense with pathing, whats in them etc."):** `tools/ways.js` works out in the bake where people
+  walk (from every door, fire, well, plot, gate and the jetty, by the cheapest ground, joining each other) and the ground is worn there, most where most walk; the villagers keep to these ways. Fences follow
+  the land in bends. Ploughed fields lie in ridges with ripe and green barley or fallow, behind a fence with one gate. By the walls stand flowerbeds, benches, barrels, woodpiles, bee skeps, troughs. In the houses:
+  plank benches along the walls with rugs on them, shields, shelves, herbs and fish under the beams, and a fire in the forge.
+- **Fences and walls (Robin, the same day: "normal fences should be jumpable, while big stone wqlls should be too high"):** fences, wattle, one course of stone and the half wall are jumped over; two courses of stone,
+  board walls and house walls are not. A new piece to build, **High stone wall**, 2.8 m for 9 stone (mine). A wolf or deer that runs leaps a low fence too (mine): a fence alone does not keep wolves out.
+- **Tested by scripts:** `PAGE=<page> node tools/play1/run.js <folder> [village cave blot home ship isles old gather night arena fences folkday trolls]`, two at a time. They place him at each part and
   play it there with keys and mouse; nobody has walked the whole chapter from end to end in one go.
+
+## The trolls (Robin, 2026-12-27: "Also update the trolls in 3D so i can check those out")
+In the combat arena only; there are none in chapter 1. Its board has a **Trolls** row to fight: the brute (3.4 m), the jutul (3.4 m, throws stones), the crawler (on all fours) and the rime-thurs (7.2 m, a pine
+for a club; stand close in under the pine, jump the stamp). **Look at the trolls** sets all eight round the ring at peace: also the father, the mother, the old one and Harung, the young one. A fallen troll turns to stone from the feet up.
+The kinds and looks follow Colin, AD's board of the troll race (2026-11-25, "Go with your choices"); the shapes, the blows and all numbers here are mine.
+`tools/sculpt/trolls.py` models them, `troll_clips.py` moves them, `src/trolls.js` runs them, `src/foes.js` holds their numbers. Pictures: `docs/pictures/3d-trolls/`.
 
 ## The combat arena (Robin, 2026-12-26: "a 3D combat arena where I can try combat in 3D vs different opponents")
 **The combat arena** on the start card, or in the menu. A roped ring with people looking on. Tab opens its board: ten opponents (wolf, boar, bear, farmer, axeman, spearman,

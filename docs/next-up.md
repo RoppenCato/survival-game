@@ -17,6 +17,8 @@ Last updated: 2026-12-27.
 
 ## Waiting on Robin
 
+**The cave, the trolls and the villages in 3D (`3d-island`, 2026-12-27, your ask):** the same `dist/island3d.html`. The cave is carved anew with its own daylight; eight trolls stand in the combat arena, four of them to fight; the villages have worn paths, fields, dressed yards and furnished houses, low fences can be jumped and high stone walls not. Played by scripts, not by a person. Questions: do the troll fights feel right in the hand, and is it right that a running wolf leaps a low fence (mine). Pictures: `docs/pictures/3d-cave/`, `3d-trolls/`, `3d-villages/`; `3d/README.md` has the rest.
+
 **Chapter 1 and a combat arena in 3D (`3d-island`, 2026-12-27, your ask):** `dist/island3d.html`, a double click; the start card has Begin, Chapter 1 and The combat arena. Chapter 1 runs from the landing to the sail out in the karve; every part was played by a script, none by a person. Questions: are the men in the arena too easy one at a time ("As in the game"), the Old Man hard enough at 400 health, and does the karve sail well in the hand. What it holds and what is mine: `3d/README.md`; pictures in `docs/pictures/3d-chapter1/`.
 
 **The 3D island's trailer (2026-12-27, your ask):** `trailer/skargard-trailer.mp4`, a minute and a half, filmed in the game itself. Filming it showed four faults, now fixed: the camera jumped to his head at every wave while he swam, water welled up behind dry sand, thin water went all white, the far sea showed a grid. Noted for the next look at the hero: his bare temple reads as a flat patch straight from the side.
