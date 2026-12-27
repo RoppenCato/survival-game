@@ -2,6 +2,6 @@
   "name": "skargard-3d-island",
   "private": true,
   "description": "The starter island in 3D: a look at how it could be (branch 3d-island)",
-  "scripts": { "build": "node tools/build.js", "shot": "node tools/shot.js" },
+  "scripts": { "cave": "node tools/bake_cave.js", "build": "node tools/build.js", "shot": "node tools/shot.js" },
   "devDependencies": { "three": "0.184.0", "esbuild": "0.28.0" }
 }

@@ -47,6 +47,11 @@ the karve on her slip in three stages, and the sail out past the last island, wh
   `foes.js` how men and wolves fight, `goods.js` things and recipes.
 - **Mine, all the numbers:** the Old Man 400 health, a night pack that trails him at a trot and goes for him at 24 m (9 if he sneaks), a karve that makes 8.8 m/s with
   the wind and 2.8 against it, the waves of a fish's fight, where the slip lies, how long a season's light lasts.
+- **The cave (rebuilt 2026-12-27, Robin: "a massive overhaul", then "make sure the lighting looks good in the cave. Immersive"):** `npm run cave` (`tools/bake_cave.js`) carves it as one solid,
+  works out the daylight in it (five bounces) and writes `data/cave.*`; `src/cave.js` draws it. The way in, a hall under a hole in the roof, a squeeze, the pool with the old bed off it, the deep with its
+  fall and a bridge of living rock, and the oak's hall where Hogni sits. Walking into the mouth goes in, walking out goes out, E at the oak climbs out. The light: real sun only through the holes,
+  dappled, with beams in the air; the baked day, blue far in and warm near the holes; the torch with shadows that dance and a glow; ripples of light over the pool; wet rock; the eye takes three seconds
+  to get used to the dark. The layout, the wolves' places and all numbers are mine. Hogni's scratched letters are mine too (`LORE?`).
 - **Tested by scripts:** `PAGE=<page> node tools/play1/run.js <folder> [village cave blot home ship isles old gather night arena]`, two at a time. They place him at each part and
   play it there with keys and mouse; nobody has walked the whole chapter from end to end in one go.
 
