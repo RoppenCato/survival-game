@@ -12,7 +12,7 @@ def borrow(file, base, names):
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), file + '.py'), encoding='utf8').read(); G = dict(vars(base)); T = []
     for q in ast.parse(src).body:
         if isinstance(q, ast.FunctionDef) and q.name in names: T.append(q)
-        elif isinstance(q, ast.Assign) and all(isinstance(t, ast.Name) and t.id in names or isinstance(t, ast.Tuple) and all(e.id in names for e in t.elts) for t in q.targets): T.append(q)
+        elif isinstance(q, ast.Assign) and all(isinstance(t, ast.Name) and t.id in names or isinstance(t, ast.Tuple) and all(getattr(e, 'id', None) in names for e in t.elts) for t in q.targets): T.append(q)
     exec(compile(ast.Module(T, []), file, 'exec'), G); miss = [n for n in names if n not in G]; assert not miss, miss; return Bag(G)
 ONLY = os.environ.get('ONLY')
 def want(n): return not ONLY or any(re.fullmatch(q.replace('*', '.*'), n) for q in ONLY.split(','))

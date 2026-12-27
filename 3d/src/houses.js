@@ -33,6 +33,8 @@ function roofSide(h, s, { cx, hw, ov, slope, top, za, zb, cols, rows = 5, old = 
 function gables(h, Z, cx, hw, g, slope, ridge, ov, far = 0.80) { const x0 = cx - hw, x1 = cx + hw;
   for (const z of Z) { const out = z === Z[0] && Z.length > 1 || Z.north ? -1 : 1; h.tri(V(x0, g + WH - 0.05, z), V(x1, g + WH - 0.05, z), V(cx, g + WH + hw * slope + 0.1, z), '#2b2119'); for (let i = 0; i < 26; i++) { const x = x0 + (i + 0.5) * hw / 13, hh = (hw - Math.abs(x - cx)) * slope + 0.16; h.plank(V(x, g + WH - 0.05, z), V(x, g + WH - 0.05 + hh, z), hw / 13 * 1.08, 0.06, V(0, 0, out)); }
       for (const s of [-1, 1]) { const y = x => g + ridge - Math.abs(x) * slope + 0.01, top = V(cx - s * 0.75, g + ridge + 0.75 * slope + 0.01, z + out * far), low = V(cx + s * (hw + ov + 0.10), y(hw + ov + 0.10), z + out * far); h.plank(top, low, 0.36, 0.075, V(0, 0, out), [0.72, 0.66, 0.60]); } } }
+/* is there a wall between two places */
+export function between(ax, az, bx, bz, y) { const s = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); for (const w of walls) if (!w.cave && !(w.y < y + 1.3) && !(w.y0 > y + 1.3) && s(ax, az, bx, bz, w.ax, w.az) * s(ax, az, bx, bz, w.bx, w.bz) < 0 && s(w.ax, w.az, w.bx, w.bz, ax, az) * s(w.ax, w.az, w.bx, w.bz, bx, bz) < 0) return true; return false; }
 export const walls = [];      /* what stops a man and the camera: a stretch from a to b, how thick, how high */
 export const rooms = [];      /* a roofed room: x0 x1 z0 z1, its ceiling */
 /* what the hero mends of Arnor's house: the five stretches of wall that are gone (as in the flat game: houseGaps); the roof he lays piece by piece upon its bones (BONES; src/build.js). `old` is what stands there

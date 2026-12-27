@@ -1,0 +1,15 @@
+/* Who else walks here: the wolves, the Old Man, the livestock and the people, out of their own files (a file not made yet is simply not there). */
+import * as THREE from 'three';
+import WOLF from '../models/wolf.glb'; import BEAR from '../models/bear.glb'; import COW from '../models/cow.glb'; import SHEEP from '../models/sheep.glb'; import GOAT from '../models/goat.glb'; import HEN from '../models/hen.glb'; import PEOPLE from '../models/people.glb';
+import { figure } from './hero.js';
+import { toon } from './shade.js';
+import { clone as copyOf } from 'three/addons/utils/SkeletonUtils.js';
+import { geo, has, matFor } from './things.js';
+export const src = {}; export async function load() { const L = { wolf: WOLF, bear: BEAR, cow: COW, sheep: SHEEP, goat: GOAT, hen: HEN, people: PEOPLE }, LOOP = /^(idle|walk|run|trot|jog|graze|peck|rest|sit|sit_ground|chop|hammer|carry|row|talk|howl)$/; await Promise.all(Object.keys(L).filter(k => L[k]).map(async k => { src[k] = await figure(L[k], LOOP); })); }
+/* one of the people: one skeleton, and of all the clothes and heads in the file only what is his. o: { wear: names of meshes, tint: colours for them, arms: { R, L, arm } } */
+const mats = {}; const cloth = (map, c) => { const k = (map ? map.uuid : '') + c; return mats[k] ||= toon({ map, color: c, ink: 1, fig: true }); };
+export function person(o = {}) { const f = src.people; if (!f) return null; const inner = copyOf(f.inner), root = new THREE.Group(), parts = { body: [] }; root.add(inner); const kill = []; inner.traverse(q => { if (!q.isMesh) return; const n = q.name.replace(/_\d+$/, ''), m = q.material; if (o.wear.includes(q.name) || o.wear.includes(n)) { const t = (o.tint || {})[n] || (o.tint || {})[q.name]; q.material = o.own ? toon({ map: m.map, color: t || 0xffffff, ink: 1, fig: true }) : cloth(m.map, t || 0xffffff); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; parts.body.push(q); } else kill.push(q); }); for (const q of kill) q.removeFromParent();
+  const mix = new THREE.AnimationMixer(inner), act = {}; for (const n in f.act) { const a = act[n] = mix.clipAction(f.act[n].getClip()); a.play(); a.setEffectiveWeight(0); } const F = { root, mix, act, parts, inner, w: {}, bones: {}, held: {} }; inner.traverse(q => { if (q.isBone) F.bones[q.name.replace(/^mixamorig:?/, '')] = q; }); root.scale.setScalar(o.tall || 1); for (const s in o.arms || {}) hold(F, s, o.arms[s]); return F; }
+/* where a thing sits in the hand, set by how it lies in the fist as he stands with his arms out (the hero's own way of it, src/hero.js) */
+export let GRIP = null; export const grips = g => { GRIP = g; };
+export function hold(F, s, n) { if (F.held[s]) { F.held[s].removeFromParent(); F.held[s] = null; } if (!n || !has(n) || !GRIP) return; const g = GRIP[s], b = F.bones[g.bone]; if (!b) return; const G = new THREE.Group(), m = new THREE.Mesh(geo(n), matFor(n)); G.position.copy(g.p); G.quaternion.copy(g.q); G.scale.setScalar(g.k); m.castShadow = true; m.frustumCulled = false; G.add(m); b.add(G); F.held[s] = G; }
