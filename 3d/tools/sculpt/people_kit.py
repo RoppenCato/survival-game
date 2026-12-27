@@ -185,10 +185,11 @@ def garment(top=1.03, long=False, w=.10):
         return o
     return f
 # ---- fur
+TUFT = [.42, .5]      # half a tuft's width at its middle and how far out that lies (wardrobe.py makes his furs' tufts more pointed)
 def tufts(P, N, D, ln, wid, col, tip, R, lift=.35, bend=.5):
     """many tufts of fur at once: at P on a skin facing N, lying along D; each four faces, folded, its light the skin's own"""
-    n = len(P); D = D - N * (D * N).sum(1, keepdims=True); D /= np.linalg.norm(D, axis=1, keepdims=True) + 1e-9; S = np.cross(D, N); ln = ln * R.uniform(.7, 1.3, n)[:, None]; wid = wid * R.uniform(.7, 1.3, n)[:, None]; D = D + S * R.normal(0, .22, n)[:, None]; mid = P + D * ln * .5 + N * ln * lift * .5; end = P + D * ln + N * ln * lift * bend
-    p = np.stack([P - S * wid * .5 - N * ln * .08, P + S * wid * .5 - N * ln * .08, mid - S * wid * .42, mid + N * wid * .22, mid + S * wid * .42, end], 1).reshape(-1, 3); b = np.arange(n)[:, None] * 6; f = np.concatenate([b + [0, 1, 3], b + [0, 3, 2], b + [1, 4, 3], b + [2, 3, 5], b + [3, 4, 5]]); s = Skin(p, f); nn = N[:, None, :] + np.stack([-S * .45, S * .45, -S * .5, S * 0, S * .5, D * .3], 1); s.n = (nn / np.linalg.norm(nn, axis=2, keepdims=True)).reshape(-1, 3); c = np.repeat(np.asarray(col, float), 6, 0); c[5::6] = np.asarray(tip, float) if np.ndim(tip) > 1 else tip; c[0::6] *= .78; c[1::6] *= .78; s.c = np.clip(c, 0, 1); return s
+    n = len(P); D = D - N * (D * N).sum(1, keepdims=True); D /= np.linalg.norm(D, axis=1, keepdims=True) + 1e-9; S = np.cross(D, N); ln = ln * R.uniform(.7, 1.3, n)[:, None]; wid = wid * R.uniform(.7, 1.3, n)[:, None]; D = D + S * R.normal(0, .22, n)[:, None]; mid = P + D * ln * TUFT[1] + N * ln * lift * .5; end = P + D * ln + N * ln * lift * bend
+    p = np.stack([P - S * wid * .5 - N * ln * .08, P + S * wid * .5 - N * ln * .08, mid - S * wid * TUFT[0], mid + N * wid * .22, mid + S * wid * TUFT[0], end], 1).reshape(-1, 3); b = np.arange(n)[:, None] * 6; f = np.concatenate([b + [0, 1, 3], b + [0, 3, 2], b + [1, 4, 3], b + [2, 3, 5], b + [3, 4, 5]]); s = Skin(p, f); nn = N[:, None, :] + np.stack([-S * .45, S * .45, -S * .5, S * 0, S * .5, D * .3], 1); s.n = (nn / np.linalg.norm(nn, axis=2, keepdims=True)).reshape(-1, 3); c = np.repeat(np.asarray(col, float), 6, 0); c[5::6] = np.asarray(tip, float) if np.ndim(tip) > 1 else tip; c[0::6] *= .78; c[1::6] *= .78; s.c = np.clip(c, 0, 1); return s
 def scatter(s, n, R, where=None):
     """n points on a skin, evenly by area (more where `where` is high): places, facings, the corner nearest"""
     if s.n is None: s.normals()

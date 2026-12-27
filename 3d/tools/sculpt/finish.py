@@ -26,5 +26,5 @@ def finish(arm, objs, clips, out, old, more=None):
     arm.animation_data.action = None
     for b in arm.pose.bones: b.matrix_basis = Matrix()
     for o in bpy.data.objects: o.hide_set(False); o.hide_viewport = False; o.hide_render = False; o.select_set(True)
-    sc.render.fps = 30; bpy.ops.export_scene.gltf(filepath=os.path.abspath(out), export_format='GLB', use_selection=True, export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True, export_optimize_animation_size=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_apply=False, export_yup=True, export_skins=True, export_def_bones=False)
+    sc.render.fps = 30; bpy.ops.export_scene.gltf(filepath=os.path.abspath(out), export_format='GLB', use_selection=True, export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True, export_optimize_animation_size=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_apply=False, export_yup=True, export_skins=True, export_def_bones=False, export_morph_normal=False)
     print('FIGURE', out, os.path.getsize(out), [a.name for a in bpy.data.actions])
