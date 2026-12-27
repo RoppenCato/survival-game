@@ -12,7 +12,7 @@ const LORE = JSON.parse(fs.readFileSync(path.join(D, '../../assets/lore/lore.jso
 const m = v => Math.round((v) * 1000) / 1000, X = u => m((u / 32 - 1176) * 1.5), Z = u => m((u / 32 - 1597) * 1.5);
 fs.writeFileSync(path.join(D, 'island.json'), JSON.stringify({ offs, n, G, x0: raw.x0, y0: raw.y0, far: { s: raw.far.s, x0: raw.far.x0, y0: raw.far.y0, w: raw.far.w, h: raw.far.h }, P: [X(raw.P[0]), Z(raw.P[1])],
   props: raw.props.map(p => [p.name, X(p.x), Z(p.y), p.v || 0, p.s]), items: raw.items.map(p => [p.name, X(p.x), Z(p.y), p.cold ? 1 : 0]), H: raw.H, V: raw.V, floors: raw.floors, posts: raw.posts, lore }));
-const WANT = { trees: /./, plants: /./, rocks: /./, gear: /./, frame: /./, kraken: /./, ship: /./, hand: /./, build: /./, ch1nature: /./, ch1gear: /./, ch1village: /./, ch1ship: /./ }; for (const f in WANT) if (!fs.existsSync(path.join(D, f + '.json')) || !fs.existsSync(path.join(D, f + '.bin'))) delete WANT[f];
+const WANT = { trees: /./, plants: /./, rocks: /./, cliffs: /./, gear: /./, frame: /./, kraken: /./, ship: /./, hand: /./, build: /./, ch1nature: /./, ch1gear: /./, ch1village: /./, ch1ship: /./ }; for (const f in WANT) if (!fs.existsSync(path.join(D, f + '.json')) || !fs.existsSync(path.join(D, f + '.bin'))) delete WANT[f];
 const LOW = fs.existsSync(path.join(D, 'low.json')) ? JSON.parse(fs.readFileSync(path.join(D, 'low.json'))) : {}, LOWB = LOW && fs.existsSync(path.join(D, 'low.bin')) ? fs.readFileSync(path.join(D, 'low.bin')) : null;
 const out = {}, blobs = []; let at = 0;
 /* TRY = a folder with some models made anew: they take the place of their like, to be looked at before the whole set is made */
