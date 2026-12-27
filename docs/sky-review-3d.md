@@ -1,6 +1,9 @@
 # The 3D sky, reviewed (2026-12-27)
 
-**Status: a list waiting for Robin; nothing in it is built.** Robin's ask: "They can have a look at the skybox and see what improvements can be made there". The same three reviewers, each on
+**Status: built, 2026-12-27** (Robin: "Then fix the skybox"): all nineteen, in `3d/` on `3d-island`; how it works is in `3d/README.md`, "The sky". **Not built, for Robin to say:** northern lights and a slower
+sunset (the two questions at the end). Also not in: the birds' calls (no goose or crow sound yet), the stars' old names (Alistair, LD's to give). The rest of this page is the list as it was written.
+
+Robin's ask: "They can have a look at the skybox and see what improvements can be made there". The same three reviewers, each on
 their own (they did not discuss this one). Full reviews: `docs/reviews-3d/sky-A-1.md`, `sky-B-1.md`, `sky-C-1.md`. Drawing costs are their estimates; together well under 1 ms a frame.
 Nobody watched a whole evening in real time.
 

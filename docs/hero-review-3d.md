@@ -1,6 +1,12 @@
 # The 3D hero, reviewed (2026-12-27)
 
-**Status: a list waiting for Robin; nothing in it is built.** Robin's ask: "Have three other agents, acting as expert art directors and animators try the hero character. Then they
+**Status: built, 2026-12-27** (Robin: "Fix all the hero things"), in `3d/` on `3d-island`; how it works is in `3d/README.md`, "How he moves" and "The hero's model". The outfit has the colours the
+reviewers picked. The camera easing aside in a fight is a switch in the menu, off until Robin has tried it. The combat animator then looked at the rebuilt movement a second time: most old findings
+cured, twelve new ones, fixed the same day (both hands on the spear, the shield clear of the sword and the arm, no jump in a stroke's first frame, the dash's end, a light blow that shows, breath in the
+drawn bow, the sprint's flight, the jump's shapes, a glance that is not a twist). **Left:** the tunic's hem zigzags when he bends to pick something up; the grey trousers go a little blue in shade. How it
+feels in the hand nobody has judged. The rest of this page is the list as it was written.
+
+Robin's ask: "Have three other agents, acting as expert art directors and animators try the hero character. Then they
 discuss among each other what can be improved". Three reviewers (character art, movement animation, combat animation) played him by script, measured him, wrote 20 findings each
 without seeing each other's, and then argued it through in two rounds. All three agree on the list below, except where it says so.
 The full reviews, with every number and the proposed values: `docs/reviews-3d/hero-A-1.md` to `hero-C-3.md` (their picture names point to a scratch folder that is not kept).

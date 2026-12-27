@@ -17,7 +17,7 @@ Last updated: 2026-12-27.
 
 ## Waiting on Robin
 
-**The 3D hero and the 3D sky reviewed (2026-12-27, your ask):** three reviewers, two lists: `docs/hero-review-3d.md` (the first ten in order, then everything by category) and `docs/sky-review-3d.md`. Nothing of it is built. Four questions for you stand at the ends: the outfit's colours, the camera in a fight, northern lights, a slower sunset.
+**The 3D hero and the 3D sky, both lists built (`3d-island`, 2026-12-27, your ask: "Fix all the hero things. Then fix the skybox"):** `dist/island3d.html`, a double click. **For you to judge:** how he moves and fights in your hand (nobody but scripts has played it), whether a light blow shows enough; the switch "In a fight the camera stands further aside" in the menu (off until you like it); northern lights, yes or no; a slower sunset, yes or no. The lists: `docs/hero-review-3d.md`, `docs/sky-review-3d.md`. **For Alistair, LD, when Alistair is back:** the words on Thorgunna's stone, on the claim stone and beside Hogni, and the old names of the stars (the `LORE?` marks in `3d/`).
 
 **The sun, the moon and the weathers in 3D (`3d-island`, 2026-12-27, your ask):** the same `dist/island3d.html`. The sun rises out of the sea in the east and sets in it in the west, the moon after it; the eight weathers you said yes to in 2D (shower, rain, storm, mist, overcast, snow, heavy snow, blizzard) come by the season. Escape has chips to pick the hour and the weather, and "Let the day run past". Pictures in `docs/pictures/3d-weather/`. **For you to judge:** whether the sunset is too strong in colour, whether rain is thick enough, and by ear the rain, the thunder and the wet steps (nobody has heard them in the game yet).
 
