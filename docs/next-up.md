@@ -4,7 +4,7 @@ The one page to open for "what's next". Kept short: what Clive, GD is doing now,
 The detail lives in the chapter checklists (`docs/chapter-0-checklist.md`, `docs/chapter-1-checklist.md`), the decisions
 (`docs/decisions.md`) and the idea bank (`docs/idea-bank.md`). Update this page whenever something moves.
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-27.
 
 ## Now (Clive, GD), in order
 
@@ -16,6 +16,8 @@ Last updated: 2026-12-26.
 4. **Chapter 0's loose ends:** whatever Robin's next run finds; the frame log from his work computer; the `LORE?` marks.
 
 ## Waiting on Robin
+
+**Chapter 1 and a combat arena in 3D (`3d-island`, 2026-12-27, your ask):** `dist/island3d.html`, a double click; the start card has Begin, Chapter 1 and The combat arena. Chapter 1 runs from the landing to the sail out in the karve; every part was played by a script, none by a person. Questions: are the men in the arena too easy one at a time ("As in the game"), the Old Man hard enough at 400 health, and does the karve sail well in the hand. What it holds and what is mine: `3d/README.md`; pictures in `docs/pictures/3d-chapter1/`.
 
 **The 3D island's trailer (2026-12-27, your ask):** `trailer/skargard-trailer.mp4`, a minute and a half, filmed in the game itself. Filming it showed four faults, now fixed: the camera jumped to his head at every wave while he swam, water welled up behind dry sand, thin water went all white, the far sea showed a grid. Noted for the next look at the hero: his bare temple reads as a flat patch straight from the side.
 

@@ -1,4 +1,4 @@
-# The starter island in 3D (a trial, branch `3d-island`)
+# Home water in 3D: chapters 0 and 1 (a trial, branch `3d-island`)
 
 Robin, 2026-12-26: "make a 3D version of the starter island and show me how it could look. Im thinking 3D like moving around like in
 Valheim", then: "I want it to have the same smooth movement people love so much in world of warcraft". Nothing here touches the game;
@@ -23,7 +23,7 @@ films land in `trailer/` at the repo's root and are not committed.
 ## Chapter 0, playable (Robin, 2026-12-26: "Dont stop until you feel the starter island (chapter 0) is fully playable and able to complete")
 The chain is the 2D game's own, in Arnor's words and the book's pages from the lore (`src/play.js`, `CHAIN`): wake at the wreck, tools by hand,
 Arnor, his house mended (five walls, and the roof laid piece by piece), a boar to the butcher's table and over the fire, the bow at the bench, a deer and its
-roast, the night in his straw bed, his boat by morning, and the row east. There the 3D trial ends with a card, and he can go back to the island.
+roast, the night in his straw bed, his boat by morning, and the row east. There chapter 1 begins.
 - `play.js` the bag, making, quests, E, sleep, food, falling, the save (`localStorage`); `gather.js` picking up, felling, quarrying; `fight.js`
   blows, guard, bow, carrying, butchering; `beasts.js` boar and deer; `boat.js`; `ui.js`; `sound.js` (the game's own recorded sounds and music);
   `bits.js` chips, dust, sparks.
@@ -36,6 +36,24 @@ roast, the night in his straw bed, his boat by morning, and the row east. There 
 - **Building costs now** (it was free) and only a bench, a fire, a bed, a table and a chest can be had before there is a bench; taking a piece away gives all
   of it back.
 - Thorgunna's stone has a line of runes I made up (`LORE?`, Alistair, LD to give the right one).
+
+## Chapter 1, playable from the landing to the sail out (Robin, 2026-12-26: "Now work through all of chapter 1 as well, including updating all the models and whats needed")
+**Chapter 1** on the start card begins at the big island's shore with what a player has by then; a game from chapter 0 goes on into it by itself. All eleven
+islands of home water stand where the 2D game has them, with their villages, houses to walk into, people with a day of their own, and Old Aslak, Hallveig, Gamli and Jorunn.
+The parts are the 2D game's as Robin decided them: the cave with Hogni and the adze, the village's blót and the first rune (then autumn), flint, elm and old pines,
+flax and the loom, swaps at Saltvik, fishing, wolves by night kept off by a torch, the claim stone and a home, Arnor coming over, the Old Man in the flax,
+the karve on her slip in three stages, and the sail out past the last island, where it ends with a card and he may go home again.
+- `ch1.js` the parts and who says what, `village.js` and `houses.js` the places, `folk.js` the people's days, `lands.js` the other islands, `cave.js`, `ship.js`, `fish.js`,
+  `foes.js` how men and wolves fight, `goods.js` things and recipes.
+- **Mine, all the numbers:** the Old Man 400 health, a night pack that trails him at a trot and goes for him at 24 m (9 if he sneaks), a karve that makes 8.8 m/s with
+  the wind and 2.8 against it, the waves of a fish's fight, where the slip lies, how long a season's light lasts.
+- **Tested by scripts:** `PAGE=<page> node tools/play1/run.js <folder> [village cave blot home ship isles old gather night arena]`, two at a time. They place him at each part and
+  play it there with keys and mouse; nobody has walked the whole chapter from end to end in one go.
+
+## The combat arena (Robin, 2026-12-26: "a 3D combat arena where I can try combat in 3D vs different opponents")
+**The combat arena** on the start card, or in the menu. A roped ring with people looking on. Tab opens its board: ten opponents (wolf, boar, bear, farmer, axeman, spearman,
+swordsman, archer, berserker, captain), eight ready parties, how they fight (stand still, mild, as in the game, fierce), how many strike at once, what he carries and
+wears, and "You cannot fall". **Round after round** sends harder ones each time. Enter fights again. Nothing in it touches the save. `src/arena.js`, the foes' numbers in `src/foes.js` (mine).
 
 ## What is mine, to judge
 - **Every model** (`tools/sculpt/`, Blender in the background, distance fields into meshes with painted colour): the hero in his rags, Arnor after
@@ -115,5 +133,5 @@ Every model has a near and a far mesh; only what is in view is drawn (`sort` in 
 3440 by 1440 on Robin's machine, measured without a window. The data is packed with gzip into the page.
 
 ## Not here
-The big island, seasons, runes, wind and rain (weather only in the kraken's storm), Thorgunna's graves as more than a line of Arnor's.
+Winter and spring, rain (weather only in the kraken's storm), later runes than the first and the Old Man's, anything past home water.
 **Not tried by anybody yet:** the mouse as the browser grabs it (a headless Chrome refuses it), the sounds by ear, how it feels in the hand.
