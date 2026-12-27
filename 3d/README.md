@@ -122,7 +122,8 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
 - **How he moves** (Robin, 2026-12-26: "go through all the hero animations. Make sure it looks right"; `src/hero.js`, `src/fight.js`, the poses mine): the clips play from clean bones
   each frame, and the hands are led on top of them: a fist guard and straight punches, a guard for the sword and one for the shield, the bow upright while he aims, held things carried
   steady at a walk and a run. The axe and the pick bite and are pulled loose. Bushes are picked standing. `tools/anims.js` draws strips of every action as the game plays it
-  (`window.ANIM = /run|bow/` for some of them): look through them after any change to a clip or a pose.
+  (`window.ANIM = /run|bow/` for some of them): look through them after any change to a clip or a pose. `tools/turn.js` shows
+  the model from all round in each outfit, `tools/played.js` plays him with the real keys from the player's camera, `tools/skies.js` shows the sky at every hour and in every weather.
 - **How fast building answers** (Robin: "Make sure the building feels snappy"; `tools/test_snap.js`): the first press of B 1 ms (it was 107), the frame a first piece is laid in at most 9 ms
   (it was 47), beside 180 pieces 7 ms a frame (it was 18). The board and every shape are made ahead a little at a time (`warm`); grass and plants are cleared a few frames after a piece
   is laid, one job a frame (`GROUND`); a press made just before the ghost finds its place is kept 0.22 s (`bd.keep`); a press where nothing can stand shakes the ghost.

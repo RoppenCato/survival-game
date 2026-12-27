@@ -17,6 +17,8 @@ Last updated: 2026-12-27.
 
 ## Waiting on Robin
 
+**The 3D hero and the 3D sky reviewed (2026-12-27, your ask):** three reviewers, two lists: `docs/hero-review-3d.md` (the first ten in order, then everything by category) and `docs/sky-review-3d.md`. Nothing of it is built. Four questions for you stand at the ends: the outfit's colours, the camera in a fight, northern lights, a slower sunset.
+
 **The sun, the moon and the weathers in 3D (`3d-island`, 2026-12-27, your ask):** the same `dist/island3d.html`. The sun rises out of the sea in the east and sets in it in the west, the moon after it; the eight weathers you said yes to in 2D (shower, rain, storm, mist, overcast, snow, heavy snow, blizzard) come by the season. Escape has chips to pick the hour and the weather, and "Let the day run past". Pictures in `docs/pictures/3d-weather/`. **For you to judge:** whether the sunset is too strong in colour, whether rain is thick enough, and by ear the rain, the thunder and the wet steps (nobody has heard them in the game yet).
 
 **The cave, the trolls and the villages in 3D (`3d-island`, 2026-12-27, your ask):** the same `dist/island3d.html`. The cave is carved anew with its own daylight; eight trolls stand in the combat arena, four of them to fight; the villages have worn paths, fields and dressed yards; the houses inside are parted by screens and curtains, with lofts to climb, benches with furs, woven bands, laid tables and daylight over the fires; low fences can be jumped and high stone walls not. Played by scripts, not by a person. Questions: do the troll fights feel right in the hand, and is it right that a running wolf leaps a low fence (mine). Pictures: `docs/pictures/3d-cave/`, `3d-trolls/`, `3d-villages/`; `3d/README.md` has the rest.
