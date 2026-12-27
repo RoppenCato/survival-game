@@ -249,6 +249,8 @@ distance (`ore: 'copper' | 'tin' | 'iron'` at planting).
 
 ### The troll race as decided on the board (Robin, 2026-11-25, through Colin, AD: "Go with your choices"; `C:\dev\SG\Art Director\out	roll_race\DECISIONS.md`)
 
+**In 3D (2026-12-27, Robin: "update the trolls in 3D so i can check those out"):** all eight kinds are modelled on the branch `3d-island` and stand in its combat arena, four of them to fight (brute, jutul, crawler, rime-thurs); `3d/README.md`, "The trolls". The numbers there are mine.
+
 Robin's words reached me through Colin, AD, not from Robin here; the picks are Colin, AD's, standing by that answer.
 
 - **The family face is kept**: the heavy hanging nose, small hooded eyes, big ears, huge three-fingered hands. **The cow's tail on the tussar and the crawler only.**

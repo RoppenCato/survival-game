@@ -54,11 +54,14 @@ the karve on her slip in three stages, and the sail out past the last island, wh
   to get used to the dark. The layout, the wolves' places and all numbers are mine. Hogni's scratched letters are mine too (`LORE?`).
 - **The villages (gone over 2026-12-27, Robin: "Make sure that the villagea look good in 3D. That it makes sense with pathing, whats in them etc."):** `tools/ways.js` works out in the bake where people
   walk (from every door, fire, well, plot, gate and the jetty, by the cheapest ground, joining each other) and the ground is worn there, most where most walk; the villagers keep to these ways. Fences follow
-  the land in bends. Ploughed fields lie in ridges with ripe and green barley or fallow, behind a fence with one gate. By the walls stand flowerbeds, benches, barrels, woodpiles, bee skeps, troughs. In the houses:
-  plank benches along the walls with rugs on them, shields, shelves, herbs and fish under the beams, and a fire in the forge.
+  the land in bends. Ploughed fields lie in ridges with ripe and green barley or fallow, behind a fence with one gate. By the walls stand flowerbeds, benches, barrels, woodpiles, bee skeps, troughs. The smithy has a fire in its forge.
 - **Fences and walls (Robin, the same day: "normal fences should be jumpable, while big stone wqlls should be too high"):** fences, wattle, one course of stone and the half wall are jumped over; two courses of stone,
   board walls and house walls are not. A new piece to build, **High stone wall**, 2.8 m for 9 stone (mine). A wolf or deer that runs leaps a low fence too (mine): a fence alone does not keep wolves out.
-- **Tested by scripts:** `PAGE=<page> node tools/play1/run.js <folder> [village cave blot home ship isles old gather night arena fences folkday trolls]`, two at a time. They place him at each part and
+- **Inside the houses (2026-12-27, Robin: "I saw the inside of the houses look a bit "plain and empty" ... you get q bit of the square and empty feeling"; everything in it mine):** `src/indoors.js` gives each house a plan of its own
+  from its shape, its door and what the game's data already puts there. Screens and a curtain part a chamber off at the far end; over it lies a loft with hay and stores and a ladder he can climb. Benches with furs run along the walls,
+  one woven band round the house over them, with shields and tools between. Stores stand in the corners, rushes, skins and planks lie on the floor, food, herbs and lamps hang from beams on bent knees. Daylight falls in over each fire
+  and its smoke goes out there. `tools/sculpt/home.py` models the things. `run.js indoors` walks every house from its door and climbs five of the ladders.
+- **Tested by scripts:** `PAGE=<page> node tools/play1/run.js <folder> [village cave blot home ship isles old gather night arena fences folkday trolls indoors]`, two at a time. They place him at each part and
   play it there with keys and mouse; nobody has walked the whole chapter from end to end in one go.
 
 ## The trolls (Robin, 2026-12-27: "Also update the trolls in 3D so i can check those out")
