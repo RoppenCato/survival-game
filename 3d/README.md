@@ -106,12 +106,20 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
 - **The sun, the moon and the weather** (Robin, 2026-12-27: "work on the different weathers and the sun going up and down"; `src/sky.js`, every number mine unless said): the sun rises in the
   east at 5.6, just before he wakes, stands highest in the south a little after one and sets in the west at 21, moving every minute; shadows swing and stretch with it. `DAY` has the looks from first light to
   night; the sky glows on the sun's side and is blue across from it, the sun grows and reddens as it sinks, a way of glints runs over the sea to it. The light fades out before the moon's fades in, so shadows
-  never swing over. The moon rises in the east at 20 to 22, waxes and wanes over eight days; the stars turn about the north. The lamp of shadows moves in steps of a fifth of a degree, or edges crawl.
+  never swing over. The moon keeps the hours of her shape over eight days: full, she rises as the sun goes down; the waning half comes up at one and stands pale in the forenoon; the thin new one goes down soon after the sun. The lamp of shadows moves in steps of a fifth of a degree, or edges crawl.
   **The weathers** are the 2D game's eight (`../src/weather.js`: Robin's yes of 2026-10-23, with each season's shares and lengths): shower, rain, storm, mist, overcast, snow, heavy snow, blizzard. The first day is always
-  fair; summer until the blót's autumn. They come and go over 12 to 90 seconds and change nothing for him. Rain wets the ground and things, fills puddles in the paths, rings the water and never falls under a roof
+  fair; summer until the blót's autumn. They change nothing for him. Rain wets the ground and things, fills puddles in the paths, rings the water and never falls under a roof
   (the blue channel of `src/light.js`'s map); storms raise the swell (`sea` in `src/waves.js`), bend the grass and flash far off, thunder after; mist lies low from where he stands; snow lies on what faces up;
   leaves blow in an autumn wind. Folk go in to the hearths from hard rain, all but Old Aslak and Hallveig. The sounds are Derek, SD's (`assets/sfx/weather`), duller under a roof.
   **To look at them:** Escape has chips for the hour, the weather and the season's weather, and "Let the day run past" (an hour in two and a half seconds). `node tools/play1/run.js <out> weather` checks it.
+- **The sky** (Robin, 2026-12-27, on the list in `docs/sky-review-3d.md`: "Then fix the skybox"; `src/clouds.js`, `src/skylife.js`, `src/sky.js`, the dome in `src/world.js`; all of it mine): **the clouds are painted
+  once, at load**, twelve shapes with rounded tops and flat bases (`CELLS`), and stand in the sky as cards lit in three tones by the sun of the hour (`HUE`); they go with the wind the grass bends to and cross the
+  view in about two minutes. Banks lie along the horizon, dabs or long strokes high up (`strokes`). **Each day has its own sky**, seven of them in turn (`DAYS`); the first has the great clouds.
+  **Weather comes out of the west** (`front` in `src/sky.js`): the dark bank stands there well over a minute (`LEAD`, 84 s) before the first drop, its edge goes over him, and it clears from the same side; each closed
+  sky has its own cover, rolls, gap at the horizon and rain curtains (`LOOK`). `Sky.set` brings a weather at once, `Sky.now.kind` lets it come. **The evening goes in order**: smoke dims first, then the low clouds,
+  the high ones last; fire near the sun, rose beside, cool blue across from it. **The stars** are the real ones, some eighty of the brightest in their figures, with a north star where the sky turns (their names are Alistair, LD's to
+  give, `LORE?`). The sea has the clouds' colours in it, and is darker under a closed sky. **Life** (`src/skylife.js`): geese by spring and autumn, crows home at sunset, now and then an eagle, a rainbow when a
+  shower goes off with the sun low, a falling star. No calls yet. The kraken's storm keeps its own old cover (`oldSky`). Not built, for Robin to say: northern lights, a slower sunset.
 - **The light** (Robin: "Make sure the lighting looks amazing in 3D"; `src/light.js`, `src/shade.js`): a room gets its daylight through its doors and windows, square by square,
   stopped by the walls; warm light thrown back up from sunlit ground; the sun through leaves and along the edges of people and beasts; sun shafts;
   soft shade where things meet. The hours' colours are `DAY` in `src/sky.js`.
@@ -123,7 +131,7 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
   each frame, and the hands are led on top of them: a fist guard and straight punches, a guard for the sword and one for the shield, the bow upright while he aims, held things carried
   steady at a walk and a run. The axe and the pick bite and are pulled loose. Bushes are picked standing. `tools/anims.js` draws strips of every action as the game plays it
   (`window.ANIM = /run|bow/` for some of them): look through them after any change to a clip or a pose. `tools/turn.js` shows
-  the model from all round in each outfit, `tools/played.js` plays him with the real keys from the player's camera, `tools/skies.js` shows the sky at every hour and in every weather.
+  the model from all round in each outfit, `tools/played.js` plays him with the real keys from the player's camera, `tools/skies.js` shows the sky at every hour, in every weather, on each of the seven days, with rain coming and going, and what flies in it.
 - **How fast building answers** (Robin: "Make sure the building feels snappy"; `tools/test_snap.js`): the first press of B 1 ms (it was 107), the frame a first piece is laid in at most 9 ms
   (it was 47), beside 180 pieces 7 ms a frame (it was 18). The board and every shape are made ahead a little at a time (`warm`); grass and plants are cleared a few frames after a piece
   is laid, one job a frame (`GROUND`); a press made just before the ghost finds its place is kept 0.22 s (`bd.keep`); a press where nothing can stand shakes the ghost.
