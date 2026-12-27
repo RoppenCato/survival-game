@@ -103,6 +103,13 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
   gets the pieces for the stretches it had. The numbers and the kinds are mine.
 - **Painted ground** (`src/paint.js`; Robin: "i liked the painting to make path feauture"): trodden earth, gravel, moss, and grass to take it back, drawn with
   the button held, the wheel for a wider brush; the grass goes, its edge is trampled, pebbles lie in it. Free. Kept in `island3d.ground`.
+- **The ground up close** (Robin, 2026-12-27: "Do 1 and 6"; the looks and numbers mine): seven sheets are painted by code as the page loads (`src/detail.js`, `SHEET`: grass, earth, gravel, sand,
+  wood floor, rock, wrack; 1024 square; r the light, g which of two accent colours, b and a the lean) and laid by the ground's shader within 55 m of the eye (`LAYS`, `NEAR` in `src/shade.js`), turned and
+  shifted from place to place so no tile shows. `groundCol` says how much of each kind lies at a spot; the wood's floor lies only under trees (`uA.b`, made in `src/lands.js`).
+  Rocks, boulders, cairns and cliffs wear `toon({ rock: true })` (`ROCKY` in `src/things.js`): cracks and lichen, moss on top, the ground's own colour at the foot. Ploughed strips wear `soil: true`.
+  Small things are instanced round the eye (`scatter`, `small` in `src/world.js`: flowers, leaves, twigs, cones, with the pebbles and the grass); `seen` skips the ones out of view.
+  Cliff pieces with ledges stand on steep slopes (`cliffs` in `src/things.js`), kept 17 m from a cave's mouth; grass keeps off them.
+  Make the cliffs again: `blender -b --factory-startup -P tools/sculpt/cliffs.py -- data/cliffs`, then build. Look at it all: `tools/ground.js` has twenty places and is run through `tools/shot.js`.
 - **The sun, the moon and the weather** (Robin, 2026-12-27: "work on the different weathers and the sun going up and down"; `src/sky.js`, every number mine unless said): the sun rises in the
   east at 5.6, just before he wakes, stands highest in the south a little after one and sets in the west at 21, moving every minute; shadows swing and stretch with it. `DAY` has the looks from first light to
   night; the sky glows on the sun's side and is blue across from it, the sun grows and reddens as it sinks, a way of glints runs over the sea to it. The light fades out before the moon's fades in, so shadows
