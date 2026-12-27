@@ -84,7 +84,7 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
 - The trees at twice their drawn size (10 to 13 m): at 5 to 6 m they are a hedge at eye height.
 - **The houses' scale** (Robin: "The houses will need to have a better scale", then "Doesnt the house look to small to be in? Normally walls are much
   taller than the person?"): the walls are 2.9 m, the hero 1.8, the doors and the pieces he builds after them (`src/land.js`, `src/houses.js`).
-- The undergrowth, the shore's stones, the light of four hours, the ink line at a distance of up to 95 m.
+- The undergrowth, the shore's stones, the light of the hours, the ink line at a distance of up to 95 m.
 - The movement (`MOVE` in `src/hero.js`): run 6.1 m/s, sprint 8.4, a jump of 1.3 m and 0.8 s. The game's jog is 3.7 and its sprint 6.1.
 - **Building** (`src/build.js`, the pieces' looks `src/pieces.js` and `tools/sculpt/build.py`; Robin: "more valheim like", then "building feels easy, smooth and
   snappy", "Pieces needs depth and variation"): B. Forty pieces and the four brushes, on a side of two metres (`KIND`), most of them in two or three
@@ -103,9 +103,18 @@ wears, and "You cannot fall". **Round after round** sends harder ones each time.
   gets the pieces for the stretches it had. The numbers and the kinds are mine.
 - **Painted ground** (`src/paint.js`; Robin: "i liked the painting to make path feauture"): trodden earth, gravel, moss, and grass to take it back, drawn with
   the button held, the wheel for a wider brush; the grass goes, its edge is trampled, pebbles lie in it. Free. Kept in `island3d.ground`.
+- **The sun, the moon and the weather** (Robin, 2026-12-27: "work on the different weathers and the sun going up and down"; `src/sky.js`, every number mine unless said): the sun rises in the
+  east at 5.6, just before he wakes, stands highest in the south a little after one and sets in the west at 21, moving every minute; shadows swing and stretch with it. `DAY` has the looks from first light to
+  night; the sky glows on the sun's side and is blue across from it, the sun grows and reddens as it sinks, a way of glints runs over the sea to it. The light fades out before the moon's fades in, so shadows
+  never swing over. The moon rises in the east at 20 to 22, waxes and wanes over eight days; the stars turn about the north. The lamp of shadows moves in steps of a fifth of a degree, or edges crawl.
+  **The weathers** are the 2D game's eight (`../src/weather.js`: Robin's yes of 2026-10-23, with each season's shares and lengths): shower, rain, storm, mist, overcast, snow, heavy snow, blizzard. The first day is always
+  fair; summer until the blót's autumn. They come and go over 12 to 90 seconds and change nothing for him. Rain wets the ground and things, fills puddles in the paths, rings the water and never falls under a roof
+  (the blue channel of `src/light.js`'s map); storms raise the swell (`sea` in `src/waves.js`), bend the grass and flash far off, thunder after; mist lies low from where he stands; snow lies on what faces up;
+  leaves blow in an autumn wind. Folk go in to the hearths from hard rain, all but Old Aslak and Hallveig. The sounds are Derek, SD's (`assets/sfx/weather`), duller under a roof.
+  **To look at them:** Escape has chips for the hour, the weather and the season's weather, and "Let the day run past" (an hour in two and a half seconds). `node tools/play1/run.js <out> weather` checks it.
 - **The light** (Robin: "Make sure the lighting looks amazing in 3D"; `src/light.js`, `src/shade.js`): a room gets its daylight through its doors and windows, square by square,
   stopped by the walls; warm light thrown back up from sunlit ground; the sun through leaves and along the edges of people and beasts; sun shafts;
-  soft shade where things meet. The four hours' colours are `HOURS` in `src/main.js`.
+  soft shade where things meet. The hours' colours are `DAY` in `src/sky.js`.
 - **The fight** (Robin: "It should feel smooth and snappy in 3D"; `src/fight.js`, `src/edge.js`, `src/beasts.js`): a blow lands 150 ms after the press (it was 200); a
   press made too early is kept 0.32 s and answered; the next blow, the guard or the dash cuts off the end of the last one; he steps in, to 2.7 m and a bit, and bends to what is
   low; the wooden sword goes in a chain of three, the third harder; held, a heavy one. The blade leaves a pale sweep and a mark where it strikes. A guard raised in the last quarter
@@ -153,5 +162,5 @@ Every model has a near and a far mesh; only what is in view is drawn (`sort` in 
 3440 by 1440 on Robin's machine, measured without a window. The data is packed with gzip into the page.
 
 ## Not here
-Winter and spring, rain (weather only in the kraken's storm), later runes than the first and the Old Man's, anything past home water.
+Winter and spring as seasons of the game (their weather can be looked at from the menu), later runes than the first and the Old Man's, anything past home water.
 **Not tried by anybody yet:** the mouse as the browser grabs it (a headless Chrome refuses it), the sounds by ear, how it feels in the hand.
