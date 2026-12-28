@@ -14,6 +14,8 @@ Search it for a function, a file, a name or a date before reworking something, t
 file to what is true now, Robin's decisions and the rules for working: the story of a change goes in its commit message,
 long write-ups in `docs/`, and when something here changes, change it here (do not append a dated paragraph below it).
 
+**This repo is the 2D game, on `main`** (Robin, 2026-12-28: "This should be the 2D game"). **The 3D game is a project of its own**, made in Godot: `C:\dev\SG 3D`, repository `survival-game-3D`, with its own chat; no 3D work is done here. The browser 3D trial before it is kept on the branch `3d-island`. The folders `3d/` and `trailer/` that may lie here are that branch's own made files, not in git and not used by the 2D game.
+
 ## Working with Robin
 
 - **Robin's decisions are marked as Robin's; choices I made are marked "mine"** so Robin can judge them. Robin has played
