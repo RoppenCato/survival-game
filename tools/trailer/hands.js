@@ -1,0 +1,42 @@
+/* The clock, the camera and the ears of the film, inside the game's page (tools/trailer/film.js). FILM.cam: a function of the shot's time giving { x, y, z } (z times the game's own zoom), or null for the game's camera. */
+window.FILM = (() => { const D = () => Combat.api.debug(), I = window.__in, cv = document.getElementById('cv'), F = 1 / 60, parts = [], stills = [], wait = ms => new Promise(r => setTimeout(r, ms)); let enc, n = 0, size = 0, all, look = 0, envT = 0;
+  const X = { t: 0, cam: null, on: false, F, log: { sfx: [], env: [], cuts: [], step: [] }, wait };
+  const play = Sfx.play; Sfx.play = function (a, d, nm, o) { if (X.on) { o = o || {}; X.log.sfx.push([+X.t.toFixed(3), nm, +(o.v == null ? 1 : o.v).toFixed(3), +(o.rate || 1).toFixed(3), +(o.delay || 0).toFixed(3), o.peakAt || 0]); } return play.apply(this, arguments); };
+  const sf = Combat.api.sfx; if (sf) Combat.api.sfx = function (nm) { if (X.on) X.log.sfx.push([+X.t.toFixed(3), '@' + nm, 1, 1, 0, 0]); return sf.apply(this, arguments); };
+  const step = (dt, u) => { const cs = D().cs(); if (X.bare !== false) cs.run = cs.run || X.dummy; cs.cam = X.cam ? X.cam(u || 0) : null; if (X.bare !== false) { I('caveFade=0;notes.length=0;pickNotes&&(pickNotes.length=0)'.replace(/pickNotes.*$/, '0')); Combat.dbg().W.nums.length = 0; } window.__step(dt); };
+  X.dummy = { tick() { }, skip() { }, done: false };
+  Object.assign(X, {
+    async open(rate, lk) { look = lk; if (lk) return; enc = new VideoEncoder({ output: q => { const b = new Uint8Array(q.byteLength); q.copyTo(b); parts.push(b); size += b.length; }, error: e => { X.err = e.message; } }); enc.configure({ codec: 'avc1.640034', width: 1920, height: 1080, bitrate: rate * 1e6, framerate: 60, bitrateMode: 'variable', latencyMode: 'quality', avc: { format: 'annexb' } }); },
+    /* past the name screen into the world, dressed and with no board over it; ch: the chapter to start from */
+    async start(ch, gear) { for (let i = 0; i < 400; i++) { step(F); if (!I('naming')) break; if (i > 5) { I('naming').name = 'Leif'; if (ch != null) I('naming').chapter = ch; I('nameDone()'); } await wait(25); } const sc = Combat.api.scene; for (const k of ['noHud', 'noHotbar']) try { Object.defineProperty(sc, k, { get: () => X.bare !== false, set() { }, configurable: true }); } catch (e) { }
+      D().sceneBoard(false); I('drawSpeech=function(){}'); if (gear) X.gear(gear); await X.skip(20); return !I('naming'); },
+    gear(g) { for (const [k, m] of Object.entries(g)) { if (k === 'hand') { I('barPut')(Items.make(...m)); continue; } I('equip')[k === 'shield' ? 'shield' : Items.KINDS[k].gear] = m ? Items.make(k, m) : null; } I('recount()'); },
+    put(x, y, face) { const P = Combat.dbg().P; P.x = x; P.y = y; P.vx = P.vy = 0; P.lvl = 0; if (face != null) P.face = P.faceVis = face; return P; },
+    /* a still of a place, for looking */
+    async still1(z = 1, x, y, k = 45) { const P = Combat.dbg().P, c = X.cam; X.cam = () => ({ x: x == null ? P.x : x, y: y == null ? P.y : y, z }); await X.settle(k); const q = document.createElement('canvas'); q.width = 960; q.height = 540; q.getContext('2d').drawImage(cv, 0, 60, 1920, 1080, 0, 0, 960, 540); stills.push(q); X.cam = c; },
+    /* time that is not filmed; real: milliseconds of real time a frame, so that pictures get to load */
+    async skip(k, each, real) { for (let i = 0; i < k; i++) { if (each) each(i * F, i); step(F, 0); if (real) await wait(real); else if (i % 30 === 29) await wait(0); } },
+    async settle(k = 90, each) { await X.skip(k, each, 35); },
+    async roll(sec, each, slow = 1) { const N = Math.round(sec / F), t0 = X.t; X.log.cuts.push(+t0.toFixed(3)); X.on = true; const every = look ? Math.max(1, Math.floor(N / look)) : 0; for (let i = 0; i < N; i++) { if (each) each(i * F, i); step(F * slow, i * F);
+      if ((envT -= F) < 0) { envT = 0.25; try { const a = D().ambEnv(), o = {}; for (const k in a) if (typeof a[k] !== 'object') o[k] = a[k]; X.log.env.push([+X.t.toFixed(2), o]); } catch (e) { } }
+      if (look) { if (i % every === (every >> 1) && stills.length < 40) { const c = document.createElement('canvas'); c.width = 960; c.height = 540; c.getContext('2d').drawImage(cv, 0, 60, 1920, 1080, 0, 0, 960, 540); stills.push(c); } if (i % 60 === 59) await wait(0); }
+      else { const f = new VideoFrame(cv, { timestamp: Math.round(n * 1e6 / 60), visibleRect: { x: 0, y: 60, width: 1920, height: 1080 }, displayWidth: 1920, displayHeight: 1080 }); enc.encode(f, { keyFrame: n % 60 === 0 }); f.close(); n++; if (enc.encodeQueueSize > 6) while (enc.encodeQueueSize > 2) await wait(1); }
+      X.t += F; } X.on = false; },
+    async close() { await enc.flush(); all = new Uint8Array(size); let o = 0; for (const b of parts) { all.set(b, o); o += b.length; } return X.err ? '!! ' + X.err : size; },
+    bytes(a, b) { let s = ''; for (let i = a; i < b; i += 32768) s += String.fromCharCode(...all.subarray(i, Math.min(b, i + 32768))); return btoa(s); },
+    sheet() { if (!stills.length) return ''; const C = Math.min(stills.length, 2), R = Math.ceil(stills.length / C), c = document.createElement('canvas'); c.width = 960 * C; c.height = 540 * R; const g = c.getContext('2d'); stills.forEach((q, i) => g.drawImage(q, (i % C) * 960, Math.floor(i / C) * 540)); return c.toDataURL('image/jpeg', 0.85); },
+    key(c, d) { Combat.key(c, d); }, still() { ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'KeyJ', 'KeyK'].forEach(c => Combat.key(c, false)); },
+    go(x, y, run) { const P = Combat.dbg().P, a = Math.atan2(y - P.y, x - P.x), d = Math.hypot(x - P.x, y - P.y), g = d > 10; Combat.key('KeyD', g && Math.cos(a) > 0.38); Combat.key('KeyA', g && Math.cos(a) < -0.38); Combat.key('KeyS', g && Math.sin(a) > 0.38); Combat.key('KeyW', g && Math.sin(a) < -0.38); Combat.key('ShiftLeft', !!run && g); return !g; },
+    /* the camera after him: z from a to b over the shot, a little behind him so that it glides */
+    follow(sec, za, zb, dx = 0, dy = 0, dx2 = dx, dy2 = dy) { let px, py, lu = -1; const P = Combat.dbg().P; return u => { const k = X.ease(u / sec), tx = P.x, ty = P.y; if (px == null) { px = tx; py = ty; } if (u !== lu) { px += (tx - px) * 0.09; py += (ty - py) * 0.09; lu = u; } return { x: px + X.mix(dx, dx2, k), y: py + X.mix(dy, dy2, k), z: X.mix(za, zb, k) }; }; },
+    fixed(sec, a, b) { return u => { const k = X.ease(u / sec); return { x: X.mix(a[0], b[0], k), y: X.mix(a[1], b[1], k), z: X.mix(a[2], b[2], k) }; }; },
+    face(x, y) { const P = Combat.dbg().P; P.face = P.faceVis = Math.atan2(y - P.y, x - P.x); },
+    /* open water: a place with no land within `rad` along the way he will sail, nearest to where he is; heading h */
+    water(h, rad = 700, len = 1500) { const w = D().world(), P = Combat.dbg().P, ok = (x, y) => { for (let d = -300; d <= len; d += 220) for (let a = 0; a < 6.28; a += 0.6) for (const r of [rad, rad * 0.5]) { const X1 = x + Math.cos(h) * d + Math.cos(a) * r, Y1 = y + Math.sin(h) * d + Math.sin(a) * r; if (X1 < 300 || Y1 < 300 || w.isLand(X1, Y1)) return false; } return true; }; for (let r = 400; r < 16000; r += 300) for (let a = 0; a < 6.28; a += 0.35) { const x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r; if (ok(x, y)) return { x, y }; } return null; },
+    /* a ship under sail with her men at the oars */
+    async ship(kind, h, n, rad) { D().giveBoat(kind); const v = I('raft'), q = X.water(h, rad); if (q) { v.x = q.x; v.y = q.y; } v.h = h; v.vx = v.vy = 0; v.beached = 0; v.trail = []; X.put(v.x, v.y); I('hirdGive')(n); I('raftUse()'); I('hird').forEach(m => { if (!m.aboard) I('climbAboard')(m); }); const w = I('wind'); w.a = w.to = h; w.s = w.sTo = 0.85; w.t = 999; Combat.key('KeyW', true); return v; },
+    man(x, y) { return Combat.dbg().W.enemies.filter(e => e.type === 'soldier' && e.side === 0 && !e.dead && !e.down && !e.out && !e.fled).map(e => [Math.hypot(e.x - x, e.y - y), e]).sort((a, b) => a[0] - b[0])[0]; },
+    /* he fights whoever is near, as a player would; he does not fall */
+    fight(i) { const P = Combat.dbg().P, m = X.man(P.x, P.y); P.hp = P.maxHp; P.st = 100; if (!m || m[0] > 420) { X.still(); return false; } if (m[0] > 34) { X.go(m[1].x, m[1].y, m[0] > 90); Combat.key('KeyJ', false); } else { X.still(); X.face(m[1].x, m[1].y); Combat.key('KeyJ', i % 26 < 4); } return true; },
+    ease(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, mix(a, b, u) { return a + (b - a) * u; }
+  }); return X; })();
